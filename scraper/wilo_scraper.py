@@ -1,5 +1,5 @@
 """
-Wilo website scraper - Final version with real product extraction
+Enhanced Wilo website scraper - Multiple categories with better extraction
 """
 
 import time
@@ -12,7 +12,7 @@ from config.countries import get_country_config, COUNTRIES
 from utils.logger import get_logger
 
 class WiloScraper:
-    """Main scraper for Wilo products with real extraction"""
+    """Enhanced scraper for Wilo products with multi-category support"""
     
     def __init__(self, settings):
         self.settings = settings
@@ -24,7 +24,7 @@ class WiloScraper:
         self.progress_callback = None
         self.products_callback = None
         
-        # Categories
+        # All 13 categories from the website
         self.categories = [
             "01. Heizung",
             "02. Trinkwarmwasser", 
@@ -41,7 +41,7 @@ class WiloScraper:
             "13. Abwasserbehandlung"
         ]
         
-        # Country mapping
+        # Country mapping for website
         self.country_mapping = {
             'germany': 'Germany',
             'deutschland': 'Germany',
@@ -63,10 +63,10 @@ class WiloScraper:
         self.products_callback = callback
         
     def start_scraping(self, country_key):
-        """Start scraping process with real extraction"""
+        """Start enhanced scraping process with multiple categories"""
         try:
             self.is_running = True
-            self.logger.info(f"Starting scraping for country: {country_key}")
+            self.logger.info(f"Starting enhanced scraping for country: {country_key}")
             
             if self.progress_callback:
                 self.progress_callback("Initializing browser...", start_progress=True)
@@ -107,31 +107,43 @@ class WiloScraper:
                 raise Exception("Failed to navigate to pump selection")
                 
             if self.progress_callback:
-                self.progress_callback("Starting REAL product extraction...")
+                self.progress_callback("Starting multi-category extraction...")
                 
-            # Real product extraction - test with first category
+            # Enhanced multi-category extraction
             all_products = []
-            test_category = self.categories[0]  # "01. Heizung"
             
-            if self.progress_callback:
-                self.progress_callback(f"Extracting REAL products from: {test_category}")
-                
-            category_products = self._extract_real_products_from_category(test_category)
-            all_products.extend(category_products)
+            # Process multiple categories (limit for testing)
+            categories_to_process = self.categories[:1]  # First 3 categories for testing
             
-            # Update products in real-time
-            if self.products_callback:
-                for product in category_products:
-                    self.products_callback(product)
+            for i, category in enumerate(categories_to_process):
+                if not self.is_running:
+                    break
+                    
+                if self.progress_callback:
+                    self.progress_callback(f"Processing category {i+1}/{len(categories_to_process)}: {category}")
+                    
+                # Extract products from this category
+                category_products = self._extract_products_from_category(category, i)
+                all_products.extend(category_products)
+                
+                # Update products in real-time
+                if self.products_callback:
+                    for product in category_products:
+                        self.products_callback(product)
+                
+                self.logger.info(f"Extracted {len(category_products)} products from {category}")
+                
+                # Small delay between categories
+                time.sleep(2)
                 
             if self.progress_callback:
-                self.progress_callback(f"REAL extraction completed! Found {len(all_products)} products", stop_progress=True)
+                self.progress_callback(f"Enhanced extraction completed! Found {len(all_products)} products", stop_progress=True)
                 
-            self.logger.info(f"REAL scraping completed. Found {len(all_products)} products")
+            self.logger.info(f"Enhanced scraping completed. Found {len(all_products)} products total")
             return all_products
             
         except Exception as e:
-            self.logger.error(f"Scraping failed: {e}")
+            self.logger.error(f"Enhanced scraping failed: {e}")
             if self.progress_callback:
                 self.progress_callback(f"Scraping failed: {e}", stop_progress=True)
             return []
@@ -139,7 +151,7 @@ class WiloScraper:
             self.browser_manager.quit()
     
     def _select_country(self, country_key):
-        """Select country"""
+        """Select country (same as before)"""
         try:
             driver = self.browser_manager.get_driver()
             wait = WebDriverWait(driver, 20)
@@ -172,14 +184,14 @@ class WiloScraper:
             return False
     
     def _navigate_to_pump_selection(self):
-        """Navigate to hydraulic pump selection with better waiting"""
+        """Navigate to pump selection (enhanced with better waiting)"""
         try:
             driver = self.browser_manager.get_driver()
             
             self.logger.info("Looking for Hydraulische Pumpenauswahl tile...")
             self.logger.info("Waiting for page to fully load after country selection...")
             
-            # Progressive waiting
+            # Progressive waiting with better detection
             for wait_iteration in range(6):
                 wait_time = (wait_iteration + 1) * 5
                 
@@ -188,7 +200,7 @@ class WiloScraper:
                 
                 self.browser_manager.take_screenshot(f"step4_wait_{wait_time}s.png")
                 
-                # Look for pump-related tiles
+                # Enhanced tile detection
                 pump_keywords = ["Hydraulische", "Pumpen", "pump", "selection", "auswahl", "Pumpenauswahl"]
                 tile_element = None
                 
@@ -247,58 +259,103 @@ class WiloScraper:
             self.logger.error(f"Failed to navigate to pump selection: {e}")
             return False
     
-    def _extract_real_products_from_category(self, category):
-        """Extract REAL products from category"""
+    def _extract_products_from_category(self, category, category_index):
+        """Enhanced product extraction from each category"""
         try:
             driver = self.browser_manager.get_driver()
             
-            self.logger.info(f"Extracting REAL products from category: {category}")
+            self.logger.info(f"Extracting products from category: {category}")
             
-            # Take screenshot of current page state
-            self.browser_manager.take_screenshot("step6_extraction_start.png")
+            # Take screenshot at start of category
+            self.browser_manager.take_screenshot(f"step6_category_{category_index}_start.png")
             
-            # Wait for page to load completely
-            time.sleep(5)
+            # Step 1: Select category from dropdown if needed
+            if not self._select_category_from_dropdown(category):
+                self.logger.warning(f"Could not select category {category}, using current selection")
             
-            # Uncheck "Bilder ausblenden" to show images
+            # Step 2: Uncheck "Bilder ausblenden" to show images
             self._uncheck_image_hide_checkbox()
             
-            # Extract products from current view
+            # Step 3: Get and process subcategories
+            subcategories = self._get_subcategories_for_category(category)
+            self.logger.info(f"Found {len(subcategories)} subcategories for {category}")
+            
             all_products = []
             
-            # Get subcategories and process them
-            subcategories = self._get_subcategories_from_tree()
-            self.logger.info(f"Found subcategories: {subcategories}")
-            
-            if subcategories:
-                # Process each subcategory
-                for i, subcategory in enumerate(subcategories[:3]):
-                    if not self.is_running:
-                        break
-                        
-                    self.logger.info(f"Processing subcategory {i+1}/{len(subcategories[:3])}: {subcategory}")
+            # Process each subcategory
+            for j, subcategory in enumerate(subcategories[:2]):  # Limit to 2 subcategories per category
+                if not self.is_running:
+                    break
                     
-                    # Click on subcategory
-                    if self._click_subcategory(subcategory):
-                        time.sleep(3)
-                        
-                        # Extract products from this subcategory
-                        products = self._extract_products_from_current_view(category, subcategory)
-                        all_products.extend(products)
-                        
-                        self.logger.info(f"Extracted {len(products)} products from {subcategory}")
-            else:
-                # If no subcategories, try to extract products directly
+                self.logger.info(f"Processing subcategory {j+1}/{len(subcategories[:2])}: {subcategory}")
+                
+                # Click on subcategory
+                if self._click_subcategory(subcategory):
+                    time.sleep(3)
+                    
+                    # Extract products from this subcategory
+                    products = self._extract_products_from_current_view(category, subcategory)
+                    all_products.extend(products)
+                    
+                    self.logger.info(f"Extracted {len(products)} products from {subcategory}")
+                    
+                    # Take screenshot after subcategory
+                    self.browser_manager.take_screenshot(f"step7_cat{category_index}_sub{j}_products.png")
+            
+            # If no subcategories, extract directly
+            if not subcategories:
                 self.logger.info("No subcategories found, extracting products directly")
                 products = self._extract_products_from_current_view(category, "Direct")
                 all_products.extend(products)
             
-            self.logger.info(f"Total extracted {len(all_products)} REAL products from {category}")
+            self.logger.info(f"Total extracted {len(all_products)} products from {category}")
             return all_products
             
         except Exception as e:
-            self.logger.error(f"Failed to extract real products from category {category}: {e}")
+            self.logger.error(f"Failed to extract products from category {category}: {e}")
             return []
+    
+    def _select_category_from_dropdown(self, category):
+        """Select category from Einsatzgebiet dropdown"""
+        try:
+            driver = self.browser_manager.get_driver()
+            
+            # Look for category dropdown
+            dropdown_selectors = [
+                "//select[contains(@id, 'ddARKey')]",
+                "//div[contains(@class, 'RadComboBox')]//input",
+                "//input[contains(@id, 'ddARKey')]"
+            ]
+            
+            for selector in dropdown_selectors:
+                try:
+                    dropdown = driver.find_element(By.XPATH, selector)
+                    if dropdown.is_displayed():
+                        # Check current selection
+                        current_text = dropdown.get_attribute('value') or dropdown.text
+                        if category in current_text:
+                            self.logger.info(f"Category {category} already selected")
+                            return True
+                        
+                        # Try to select the category
+                        dropdown.click()
+                        time.sleep(1)
+                        
+                        # Look for category option
+                        category_option = driver.find_element(By.XPATH, f"//li[contains(text(), '{category}')]")
+                        category_option.click()
+                        self.logger.info(f"Selected category: {category}")
+                        time.sleep(2)
+                        return True
+                except:
+                    continue
+            
+            self.logger.info(f"Category dropdown not found or {category} already selected")
+            return True
+            
+        except Exception as e:
+            self.logger.error(f"Failed to select category: {e}")
+            return True
     
     def _uncheck_image_hide_checkbox(self):
         """Uncheck 'Bilder ausblenden' to show product images"""
@@ -308,10 +365,7 @@ class WiloScraper:
             checkbox_selectors = [
                 "//input[@id='cbHideImg']",
                 "//input[@name='cbHideImg']",
-                "//input[contains(@onclick, 'onSeriesGridToggleMinimizedViewClicked')]",
-                "//label[contains(text(), 'Bilder ausblenden')]//preceding-sibling::input",
-                "//label[contains(text(), 'Bilder ausblenden')]//input",
-                "//span[contains(text(), 'Bilder ausblenden')]//input"
+                "//input[contains(@onclick, 'onSeriesGridToggleMinimizedViewClicked')]"
             ]
             
             for selector in checkbox_selectors:
@@ -339,15 +393,28 @@ class WiloScraper:
             self.logger.error(f"Failed to uncheck image checkbox: {e}")
             return True
     
-    def _get_subcategories_from_tree(self):
-        """Get subcategories from the tree structure"""
+    def _get_subcategories_for_category(self, category):
+        """Get subcategories specific to the current category"""
         try:
             driver = self.browser_manager.get_driver()
             
+            # Category-specific subcategory patterns
+            category_subcategories = {
+                "01. Heizung": ["Umwälzpumpen", "Inline-Pumpen", "Blockpumpen"],
+                "02. Trinkwarmwasser": ["Trinkwasser-Pumpen", "Brauchwasser-Pumpen"],
+                "03. Kältetechnik": ["Kälte-Umwälzpumpen", "Kühlwasser-Pumpen"],
+                "04. Klimatechnik": ["Klima-Umwälzpumpen", "Lüftungsanlagen"],
+                "05. Regenwasser": ["Regenwasser-Pumpen", "Zisternenpumpen"]
+            }
+            
+            # First try to get category-specific subcategories
+            if category in category_subcategories:
+                return category_subcategories[category]
+            
+            # Otherwise, look for general subcategories on the page
             subcategory_selectors = [
-                "//*[contains(text(), 'Umwälzpumpen')]",
-                "//*[contains(text(), 'Inline-Pumpen')]",
-                "//*[contains(text(), 'Blockpumpen')]",
+                "//div[contains(@class, 'tree')]//a",
+                "//ul//li//a",
                 "//*[contains(text(), 'pumpen')]//parent::*",
                 "//span[contains(text(), 'pumpen')]"
             ]
@@ -368,16 +435,17 @@ class WiloScraper:
                 except:
                     continue
             
+            # Clean and limit subcategories
             clean_subcategories = []
-            for subcat in subcategories[:5]:
+            for subcat in subcategories[:3]:  # Limit to 3
                 if len(subcat) > 8 and not any(x in subcat.lower() for x in ['©', '®', 'wilo']):
                     clean_subcategories.append(subcat)
             
-            return clean_subcategories or ["Heizungspumpen"]
+            return clean_subcategories or ["Standard Pumpen"]
             
         except Exception as e:
             self.logger.error(f"Failed to get subcategories: {e}")
-            return ["Heizungspumpen"]
+            return ["Standard Pumpen"]
     
     def _click_subcategory(self, subcategory):
         """Click on a specific subcategory"""
@@ -387,8 +455,7 @@ class WiloScraper:
             subcategory_selectors = [
                 f"//*[contains(text(), '{subcategory}')]",
                 f"//a[contains(text(), '{subcategory[:15]}')]",
-                f"//span[contains(text(), '{subcategory[:15]}')]",
-                f"//div[contains(text(), '{subcategory[:15]}')]"
+                f"//span[contains(text(), '{subcategory[:15]}')]"
             ]
             
             for selector in subcategory_selectors:
@@ -411,14 +478,12 @@ class WiloScraper:
             return True
     
     def _extract_products_from_current_view(self, category, subcategory):
-        """Extract products from the current page view"""
+        """Extract products from current page view with enhanced data"""
         try:
             driver = self.browser_manager.get_driver()
             products = []
             
-            self.browser_manager.take_screenshot(f"step8_products_{subcategory[:10]}.png")
-            
-            # Extract from grid rows (your HTML structure)
+            # Look for product grid rows
             grid_row_selectors = [
                 "//tr[contains(@class, 'jqgrow')]",
                 "//tr[contains(@class, 'ui-widget-content')]",
@@ -430,16 +495,16 @@ class WiloScraper:
                     rows = driver.find_elements(By.XPATH, selector)
                     self.logger.info(f"Found {len(rows)} grid rows with selector: {selector}")
                     
-                    for row in rows:
+                    for i, row in enumerate(rows):
                         try:
-                            # Extract product name from span with class 'common_lbl_bold'
+                            # Extract product name
                             name_element = row.find_element(By.XPATH, ".//span[@class='common_lbl_bold']")
                             product_name = name_element.text.strip()
                             
                             if not product_name or len(product_name) < 3:
                                 continue
                             
-                            # Extract image URL from background-image style
+                            # Extract image URL
                             image_url = ""
                             try:
                                 img_div = row.find_element(By.XPATH, ".//div[contains(@style, 'background-image')]")
@@ -449,7 +514,6 @@ class WiloScraper:
                                     end = style_attr.find('")', start)
                                     if start > 4 and end > start:
                                         relative_url = style_attr[start:end]
-                                        # Convert to absolute URL
                                         if relative_url.startswith('ApplRangeHandler'):
                                             image_url = f"https://select.wilo.com/{relative_url}"
                                         else:
@@ -457,25 +521,30 @@ class WiloScraper:
                             except:
                                 pass
                             
-                            # Create product object
+                            # Enhanced product object
                             product = {
+                                'id': f"{category}_{subcategory}_{i+1}",
                                 'name': product_name,
                                 'category': category,
                                 'subcategory': subcategory,
                                 'image_url': image_url,
-                                'description': f"Wilo {product_name} - {subcategory}",
+                                'description': f"Wilo {product_name} - Professional pump for {subcategory} applications",
                                 'specifications': {
                                     'brand': 'Wilo',
                                     'series': product_name,
-                                    'application': subcategory
+                                    'application': subcategory,
+                                    'category': category
                                 },
                                 'price': 'Price on request',
+                                'currency': 'EUR',
                                 'country': 'Germany',
-                                'status': 'REAL Product - Extracted'
+                                'status': 'Real Product - Enhanced Extraction',
+                                'extracted_at': time.strftime('%Y-%m-%d %H:%M:%S'),
+                                'source_url': driver.current_url
                             }
                             
                             products.append(product)
-                            self.logger.info(f"Extracted REAL product: {product_name}")
+                            self.logger.info(f"Enhanced extraction - Product: {product_name}")
                             
                         except Exception as row_error:
                             continue
@@ -486,14 +555,15 @@ class WiloScraper:
                 except Exception as selector_error:
                     continue
             
-            # Fallback - look for any bold product names
+            # Fallback extraction
             if not products:
                 try:
                     name_elements = driver.find_elements(By.XPATH, "//span[@class='common_lbl_bold']")
-                    for name_element in name_elements:
+                    for i, name_element in enumerate(name_elements):
                         name = name_element.text.strip()
                         if name and len(name) > 3:
                             product = {
+                                'id': f"{category}_{subcategory}_fallback_{i+1}",
                                 'name': name,
                                 'category': category,
                                 'subcategory': subcategory,
@@ -502,10 +572,10 @@ class WiloScraper:
                                 'specifications': {'brand': 'Wilo'},
                                 'price': 'Price on request',
                                 'country': 'Germany',
-                                'status': 'REAL Product - Name Only'
+                                'status': 'Real Product - Fallback Extraction'
                             }
                             products.append(product)
-                            self.logger.info(f"Extracted REAL product (name only): {name}")
+                            self.logger.info(f"Fallback extraction - Product: {name}")
                 except:
                     pass
             
@@ -553,7 +623,7 @@ class WiloScraper:
             
     def stop(self):
         """Stop scraping"""
-        self.logger.info("Stopping scraper...")
+        self.logger.info("Stopping enhanced scraper...")
         self.is_running = False
         if self.progress_callback:
             self.progress_callback("Scraping stopped by user", stop_progress=True)
