@@ -1,27 +1,24 @@
 """
-Enhanced scraper controller widget with dual scraper support
+Enhanced scraper controller widget - CATALOG ONLY VERSION
 """
 
 import tkinter as tk
 from tkinter import ttk, messagebox
 import threading
-from scraper.wilo_scraper import WiloScraper
 from scraper.wilo_catalog_scraper import WiloCatalogScraper
-from gui.widgets.country_selector import CountrySelector
 from gui.widgets.browser_settings import BrowserSettings
 
 class EnhancedScraperController(ttk.LabelFrame):
-    """Enhanced controller for both original and catalog scrapers"""
+    """Enhanced controller for catalog scraper only"""
     
     def __init__(self, parent, settings):
-        super().__init__(parent, text="Enhanced Scraping Controls", padding="10")
+        super().__init__(parent, text="Catalog Scraping Controls", padding="10")
         
         self.parent = parent
         self.settings = settings
         self.scraped_products = []
         
-        # Scraper instances
-        self.original_scraper = None
+        # Scraper instance
         self.catalog_scraper = None
         self.is_scraping = False
         
@@ -32,34 +29,19 @@ class EnhancedScraperController(ttk.LabelFrame):
         self._create_widgets()
     
     def _create_widgets(self):
-        """Create enhanced control widgets"""
+        """Create control widgets"""
         
-        # Scraper Selection
-        scraper_frame = ttk.LabelFrame(self, text="Scraper Selection", padding="5")
-        scraper_frame.pack(fill='x', pady=5)
+        # Info Section
+        info_frame = ttk.LabelFrame(self, text="Scraper Information", padding="5")
+        info_frame.pack(fill='x', pady=5)
         
-        self.scraper_type_var = tk.StringVar(value="catalog")
+        info_text = """🆕 Catalog Scraper (wilo.com/katalog)
+✅ Extracts real product names from H1 elements
+✅ Gets actual descriptions and advantages 
+✅ Handles multiple images per product
+✅ Works with all product cards"""
         
-        ttk.Radiobutton(
-            scraper_frame,
-            text="🆕 New Catalog Scraper (wilo.com/katalog)",
-            variable=self.scraper_type_var,
-            value="catalog"
-        ).pack(anchor='w')
-        
-        ttk.Radiobutton(
-            scraper_frame,
-            text="📊 Original Select Scraper (select.wilo.com)",
-            variable=self.scraper_type_var,
-            value="original"
-        ).pack(anchor='w')
-        
-        # Country Selection (for original scraper only)
-        self.country_frame = ttk.LabelFrame(self, text="Country Selection (Original Scraper Only)", padding="5")
-        self.country_frame.pack(fill='x', pady=5)
-        
-        self.country_selector = CountrySelector(self.country_frame, self.settings)
-        self.country_selector.pack(fill='x')
+        ttk.Label(info_frame, text=info_text, justify='left').pack(anchor='w')
         
         # Product Limit Control
         limit_frame = ttk.LabelFrame(self, text="Product Extraction Limits", padding="5")
@@ -69,7 +51,7 @@ class EnhancedScraperController(ttk.LabelFrame):
         catalog_limit_frame = ttk.Frame(limit_frame)
         catalog_limit_frame.pack(fill='x', pady=2)
         
-        ttk.Label(catalog_limit_frame, text="Catalog Products to Extract:").pack(side='left')
+        ttk.Label(catalog_limit_frame, text="Products to Extract:").pack(side='left')
         self.catalog_limit_var = tk.StringVar(value="2")
         catalog_spinbox = ttk.Spinbox(
             catalog_limit_frame,
@@ -81,22 +63,6 @@ class EnhancedScraperController(ttk.LabelFrame):
         catalog_spinbox.pack(side='left', padx=5)
         ttk.Label(catalog_limit_frame, text="(1-20 products)").pack(side='left', padx=5)
         
-        # Original scraper limit (categories)
-        original_limit_frame = ttk.Frame(limit_frame)
-        original_limit_frame.pack(fill='x', pady=2)
-        
-        ttk.Label(original_limit_frame, text="Original Categories to Process:").pack(side='left')
-        self.original_limit_var = tk.StringVar(value="1")
-        original_spinbox = ttk.Spinbox(
-            original_limit_frame,
-            from_=1,
-            to=13,
-            textvariable=self.original_limit_var,
-            width=5
-        )
-        original_spinbox.pack(side='left', padx=5)
-        ttk.Label(original_limit_frame, text="(1-13 categories)").pack(side='left', padx=5)
-        
         # Browser Settings
         self.browser_settings = BrowserSettings(self, self.settings)
         self.browser_settings.pack(fill='x', pady=5)
@@ -107,7 +73,7 @@ class EnhancedScraperController(ttk.LabelFrame):
         
         self.start_button = ttk.Button(
             button_frame,
-            text="🚀 Start Scraping",
+            text="🚀 Start Catalog Scraping",
             command=self.start_scraping
         )
         self.start_button.pack(side='left', padx=5)
@@ -133,21 +99,21 @@ class EnhancedScraperController(ttk.LabelFrame):
         
         ttk.Button(
             quick_frame,
-            text="🔄 Switch Scraper",
-            command=self.switch_scraper
+            text="📊 Show Results",
+            command=self.show_results
         ).pack(side='left', padx=5)
         
         ttk.Button(
             quick_frame,
-            text="📊 Show Results",
-            command=self.show_results
+            text="🔄 Clear Results",
+            command=self.clear_results
         ).pack(side='left', padx=5)
         
         # Status and Progress
         status_frame = ttk.LabelFrame(self, text="Status", padding="5")
         status_frame.pack(fill='x', pady=5)
         
-        self.status_var = tk.StringVar(value="Ready to start scraping")
+        self.status_var = tk.StringVar(value="Ready to start catalog scraping")
         ttk.Label(status_frame, textvariable=self.status_var).pack(anchor='w')
         
         self.progress_bar = ttk.Progressbar(status_frame, mode='indeterminate')
@@ -160,21 +126,6 @@ class EnhancedScraperController(ttk.LabelFrame):
         ttk.Label(count_frame, text="Extracted Products:").pack(side='left')
         self.product_count_var = tk.StringVar(value="0")
         ttk.Label(count_frame, textvariable=self.product_count_var, font=('Arial', 12, 'bold')).pack(side='left', padx=5)
-        
-        # Bind scraper type change
-        self.scraper_type_var.trace_add('write', self._on_scraper_type_changed)
-        self._on_scraper_type_changed()
-    
-    def _on_scraper_type_changed(self, *args):
-        """Handle scraper type change"""
-        scraper_type = self.scraper_type_var.get()
-        
-        if scraper_type == "catalog":
-            self.country_frame.pack_forget()
-            self.status_var.set("Catalog scraper selected - extracts from wilo.com/katalog")
-        else:
-            self.country_frame.pack(fill='x', pady=5, before=self.browser_settings)
-            self.status_var.set("Original scraper selected - extracts from select.wilo.com")
     
     def set_progress_callback(self, callback):
         """Set progress callback"""
@@ -185,12 +136,12 @@ class EnhancedScraperController(ttk.LabelFrame):
         self.products_callback = callback
     
     def start_scraping(self):
-        """Start the appropriate scraper"""
+        """Start catalog scraper"""
         if self.is_scraping:
             return
         
         try:
-            scraper_type = self.scraper_type_var.get()
+            max_products = int(self.catalog_limit_var.get())
             
             # Update browser settings
             browser_settings = self.browser_settings.get_settings()
@@ -204,20 +155,7 @@ class EnhancedScraperController(ttk.LabelFrame):
             self.stop_button.config(state='normal')
             self.progress_bar.start()
             
-            if scraper_type == "catalog":
-                self._start_catalog_scraping()
-            else:
-                self._start_original_scraping()
-                
-        except Exception as e:
-            messagebox.showerror("Error", f"Failed to start scraping: {e}")
-            self._reset_ui()
-    
-    def _start_catalog_scraping(self):
-        """Start catalog scraping"""
-        try:
-            max_products = int(self.catalog_limit_var.get())
-            
+            # Start catalog scraping
             self.catalog_scraper = WiloCatalogScraper(self.settings)
             self.catalog_scraper.set_progress_callback(self._update_progress)
             self.catalog_scraper.set_products_callback(self._add_product)
@@ -230,28 +168,7 @@ class EnhancedScraperController(ttk.LabelFrame):
             thread.start()
             
         except Exception as e:
-            messagebox.showerror("Error", f"Failed to start catalog scraping: {e}")
-            self._reset_ui()
-    
-    def _start_original_scraping(self):
-        """Start original scraping"""
-        try:
-            country_key = self.country_selector.get_selected_country_key()
-            max_categories = int(self.original_limit_var.get())
-            
-            self.original_scraper = WiloScraper(self.settings)
-            self.original_scraper.set_progress_callback(self._update_progress)
-            self.original_scraper.set_products_callback(self._add_product)
-            
-            self.status_var.set(f"Starting original scraping (max {max_categories} categories)...")
-            
-            # Start in separate thread
-            thread = threading.Thread(target=self._original_scraping_worker, args=(country_key, max_categories))
-            thread.daemon = True
-            thread.start()
-            
-        except Exception as e:
-            messagebox.showerror("Error", f"Failed to start original scraping: {e}")
+            messagebox.showerror("Error", f"Failed to start scraping: {e}")
             self._reset_ui()
     
     def _catalog_scraping_worker(self, max_products):
@@ -262,18 +179,6 @@ class EnhancedScraperController(ttk.LabelFrame):
             
             # Update UI on main thread
             self.after(0, self._on_scraping_completed, len(products), "catalog")
-            
-        except Exception as e:
-            self.after(0, self._on_scraping_failed, str(e))
-    
-    def _original_scraping_worker(self, country_key, max_categories):
-        """Worker thread for original scraping"""
-        try:
-            products = self.original_scraper.start_scraping(country_key)
-            self.scraped_products.extend(products)
-            
-            # Update UI on main thread
-            self.after(0, self._on_scraping_completed, len(products), "original")
             
         except Exception as e:
             self.after(0, self._on_scraping_failed, str(e))
@@ -297,10 +202,9 @@ class EnhancedScraperController(ttk.LabelFrame):
         """Handle scraping completion"""
         self._reset_ui()
         
-        scraper_name = "Catalog" if scraper_type == "catalog" else "Original"
-        self.status_var.set(f"{scraper_name} scraping completed! Found {product_count} products")
+        self.status_var.set(f"Catalog scraping completed! Found {product_count} products")
         
-        message = f"✅ {scraper_name} scraping completed!\n\n"
+        message = f"✅ Catalog scraping completed!\n\n"
         message += f"Found {product_count} new products\n"
         message += f"Total products: {len(self.scraped_products)}"
         
@@ -323,25 +227,17 @@ class EnhancedScraperController(ttk.LabelFrame):
         """Stop current scraping"""
         if self.catalog_scraper:
             self.catalog_scraper.stop()
-        if self.original_scraper:
-            self.original_scraper.stop()
         
         self.status_var.set("Stopping scraping...")
         self._reset_ui()
     
     def test_navigation(self):
-        """Test navigation for selected scraper"""
+        """Test navigation for catalog scraper"""
         try:
-            scraper_type = self.scraper_type_var.get()
-            
             self.status_var.set("Testing navigation...")
             
-            if scraper_type == "catalog":
-                test_scraper = WiloCatalogScraper(self.settings)
-                test_scraper.set_progress_callback(self._update_progress)
-            else:
-                test_scraper = WiloScraper(self.settings)
-                test_scraper.set_progress_callback(self._update_progress)
+            test_scraper = WiloCatalogScraper(self.settings)
+            test_scraper.set_progress_callback(self._update_progress)
             
             # Run test in separate thread
             thread = threading.Thread(target=self._test_navigation_worker, args=(test_scraper,))
@@ -373,15 +269,6 @@ class EnhancedScraperController(ttk.LabelFrame):
         self.status_var.set("Navigation test failed")
         messagebox.showerror("Error", f"❌ Navigation test failed: {error_message}")
     
-    def switch_scraper(self):
-        """Switch between scrapers"""
-        current = self.scraper_type_var.get()
-        new_scraper = "original" if current == "catalog" else "catalog"
-        self.scraper_type_var.set(new_scraper)
-        
-        scraper_name = "Catalog" if new_scraper == "catalog" else "Original"
-        self.status_var.set(f"Switched to {scraper_name} scraper")
-    
     def show_results(self):
         """Show current results"""
         if not self.scraped_products:
@@ -405,16 +292,19 @@ class EnhancedScraperController(ttk.LabelFrame):
         scrollbar.pack(side='right', fill='y')
         
         # Display results
-        header = f"=== SCRAPING RESULTS ({len(self.scraped_products)} products) ===\n\n"
+        header = f"=== CATALOG SCRAPING RESULTS ({len(self.scraped_products)} products) ===\n\n"
         results_text.insert('1.0', header)
         
         for i, product in enumerate(self.scraped_products, 1):
             results_text.insert('end', f"{i}. {product.get('name', 'Unknown')}\n")
-            results_text.insert('end', f"   Source: {product.get('source', 'unknown')}\n")
+            results_text.insert('end', f"   Source: {product.get('source', 'catalog')}\n")
             results_text.insert('end', f"   Category: {product.get('category', 'Unknown')}\n")
+            results_text.insert('end', f"   Images: {len(product.get('product_images', []))} product + {1 if product.get('card_image_url') else 0} card\n")
             if product.get('short_description'):
                 desc = product['short_description'][:100] + "..." if len(product['short_description']) > 100 else product['short_description']
                 results_text.insert('end', f"   Description: {desc}\n")
+            if product.get('advantages'):
+                results_text.insert('end', f"   Advantages: {len(product['advantages'])} items\n")
             results_text.insert('end', "\n")
         
         results_text.config(state='disabled')
@@ -425,6 +315,12 @@ class EnhancedScraperController(ttk.LabelFrame):
     
     def clear_results(self):
         """Clear all scraped products"""
-        self.scraped_products.clear()
-        self.product_count_var.set("0")
-        self.status_var.set("Results cleared")
+        if not self.scraped_products:
+            messagebox.showinfo("No Results", "No products to clear.")
+            return
+        
+        result = messagebox.askyesno("Clear Results", f"Clear all {len(self.scraped_products)} scraped products?")
+        if result:
+            self.scraped_products.clear()
+            self.product_count_var.set("0")
+            self.status_var.set("Results cleared")
