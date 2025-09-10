@@ -1,6 +1,7 @@
 """
 Enhanced Wilo Catalog Scraper for new catalog page
 Scrapes from: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+Updated to extract specific elements from product pages
 """
 
 import time
@@ -145,16 +146,56 @@ class WiloCatalogScraper:
             self.logger.error(f"Failed to extract products from cards: {e}")
             return []
     
-    def _extract_card_data(self, card, index):
-        """Extract data from a single product card"""
+        def _extract_card_data(self, card, index):
+        """Extract data from a single product card with better error handling"""
         try:
-            # Extract product name from card footer
+            # Multiple strategies to extract product name
+            product_name = ""
+            
+            # Strategy 1: Card footer h3
             try:
                 name_element = card.find_element(By.XPATH, ".//div[@class='card-footer']//h3")
                 product_name = name_element.text.strip()
+                self.logger.debug(f"Found name via card-footer h3: {product_name}")
             except:
-                self.logger.warning(f"Could not find product name in card {index+1}")
-                return None
+                pass
+            
+            # Strategy 2: Any h3 in the card
+            if not product_name:
+                try:
+                    name_element = card.find_element(By.XPATH, ".//h3")
+                    product_name = name_element.text.strip()
+                    self.logger.debug(f"Found name via any h3: {product_name}")
+                except:
+                    pass
+            
+            # Strategy 3: Card title attribute or alt text
+            if not product_name:
+                try:
+                    title_element = card.find_element(By.XPATH, ".//*[@title]")
+                    product_name = title_element.get_attribute('title').strip()
+                    self.logger.debug(f"Found name via title attribute: {product_name}")
+                except:
+                    pass
+            
+            # Strategy 4: Any text content that looks like a product name
+            if not product_name:
+                try:
+                    text_elements = card.find_elements(By.XPATH, ".//*[text()]")
+                    for elem in text_elements:
+                        text = elem.text.strip()
+                        # Look for text that contains "Wilo" and is substantial
+                        if text and len(text) > 5 and ('wilo' in text.lower() or 'atmos' in text.lower() or 'pump' in text.lower()):
+                            product_name = text
+                            self.logger.debug(f"Found name via text content: {product_name}")
+                            break
+                except:
+                    pass
+            
+            # Strategy 5: Use a fallback name based on index
+            if not product_name:
+                product_name = f"Wilo Product {index + 1}"
+                self.logger.warning(f"Using fallback name for card {index + 1}: {product_name}")
             
             # Extract image from card
             image_url = ""
@@ -172,17 +213,29 @@ class WiloCatalogScraper:
             except:
                 self.logger.warning(f"Could not find image in card {index+1}")
             
-            # Extract product link
+            # Extract product link with multiple strategies
             product_link = ""
-            try:
-                link_element = card.find_element(By.XPATH, ".//a[@class='stretched-link']")
-                href = link_element.get_attribute('href')
-                if href:
-                    if href.startswith('/'):
-                        product_link = f"https://wilo.com{href}"
-                    else:
-                        product_link = href
-            except:
+            link_selectors = [
+                ".//a[@class='stretched-link']",
+                ".//a[contains(@class, 'stretched')]",
+                ".//a[@href]",
+                ".//a"
+            ]
+            
+            for selector in link_selectors:
+                try:
+                    link_element = card.find_element(By.XPATH, selector)
+                    href = link_element.get_attribute('href')
+                    if href:
+                        if href.startswith('/'):
+                            product_link = f"https://wilo.com{href}"
+                        else:
+                            product_link = href
+                        break
+                except:
+                    continue
+            
+            if not product_link:
                 self.logger.warning(f"Could not find product link in card {index+1}")
             
             card_data = {
@@ -196,9 +249,14 @@ class WiloCatalogScraper:
             return card_data
             
         except Exception as e:
-            self.logger.error(f"Failed to extract card data: {e}")
-            return None
-    
+            self.logger.error(f"Failed to extract card data for card {index+1}: {e}")
+            # Return fallback data instead of None
+            return {
+                'name': f"Wilo Product {index + 1}",
+                'card_image_url': '',
+                'product_link': '',
+                'card_index': index
+            }
     def _get_product_details(self, card, card_data, index):
         """Click on card and extract detailed product information"""
         try:
@@ -243,17 +301,17 @@ class WiloCatalogScraper:
         try:
             driver = self.browser_manager.get_driver()
             
-            # Extract all product images and videos
-            media_items = self._extract_media_items()
+            # Extract all product images and videos from carousel
+            media_items = self._extract_carousel_media()
             
-            # Extract product short description (left side content)
-            short_description = self._extract_short_description()
+            # Extract product short description (left side content) - UPDATED
+            short_description = self._extract_short_description_new()
             
-            # Extract advantages/benefits (Ihre Vorteile)
-            advantages = self._extract_advantages()
+            # Extract advantages/benefits (Ihre Vorteile) - UPDATED  
+            advantages = self._extract_advantages_new()
             
-            # Extract long description
-            long_description = self._extract_long_description()
+            # Extract long description from the content sections - UPDATED
+            long_description = self._extract_long_description_new()
             
             # Create comprehensive product object
             product = {
@@ -296,8 +354,8 @@ class WiloCatalogScraper:
             self.logger.error(f"Failed to extract product page details: {e}")
             return None
     
-    def _extract_media_items(self):
-        """Extract all images and videos from product page"""
+    def _extract_carousel_media(self):
+        """Extract all images and videos from the carousel component"""
         try:
             driver = self.browser_manager.get_driver()
             
@@ -307,17 +365,16 @@ class WiloCatalogScraper:
                 'all_media': []
             }
             
-            # Find all images on the product page
+            # Extract from main carousel - UPDATED SELECTORS
             try:
-                # Look for carousel or gallery images
-                img_selectors = [
+                # Main carousel images
+                carousel_selectors = [
                     "//div[contains(@class, 'carousel')]//img",
-                    "//div[contains(@class, 'gallery')]//img", 
-                    "//div[contains(@class, 'cl-gutters')]//img",
-                    "//img[contains(@src, 'wilo')]"
+                    "//div[contains(@class, 'carousel-item')]//img",
+                    "//div[@role='listitem']//img"
                 ]
                 
-                for selector in img_selectors:
+                for selector in carousel_selectors:
                     try:
                         images = driver.find_elements(By.XPATH, selector)
                         for img in images:
@@ -338,15 +395,42 @@ class WiloCatalogScraper:
                     except:
                         continue
                 
+                # Thumbnail images at bottom
+                thumbnail_selectors = [
+                    "//div[contains(@class, 'cl-image-preview')]//img",
+                    "//div[contains(@class, 'image-preview')]//img"
+                ]
+                
+                for selector in thumbnail_selectors:
+                    try:
+                        thumbnails = driver.find_elements(By.XPATH, selector)
+                        for thumb in thumbnails:
+                            src = thumb.get_attribute('src')
+                            if src and src not in media_items['images']:
+                                if src.startswith('//'):
+                                    src = f"https:{src}"
+                                elif src.startswith('/'):
+                                    src = f"https://wilo.com{src}"
+                                
+                                media_items['images'].append(src)
+                                media_items['all_media'].append({
+                                    'type': 'thumbnail',
+                                    'url': src,
+                                    'alt': thumb.get_attribute('alt') or ''
+                                })
+                    except:
+                        continue
+                        
             except Exception as e:
-                self.logger.debug(f"Image extraction failed: {e}")
+                self.logger.debug(f"Carousel image extraction failed: {e}")
             
-            # Find videos
+            # Find videos - look for video elements or video thumbnails
             try:
                 video_selectors = [
                     "//video//source",
                     "//iframe[contains(@src, 'video')]",
-                    "//div[contains(@class, 'video')]//iframe"
+                    "//img[contains(@src, 'still')]",  # Video thumbnails
+                    "//img[contains(@src, 'video')]"
                 ]
                 
                 for selector in video_selectors:
@@ -355,11 +439,16 @@ class WiloCatalogScraper:
                         for video in videos:
                             src = video.get_attribute('src')
                             if src and src not in media_items['videos']:
+                                if src.startswith('//'):
+                                    src = f"https:{src}"
+                                elif src.startswith('/'):
+                                    src = f"https://wilo.com{src}"
+                                
                                 media_items['videos'].append(src)
                                 media_items['all_media'].append({
                                     'type': 'video',
                                     'url': src,
-                                    'title': ''
+                                    'title': video.get_attribute('alt') or ''
                                 })
                     except:
                         continue
@@ -367,43 +456,40 @@ class WiloCatalogScraper:
             except Exception as e:
                 self.logger.debug(f"Video extraction failed: {e}")
             
-            self.logger.info(f"Extracted {len(media_items['images'])} images and {len(media_items['videos'])} videos")
+            self.logger.info(f"Extracted {len(media_items['images'])} images and {len(media_items['videos'])} videos from carousel")
             return media_items
             
         except Exception as e:
-            self.logger.error(f"Failed to extract media items: {e}")
+            self.logger.error(f"Failed to extract carousel media: {e}")
             return {'images': [], 'videos': [], 'all_media': []}
     
-    def _extract_short_description(self):
-        """Extract short description from left side of product page"""
+    def _extract_short_description_new(self):
+        """Extract short description from the specific left side element"""
         try:
             driver = self.browser_manager.get_driver()
             
+            # Look for the specific element structure you provided
             short_desc_selectors = [
-                "//div[contains(@class, 'product-info')]//p",
-                "//div[contains(@class, 'description')]//p",
-                "//h3[following-sibling::div/p]//following-sibling::div//p",
-                "//div[@class='pl-md-8']//p"
+                "//div[@class='pl-md-8 col']//h3",
+                "//div[@class='pl-md-8 col']//div//p",
+                "//div[contains(@class, 'pl-md-8')]//h3",
+                "//div[contains(@class, 'pl-md-8')]//p"
             ]
             
-            short_description = ""
+            short_description_parts = []
             
             for selector in short_desc_selectors:
                 try:
                     elements = driver.find_elements(By.XPATH, selector)
-                    if elements:
-                        paragraphs = []
-                        for elem in elements:
-                            text = elem.text.strip()
-                            if text and len(text) > 20:  # Only meaningful paragraphs
-                                paragraphs.append(text)
-                        
-                        if paragraphs:
-                            short_description = " ".join(paragraphs)
-                            break
-                            
+                    for elem in elements:
+                        text = elem.text.strip()
+                        if text and len(text) > 10:  # Only meaningful content
+                            short_description_parts.append(text)
                 except:
                     continue
+            
+            # Combine all parts
+            short_description = " ".join(short_description_parts)
             
             self.logger.info(f"Extracted short description: {len(short_description)} characters")
             return short_description
@@ -412,16 +498,17 @@ class WiloCatalogScraper:
             self.logger.error(f"Failed to extract short description: {e}")
             return ""
     
-    def _extract_advantages(self):
-        """Extract advantages/benefits (Ihre Vorteile) section"""
+    def _extract_advantages_new(self):
+        """Extract advantages from the specific 'Ihre Vorteile' section"""
         try:
             driver = self.browser_manager.get_driver()
             
-            # Look for the advantages section with "Ihre Vorteile" header
+            # Look for the specific advantages section you provided
             advantages_selectors = [
-                "//div[contains(@class, 'cl-your-advantages')]//ul//li",
-                "//h3[contains(text(), 'Ihre Vorteile')]//following-sibling::div//ul//li",
-                "//h3[contains(text(), 'Vorteile')]//following-sibling::div//ul//li"
+                "//div[@class='cl-your-advantages']//ul//li",
+                "//div[contains(@class, 'cl-your-advantages')]//li",
+                "//h3[contains(text(), 'Ihre Vorteile')]//following-sibling::div//li",
+                "//div[contains(@class, 'cl-description')]//li"
             ]
             
             advantages = []
@@ -432,9 +519,9 @@ class WiloCatalogScraper:
                     if li_elements:
                         for li in li_elements:
                             text = li.text.strip()
-                            if text:
+                            if text and len(text) > 20:  # Only substantial advantages
                                 advantages.append(text)
-                        break
+                        break  # Stop after finding advantages in one selector
                 except:
                     continue
             
@@ -445,17 +532,17 @@ class WiloCatalogScraper:
             self.logger.error(f"Failed to extract advantages: {e}")
             return []
     
-    def _extract_long_description(self):
-        """Extract long description and other content sections"""
+    def _extract_long_description_new(self):
+        """Extract long description from the main content sections"""
         try:
             driver = self.browser_manager.get_driver()
             
-            # Look for various content sections
+            # Look for content sections in the structure you provided
             long_desc_selectors = [
-                "//div[contains(@class, 'description')]",
-                "//div[contains(@class, 'content')]//div[contains(@class, 'text')]",
-                "//div[contains(@class, 'product-details')]",
-                "//div[contains(@class, 'two-cols-section')]//div[contains(@class, 'text-module')]"
+                "//div[contains(@class, 'text-module')]//div[contains(@class, 'text-wrapper')]//p",
+                "//div[contains(@class, 'text-module')]//div[contains(@class, 'text-wrapper')]//h2",
+                "//div[contains(@class, 'page-module')]//div[contains(@class, 'text-wrapper')]",
+                "//div[contains(@class, 'two-cols-section')]//div[contains(@class, 'text-wrapper')]//p"
             ]
             
             long_description_parts = []
@@ -473,6 +560,7 @@ class WiloCatalogScraper:
                 except:
                     continue
             
+            # Combine parts with proper formatting
             long_description = "\n\n".join(long_description_parts)
             
             self.logger.info(f"Extracted long description: {len(long_description)} characters")
