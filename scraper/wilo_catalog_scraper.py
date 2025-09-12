@@ -1,6 +1,5 @@
 """
-Enhanced Wilo Catalog Scraper for new catalog page
-Scrapes from: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+Enhanced Wilo Catalog Scraper with better media extraction
 """
 
 import time
@@ -13,7 +12,7 @@ from scraper.browser_manager import BrowserManager
 from utils.logger import get_logger
 
 class WiloCatalogScraper:
-    """Catalog scraper for Wilo products"""
+    """Enhanced catalog scraper for Wilo products"""
     
     def __init__(self, settings):
         self.settings = settings
@@ -75,7 +74,7 @@ class WiloCatalogScraper:
             self.browser_manager.quit()
     
     def extract_products_from_cards(self, max_products):
-        """Extract products from card elements - FIXED for stale elements"""
+        """Extract products from card elements"""
         try:
             driver = self.browser_manager.get_driver()
             wait = WebDriverWait(driver, 15)
@@ -99,7 +98,7 @@ class WiloCatalogScraper:
                 try:
                     self.logger.info(f"=== PROCESSING CARD {i+1} ===")
                     
-                    # RE-FIND cards each time to avoid stale element reference
+                    # Re-find cards each time to avoid stale element reference
                     cards = []
                     for selector in card_selectors:
                         try:
@@ -115,7 +114,7 @@ class WiloCatalogScraper:
                         self.logger.warning(f"No card found at position {i+1}")
                         break
                     
-                    card = cards[i]  # Get the specific card for this iteration
+                    card = cards[i]
                     
                     # Extract card data
                     card_data = self.extract_card_data_safe(card, i)
@@ -152,7 +151,7 @@ class WiloCatalogScraper:
             return []
     
     def extract_card_data_safe(self, card, index):
-        """Extract basic data from card - SAFE version"""
+        """Extract basic data from card"""
         try:
             product_name = f"Product {index + 1}"
             
@@ -210,7 +209,7 @@ class WiloCatalogScraper:
             }
     
     def get_product_details_safe(self, card, card_data, index):
-        """Click on card and extract product details - SAFE version"""
+        """Click on card and extract product details"""
         try:
             driver = self.browser_manager.get_driver()
             
@@ -257,6 +256,7 @@ class WiloCatalogScraper:
         try:
             driver = self.browser_manager.get_driver()
             
+            # Get real product name from H1
             real_product_name = ""
             try:
                 h1_element = driver.find_element(By.XPATH, "//h1[@class='m-0']")
@@ -271,11 +271,15 @@ class WiloCatalogScraper:
                     real_product_name = f"Wilo Product {card_data.get('card_index', 0) + 1}"
                     self.logger.warning(f"Using fallback name: {real_product_name}")
             
-            media_items = self.extract_carousel_media()
+            # Extract media with enhanced extraction
+            media_items = self.extract_all_media()
+            
+            # Extract descriptions and advantages
             short_description = self.extract_short_description()
             advantages = self.extract_advantages()
             long_description = self.extract_long_description()
             
+            # Create comprehensive product object
             product = {
                 'id': f"catalog_{card_data['card_index']+1}_{int(time.time())}",
                 'name': real_product_name,
@@ -304,6 +308,7 @@ class WiloCatalogScraper:
                 'status': 'Catalog Product - Real Extraction'
             }
             
+            # Debug logging
             self.logger.info(f"🔍 PRODUCT DEBUG for {real_product_name}:")
             self.logger.info(f"   Real name from H1: {real_product_name}")
             self.logger.info(f"   Short desc length: {len(short_description)} chars")
@@ -320,84 +325,200 @@ class WiloCatalogScraper:
         except Exception as e:
             self.logger.error(f"Failed to extract product details: {e}")
             return None
-    
-    def extract_carousel_media(self):
-        """Extract images and videos from carousel"""
+
+    def extract_all_media(self):
+        """Extract images/videos by clicking thumbnails; if none, capture a single product image."""
         try:
             driver = self.browser_manager.get_driver()
-            
-            media_items = {
-                'images': [],
-                'videos': [],
-                'all_media': []
-            }
-            
-            try:
-                carousel_selectors = [
-                    "//div[contains(@class, 'carousel')]//img",
-                    "//div[contains(@class, 'carousel-item')]//img",
-                    "//div[@role='listitem']//img"
-                ]
-                
-                for selector in carousel_selectors:
+            wait = WebDriverWait(driver, 10)
+            media_items = {'images': [], 'videos': [], 'all_media': []}
+
+            def _norm(url: str) -> str:
+                if not url:
+                    return url
+                url = url.strip()
+                if url.startswith('//'):
+                    return f"https:{url}"
+                if url.startswith('/'):
+                    return f"https://wilo.com{url}"
+                return url
+
+            def _get_active_media_src():
+                """Return (type, src) from the active main slide: 'image' or 'video'."""
+                try:
+                    active = driver.find_element(
+                        By.XPATH,
+                        "//div[contains(@class,'carousel-inner')]"
+                        "//div[contains(@class,'carousel-item') and contains(@class,'active')]"
+                    )
+                except Exception:
+                    return None, None
+
+                # Prefer image in active slide
+                try:
+                    img = active.find_element(By.XPATH, ".//img[@src or @data-src or @srcset]")
+                    src = img.get_attribute('src') or img.get_attribute('data-src') or ""
+                    if not src:
+                        srcset = img.get_attribute('srcset') or ""
+                        if srcset:
+                            parts = [p.strip() for p in srcset.split(',') if p.strip()]
+                            if parts:
+                                src = parts[-1].split(' ')[0]
+                    return "image", _norm(src)
+                except Exception:
+                    pass
+
+                # Fallback: iframe video in active slide
+                try:
+                    iframe = active.find_element(By.XPATH, ".//iframe[@src]")
+                    vsrc = iframe.get_attribute('src') or ""
+                    return "video", _norm(vsrc)
+                except Exception:
+                    pass
+
+                return None, None
+
+            # 1) Find and iterate thumbnails
+            thumbs = driver.find_elements(
+                By.XPATH,
+                # your structure shows thumbnails inside .mt-3.cl-gutters--2auto .row .col .cl-image-preview
+                "//div[contains(@class,'cl-image-preview')][.//img]"
+            )
+            self.logger.info(f"Found {len(thumbs)} thumbnail tiles")
+
+            if thumbs:
+                # Initial main src (to detect change after clicking a thumb)
+                _, prev_src = _get_active_media_src()
+
+                for idx, tile in enumerate(thumbs, start=1):
                     try:
-                        images = driver.find_elements(By.XPATH, selector)
-                        for img in images:
-                            src = img.get_attribute('src')
-                            if src and src not in media_items['images']:
-                                if src.startswith('//'):
-                                    src = f"https:{src}"
-                                elif src.startswith('/'):
-                                    src = f"https://wilo.com{src}"
-                                
+                        # Scroll into view (center) to avoid intercept issues
+                        driver.execute_script("arguments[0].scrollIntoView({block:'center'});", tile)
+                        time.sleep(0.1)
+
+                        # Click thumbnail (try standard click first, then JS)
+                        try:
+                            tile.click()
+                        except Exception:
+                            driver.execute_script("arguments[0].click();", tile)
+
+                        # Wait until the active media changes src or becomes available
+                        def _changed(drv):
+                            t, s = _get_active_media_src()
+                            if s and s != (prev_src or ""):
+                                return (t, s)
+                            return False
+
+                        try:
+                            result = WebDriverWait(driver, 8).until(_changed)
+                            new_type, new_src = result
+                        except TimeoutException:
+                            # If main didn't update, fall back to the thumb's own img URL
+                            try:
+                                timg = tile.find_element(By.XPATH, ".//img[@src or @data-src or @srcset]")
+                                t_src = timg.get_attribute('src') or timg.get_attribute('data-src') or ""
+                                if not t_src:
+                                    t_ss = timg.get_attribute('srcset') or ""
+                                    if t_ss:
+                                        parts = [p.strip() for p in t_ss.split(',') if p.strip()]
+                                        if parts:
+                                            t_src = parts[-1].split(' ')[0]
+                                new_type, new_src = "image", _norm(t_src)
+                            except Exception:
+                                new_type, new_src = None, None
+
+                        # Record media
+                        if new_src:
+                            if new_type == "video":
+                                if new_src not in media_items['videos']:
+                                    media_items['videos'].append(new_src)
+                                    media_items['all_media'].append({
+                                        'type': 'video',
+                                        'url': new_src,
+                                        'title': f'Product Video {len(media_items["videos"])}',
+                                        'source': 'carousel'
+                                    })
+                                    self.logger.info(f"[thumb {idx}] Added video: {new_src}")
+                            else:
+                                # Accept images including png/jpg/webp/gif; allow others too if provided
+                                if new_src not in media_items['images']:
+                                    media_items['images'].append(new_src)
+                                    media_items['all_media'].append({
+                                        'type': 'image',
+                                        'url': new_src,
+                                        'alt': f'Carousel Image {len(media_items["images"])}',
+                                        'source': 'carousel'
+                                    })
+                                    self.logger.info(f"[thumb {idx}] Added image: {new_src}")
+
+                            prev_src = new_src  # update baseline
+
+                    except Exception as e:
+                        self.logger.warning(f"Error processing thumbnail {idx}: {e}")
+                        continue
+
+            # 2) If no thumbnails or none yielded media, capture a single main product image
+            if not media_items['images'] and not media_items['videos']:
+                self.logger.info("No media via thumbnails; trying to capture a single main product image")
+                try:
+                    # Try the active carousel image first
+                    mtype, msrc = _get_active_media_src()
+                    if msrc and mtype == "image":
+                        media_items['images'].append(msrc)
+                        media_items['all_media'].append({
+                            'type': 'image',
+                            'url': msrc,
+                            'alt': 'Main Product Image',
+                            'source': 'carousel'
+                        })
+                        self.logger.info(f"[single] Added main product image: {msrc}")
+                    elif msrc and mtype == "video":
+                        media_items['videos'].append(msrc)
+                        media_items['all_media'].append({
+                            'type': 'video',
+                            'url': msrc,
+                            'title': 'Product Video 1',
+                            'source': 'carousel'
+                        })
+                        self.logger.info(f"[single] Added main product video: {msrc}")
+                    else:
+                        # As a last resort, any large image inside the carousel area
+                        try:
+                            any_img = driver.find_element(
+                                By.XPATH,
+                                "//div[contains(@class,'carousel-inner')]//img[@src or @data-src or @srcset]"
+                            )
+                            src = any_img.get_attribute('src') or any_img.get_attribute('data-src') or ""
+                            if not src:
+                                ss = any_img.get_attribute('srcset') or ""
+                                if ss:
+                                    parts = [p.strip() for p in ss.split(',') if p.strip()]
+                                    if parts:
+                                        src = parts[-1].split(' ')[0]
+                            src = _norm(src)
+                            if src:
                                 media_items['images'].append(src)
                                 media_items['all_media'].append({
                                     'type': 'image',
                                     'url': src,
-                                    'alt': img.get_attribute('alt') or ''
+                                    'alt': 'Product Image',
+                                    'source': 'carousel'
                                 })
-                    except:
-                        continue
-                        
-            except Exception as e:
-                self.logger.debug(f"Carousel extraction failed: {e}")
-            
-            try:
-                video_selectors = [
-                    "//video//source",
-                    "//iframe[contains(@src, 'video')]"
-                ]
-                
-                for selector in video_selectors:
-                    try:
-                        videos = driver.find_elements(By.XPATH, selector)
-                        for video in videos:
-                            src = video.get_attribute('src')
-                            if src and src not in media_items['videos']:
-                                if src.startswith('//'):
-                                    src = f"https:{src}"
-                                elif src.startswith('/'):
-                                    src = f"https://wilo.com{src}"
-                                
-                                media_items['videos'].append(src)
-                                media_items['all_media'].append({
-                                    'type': 'video',
-                                    'url': src,
-                                    'title': video.get_attribute('alt') or ''
-                                })
-                    except:
-                        continue
-                        
-            except Exception as e:
-                self.logger.debug(f"Video extraction failed: {e}")
-            
-            self.logger.info(f"Extracted {len(media_items['images'])} images and {len(media_items['videos'])} videos")
+                                self.logger.info(f"[fallback single] Added product image: {src}")
+                        except Exception:
+                            pass
+                except Exception as e:
+                    self.logger.error(f"Error capturing single product image: {e}")
+
+            self.logger.info(
+                f"Media extraction complete - Images: {len(media_items['images'])}, Videos: {len(media_items['videos'])}"
+            )
             return media_items
             
         except Exception as e:
             self.logger.error(f"Failed to extract media: {e}")
             return {'images': [], 'videos': [], 'all_media': []}
-    
+
     def extract_short_description(self):
         """Extract short description"""
         try:
