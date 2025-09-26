@@ -1,0 +1,350 @@
+2025-09-18 17:53:59,205 - wilo_scraper - INFO - Logging initialized - logs/wilo_scraper_20250918_175359.log
+2025-09-18 17:53:59,205 - wilo_scraper.__main__ - INFO - Starting Wilo Scraper Application
+2025-09-18 17:54:26,453 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Starting scraping with max_products = 1
+2025-09-18 17:54:26,454 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Worker thread starting with max_products = 1
+2025-09-18 17:54:26,454 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Starting catalog scraping for max 1 products
+2025-09-18 17:54:26,455 - wilo_scraper.scraper.browser_manager - INFO - Setting up Chrome browser (simple mode)...
+2025-09-18 17:54:26,455 - wilo_scraper.scraper.browser_manager - INFO - Trying simple Chrome setup...
+2025-09-18 17:54:28,701 - wilo_scraper.scraper.browser_manager - INFO - ✅ Chrome opened successfully!
+2025-09-18 17:54:28,774 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Navigating to Wilo catalog page...
+2025-09-18 17:54:28,775 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Catalog listing filter text: 'Wasserversorgungspumpe'
+2025-09-18 17:54:43,771 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_step1_filter_applied.png
+2025-09-18 17:54:43,928 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_step1_initial_page.png
+2025-09-18 17:54:48,967 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 1 ===
+2025-09-18 17:54:48,998 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-18 17:54:48,998 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-18 17:54:49,019 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 6 cards with selector 1
+2025-09-18 17:54:49,019 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 1 is available in the list
+2025-09-18 17:54:49,019 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 1 for processing
+2025-09-18 17:54:49,062 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 1
+2025-09-18 17:54:49,066 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-18 17:54:49,095 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 1
+2025-09-18 17:54:54,232 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_0_page.png
+2025-09-18 17:54:54,274 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-Atmos TERA-SCH
+2025-09-18 17:54:54,295 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 7 thumbnail tiles
+2025-09-18 17:54:55,139 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 1] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo352932/9652775/wilo352932_3.png
+2025-09-18 17:54:55,812 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 2] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo317177/4092769/wilo317177_3.png
+2025-09-18 17:54:57,155 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 4] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo363687/9652787/wilo363687_3.png
+2025-09-18 17:54:57,884 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 5] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo363688/9652799/wilo363688_3.png
+2025-09-18 17:54:58,561 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 6] Added image: https://cms.media.wilo.com/dcianimpfinder/wilo520791/6327122/wilo520791_thumbnail.jpg
+2025-09-18 17:54:59,811 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 7] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo683555/9307367/video_config.json&autostart=false&defaultquality=0&mute=false&st=auto&tb=auto&loop={loop}
+2025-09-18 17:54:59,811 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 5, Videos: 1
+2025-09-18 17:54:59,911 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 135 characters
+2025-09-18 17:54:59,957 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 9 advantages
+2025-09-18 17:54:59,975 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-18 17:55:00,280 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:01,096 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Produktauswahl rows found: 50
+2025-09-18 17:55:01,096 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📄 Found 50 versions (rows) in Produktauswahl
+2025-09-18 17:55:01,320 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:01,415 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 1] Artikelnummer: (not present)
+2025-09-18 17:55:04,755 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_1_detail.png
+2025-09-18 17:55:08,183 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-30/2 | weight_kg=448.0 | artikelnummer=None
+2025-09-18 17:55:08,924 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:09,172 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:09,255 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 2] Artikelnummer: (not present)
+2025-09-18 17:55:12,613 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_2_detail.png
+2025-09-18 17:55:16,107 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-37/2 | weight_kg=486.0 | artikelnummer=None
+2025-09-18 17:55:16,909 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:17,141 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:17,228 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 3] Artikelnummer: (not present)
+2025-09-18 17:55:20,589 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_3_detail.png
+2025-09-18 17:55:24,147 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-45/2 | weight_kg=536.0 | artikelnummer=None
+2025-09-18 17:55:24,920 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:25,170 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:25,253 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 4] Artikelnummer: (not present)
+2025-09-18 17:55:28,605 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_4_detail.png
+2025-09-18 17:55:32,182 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-55/2 | weight_kg=635.0 | artikelnummer=None
+2025-09-18 17:55:32,939 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:33,175 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:33,257 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 5] Artikelnummer: (not present)
+2025-09-18 17:55:36,624 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_5_detail.png
+2025-09-18 17:55:40,169 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-30/2 | weight_kg=465.0 | artikelnummer=None
+2025-09-18 17:55:40,912 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:41,160 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:41,240 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 6] Artikelnummer: (not present)
+2025-09-18 17:55:44,591 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_6_detail.png
+2025-09-18 17:55:48,212 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-37/2 | weight_kg=503.0 | artikelnummer=None
+2025-09-18 17:55:48,929 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:49,169 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:49,251 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 7] Artikelnummer: (not present)
+2025-09-18 17:55:52,602 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_7_detail.png
+2025-09-18 17:55:56,388 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-45/2 | weight_kg=553.0 | artikelnummer=None
+2025-09-18 17:55:57,125 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:57,367 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:55:57,452 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 8] Artikelnummer: (not present)
+2025-09-18 17:56:00,816 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_8_detail.png
+2025-09-18 17:56:04,346 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-55/2 | weight_kg=652.0 | artikelnummer=None
+2025-09-18 17:56:05,127 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:05,365 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:05,454 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 9] Artikelnummer: (not present)
+2025-09-18 17:56:08,806 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_9_detail.png
+2025-09-18 17:56:12,424 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-37/2 | weight_kg=486.0 | artikelnummer=None
+2025-09-18 17:56:13,171 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:13,459 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:13,595 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 10] Artikelnummer: (not present)
+2025-09-18 17:56:17,044 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_10_detail.png
+2025-09-18 17:56:20,560 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-45/2 | weight_kg=536.0 | artikelnummer=None
+2025-09-18 17:56:21,359 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:21,595 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:21,676 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 11] Artikelnummer: (not present)
+2025-09-18 17:56:25,048 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_11_detail.png
+2025-09-18 17:56:28,729 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-55/2 | weight_kg=626.0 | artikelnummer=None
+2025-09-18 17:56:29,651 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:29,940 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:30,054 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 12] Artikelnummer: (not present)
+2025-09-18 17:56:33,451 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_12_detail.png
+2025-09-18 17:56:37,261 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-75/2 | weight_kg=772.0 | artikelnummer=None
+2025-09-18 17:56:38,197 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:38,461 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:38,552 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 13] Artikelnummer: (not present)
+2025-09-18 17:56:41,954 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_13_detail.png
+2025-09-18 17:56:45,421 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-37/4 | weight_kg=779.0 | artikelnummer=None
+2025-09-18 17:56:46,287 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:46,545 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:46,630 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 14] Artikelnummer: (not present)
+2025-09-18 17:56:49,985 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_14_detail.png
+2025-09-18 17:56:53,698 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-45/4 | weight_kg=799.0 | artikelnummer=None
+2025-09-18 17:56:54,648 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:54,919 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:56:55,016 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 15] Artikelnummer: (not present)
+2025-09-18 17:56:58,403 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_15_detail.png
+2025-09-18 17:57:02,008 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-55/4 | weight_kg=919.0 | artikelnummer=None
+2025-09-18 17:57:02,943 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:03,192 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:03,282 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 16] Artikelnummer: (not present)
+2025-09-18 17:57:06,663 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_16_detail.png
+2025-09-18 17:57:10,577 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-75/4 | weight_kg=1115.0 | artikelnummer=None
+2025-09-18 17:57:11,529 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:11,791 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:11,957 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 17] Artikelnummer: (not present)
+2025-09-18 17:57:15,366 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_17_detail.png
+2025-09-18 17:57:19,114 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-75/4 | weight_kg=1125.0 | artikelnummer=None
+2025-09-18 17:57:20,012 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:20,266 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:20,361 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 18] Artikelnummer: (not present)
+2025-09-18 17:57:23,746 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_18_detail.png
+2025-09-18 17:57:27,631 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-90/4 | weight_kg=1169.0 | artikelnummer=None
+2025-09-18 17:57:28,550 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:28,802 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:28,921 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 19] Artikelnummer: (not present)
+2025-09-18 17:57:32,305 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_19_detail.png
+2025-09-18 17:57:36,145 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-110/4 | weight_kg=1581.0 | artikelnummer=None
+2025-09-18 17:57:37,126 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:37,399 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:37,497 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 20] Artikelnummer: (not present)
+2025-09-18 17:57:40,878 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_20_detail.png
+2025-09-18 17:57:45,257 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-132/4 | weight_kg=1683.0 | artikelnummer=None
+2025-09-18 17:57:46,417 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:46,707 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:46,801 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 21] Artikelnummer: (not present)
+2025-09-18 17:57:50,200 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_21_detail.png
+2025-09-18 17:57:53,739 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-110/4 | weight_kg=1648.0 | artikelnummer=None
+2025-09-18 17:57:54,762 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:55,061 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:57:55,160 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 22] Artikelnummer: (not present)
+2025-09-18 17:57:58,540 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_22_detail.png
+2025-09-18 17:58:02,545 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-132/4 | weight_kg=1753.0 | artikelnummer=None
+2025-09-18 17:58:03,668 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:03,955 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:04,064 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 23] Artikelnummer: (not present)
+2025-09-18 17:58:07,459 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_23_detail.png
+2025-09-18 17:58:11,056 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-160/4 | weight_kg=1819.0 | artikelnummer=None
+2025-09-18 17:58:11,968 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:12,236 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:12,339 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 24] Artikelnummer: (not present)
+2025-09-18 17:58:15,708 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_24_detail.png
+2025-09-18 17:58:19,280 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-200/4 | weight_kg=1940.0 | artikelnummer=None
+2025-09-18 17:58:20,174 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:20,442 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:20,529 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 25] Artikelnummer: (not present)
+2025-09-18 17:58:23,889 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_25_detail.png
+2025-09-18 17:58:27,469 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-110/4 | weight_kg=1677.0 | artikelnummer=None
+2025-09-18 17:58:28,347 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:28,616 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:28,715 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 26] Artikelnummer: (not present)
+2025-09-18 17:58:32,105 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_26_detail.png
+2025-09-18 17:58:36,387 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-132/4 | weight_kg=1781.0 | artikelnummer=None
+2025-09-18 17:58:37,349 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:37,606 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:37,701 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 27] Artikelnummer: (not present)
+2025-09-18 17:58:41,155 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_27_detail.png
+2025-09-18 17:58:45,329 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-160/4 | weight_kg=1847.0 | artikelnummer=None
+2025-09-18 17:58:46,557 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:46,833 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:46,946 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 28] Artikelnummer: (not present)
+2025-09-18 17:58:50,347 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_28_detail.png
+2025-09-18 17:58:53,984 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-200/4 | weight_kg=1968.0 | artikelnummer=None
+2025-09-18 17:58:54,951 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:55,226 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:58:55,320 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 29] Artikelnummer: (not present)
+2025-09-18 17:58:58,702 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_29_detail.png
+2025-09-18 17:59:02,824 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-250/4 | weight_kg=2724.0 | artikelnummer=None
+2025-09-18 17:59:03,785 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:04,103 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:04,226 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 30] Artikelnummer: (not present)
+2025-09-18 17:59:07,661 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_30_detail.png
+2025-09-18 17:59:11,848 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-315/4 | weight_kg=2867.0 | artikelnummer=None
+2025-09-18 17:59:13,144 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:13,419 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:13,522 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 31] Artikelnummer: (not present)
+2025-09-18 17:59:16,927 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_31_detail.png
+2025-09-18 17:59:20,542 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-355/4 | weight_kg=5276.0 | artikelnummer=None
+2025-09-18 17:59:21,468 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:21,734 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:21,863 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 32] Artikelnummer: (not present)
+2025-09-18 17:59:25,304 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_32_detail.png
+2025-09-18 17:59:29,429 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-400/4 | weight_kg=5353.0 | artikelnummer=None
+2025-09-18 17:59:30,708 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:31,002 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:31,110 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 33] Artikelnummer: (not present)
+2025-09-18 17:59:34,547 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_33_detail.png
+2025-09-18 17:59:38,665 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-160/4 | weight_kg=2045.0 | artikelnummer=None
+2025-09-18 17:59:39,724 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:40,070 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:40,188 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 34] Artikelnummer: (not present)
+2025-09-18 17:59:43,593 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_34_detail.png
+2025-09-18 17:59:47,806 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-200/4 | weight_kg=2166.0 | artikelnummer=None
+2025-09-18 17:59:48,761 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:49,027 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:49,115 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 35] Artikelnummer: (not present)
+2025-09-18 17:59:52,482 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_35_detail.png
+2025-09-18 17:59:56,008 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-250/4 | weight_kg=2793.0 | artikelnummer=None
+2025-09-18 17:59:56,912 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:57,175 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 17:59:57,269 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 36] Artikelnummer: (not present)
+2025-09-18 18:00:00,674 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_36_detail.png
+2025-09-18 18:00:04,226 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-315/4 | weight_kg=2936.0 | artikelnummer=None
+2025-09-18 18:00:05,198 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:05,470 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:05,562 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 37] Artikelnummer: (not present)
+2025-09-18 18:00:09,027 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_37_detail.png
+2025-09-18 18:00:13,595 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-315/4 | weight_kg=2924.0 | artikelnummer=None
+2025-09-18 18:00:14,672 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:14,987 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:15,091 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 38] Artikelnummer: (not present)
+2025-09-18 18:00:18,504 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_38_detail.png
+2025-09-18 18:00:22,015 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-355/4 | weight_kg=5333.0 | artikelnummer=None
+2025-09-18 18:00:22,973 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:23,233 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:23,327 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 39] Artikelnummer: (not present)
+2025-09-18 18:00:26,705 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_39_detail.png
+2025-09-18 18:00:30,938 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-400/4 | weight_kg=5410.0 | artikelnummer=None
+2025-09-18 18:00:31,941 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:32,232 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:32,319 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 40] Artikelnummer: (not present)
+2025-09-18 18:00:35,775 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_40_detail.png
+2025-09-18 18:00:39,140 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-450/4 | weight_kg=5487.0 | artikelnummer=None
+2025-09-18 18:00:40,224 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:40,514 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:40,618 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 41] Artikelnummer: (not present)
+2025-09-18 18:00:44,027 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_41_detail.png
+2025-09-18 18:00:47,529 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-30/4 | weight_kg=702.0 | artikelnummer=None
+2025-09-18 18:00:48,459 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:48,727 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:48,848 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 42] Artikelnummer: (not present)
+2025-09-18 18:00:52,266 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_42_detail.png
+2025-09-18 18:00:57,054 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-37/4 | weight_kg=736.0 | artikelnummer=None
+2025-09-18 18:00:58,146 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:58,454 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:00:58,558 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 43] Artikelnummer: (not present)
+2025-09-18 18:01:02,033 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_43_detail.png
+2025-09-18 18:01:05,683 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-45/4 | weight_kg=757.0 | artikelnummer=None
+2025-09-18 18:01:06,705 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:01:06,982 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:01:07,127 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 44] Artikelnummer: (not present)
+2025-09-18 18:01:10,534 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_44_detail.png
+2025-09-18 18:01:15,239 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-55/4 | weight_kg=849.0 | artikelnummer=None
+2025-09-18 18:01:16,288 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:01:16,576 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:01:16,693 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 45] Artikelnummer: (not present)
+2025-09-18 18:01:20,151 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_45_detail.png
+2025-09-18 18:01:23,742 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-75/4 | weight_kg=1047.0 | artikelnummer=None
+2025-09-18 18:01:24,813 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:01:25,174 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:01:25,286 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 46] Artikelnummer: (not present)
+2025-09-18 18:01:28,684 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_46_detail.png
+2025-09-18 18:01:33,420 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-55/4 | weight_kg=1045.0 | artikelnummer=None
+2025-09-18 18:01:34,485 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:01:34,790 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:01:35,261 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 47] Artikelnummer: (not present)
+2025-09-18 18:01:39,067 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_47_detail.png
+2025-09-18 18:01:43,783 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-75/4 | weight_kg=1241.0 | artikelnummer=None
+2025-09-18 18:01:45,867 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:01:46,283 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:01:46,391 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 48] Artikelnummer: (not present)
+2025-09-18 18:01:49,847 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_48_detail.png
+2025-09-18 18:01:53,685 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-90/4 | weight_kg=1283.0 | artikelnummer=None
+2025-09-18 18:01:54,758 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:01:55,084 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:01:55,183 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 49] Artikelnummer: (not present)
+2025-09-18 18:01:58,579 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_49_detail.png
+2025-09-18 18:02:03,583 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-110/4 | weight_kg=1682.0 | artikelnummer=None
+2025-09-18 18:02:04,683 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:02:04,983 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:02:05,115 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 50] Artikelnummer: (not present)
+2025-09-18 18:02:08,566 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_50_detail.png
+2025-09-18 18:02:12,178 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-132/4 | weight_kg=1797.0 | artikelnummer=None
+2025-09-18 18:02:13,152 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-18 18:02:13,172 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-18 18:02:13,172 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-18 18:02:13,172 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-18 18:02:27,570 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Current URL after navigation: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-18 18:02:27,578 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully returned to catalog page via direct navigation
+2025-09-18 18:02:27,578 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 6 product cards on catalog page
+2025-09-18 18:02:27,776 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_0_success.png
+2025-09-18 18:02:27,776 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 Navigation back to catalog completed successfully!
+2025-09-18 18:02:27,858 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-30/2
+2025-09-18 18:02:27,861 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-37/2
+2025-09-18 18:02:27,863 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-45/2
+2025-09-18 18:02:27,863 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-55/2
+2025-09-18 18:02:27,866 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-30/2
+2025-09-18 18:02:27,868 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-37/2
+2025-09-18 18:02:27,895 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-45/2
+2025-09-18 18:02:27,896 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-55/2
+2025-09-18 18:02:27,896 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-37/2
+2025-09-18 18:02:27,897 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-45/2
+2025-09-18 18:02:27,900 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-55/2
+2025-09-18 18:02:27,974 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-75/2
+2025-09-18 18:02:27,975 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-37/4
+2025-09-18 18:02:27,975 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-45/4
+2025-09-18 18:02:27,976 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-55/4
+2025-09-18 18:02:27,976 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-75/4
+2025-09-18 18:02:27,977 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-75/4
+2025-09-18 18:02:27,977 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-90/4
+2025-09-18 18:02:27,978 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-110/4
+2025-09-18 18:02:27,978 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-132/4
+2025-09-18 18:02:27,979 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-110/4
+2025-09-18 18:02:27,980 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-132/4
+2025-09-18 18:02:27,981 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-160/4
+2025-09-18 18:02:27,982 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-200/4
+2025-09-18 18:02:27,982 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-110/4
+2025-09-18 18:02:27,983 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-132/4
+2025-09-18 18:02:27,983 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-160/4
+2025-09-18 18:02:27,983 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-200/4
+2025-09-18 18:02:27,984 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-250/4
+2025-09-18 18:02:27,984 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-315/4
+2025-09-18 18:02:28,001 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-355/4
+2025-09-18 18:02:28,001 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-400/4
+2025-09-18 18:02:28,022 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-160/4
+2025-09-18 18:02:28,022 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-200/4
+2025-09-18 18:02:28,023 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-250/4
+2025-09-18 18:02:28,023 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-315/4
+2025-09-18 18:02:28,024 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-315/4
+2025-09-18 18:02:28,024 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-355/4
+2025-09-18 18:02:28,025 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-400/4
+2025-09-18 18:02:28,025 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-450/4
+2025-09-18 18:02:28,026 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-30/4
+2025-09-18 18:02:28,026 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-37/4
+2025-09-18 18:02:28,027 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-45/4
+2025-09-18 18:02:28,028 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-55/4
+2025-09-18 18:02:28,028 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-75/4
+2025-09-18 18:02:28,029 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-55/4
+2025-09-18 18:02:28,029 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-75/4
+2025-09-18 18:02:28,030 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-90/4
+2025-09-18 18:02:28,030 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-110/4
+2025-09-18 18:02:28,031 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-132/4
+2025-09-18 18:02:28,031 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === EXTRACTION COMPLETE ===
+2025-09-18 18:02:28,031 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Successfully processed 50 items (including variants) from 1 cards
+2025-09-18 18:02:28,042 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Catalog scraping completed. Found 50 products
+2025-09-18 18:02:28,044 - wilo_scraper.scraper.browser_manager - INFO - Closing browser...
+2025-09-18 18:02:28,486 - wilo_scraper.scraper.browser_manager - INFO - ✅ Browser closed

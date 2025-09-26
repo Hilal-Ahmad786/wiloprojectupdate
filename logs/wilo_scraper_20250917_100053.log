@@ -1,0 +1,124 @@
+2025-09-17 10:00:53,984 - wilo_scraper - INFO - Logging initialized - logs/wilo_scraper_20250917_100053.log
+2025-09-17 10:00:53,984 - wilo_scraper.__main__ - INFO - Starting Wilo Scraper Application
+2025-09-17 10:01:18,084 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Starting scraping with max_products = 2
+2025-09-17 10:01:18,085 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Worker thread starting with max_products = 2
+2025-09-17 10:01:18,085 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Starting catalog scraping for max 2 products
+2025-09-17 10:01:18,085 - wilo_scraper.scraper.browser_manager - INFO - Setting up Chrome browser (simple mode)...
+2025-09-17 10:01:18,086 - wilo_scraper.scraper.browser_manager - INFO - Trying simple Chrome setup...
+2025-09-17 10:01:20,264 - wilo_scraper.scraper.browser_manager - INFO - ✅ Chrome opened successfully!
+2025-09-17 10:01:20,265 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Navigating to Wilo catalog page...
+2025-09-17 10:01:20,265 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Catalog listing filter text: 'Wasserversorgungspumpe'
+2025-09-17 10:01:34,527 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_step1_filter_applied.png
+2025-09-17 10:01:34,680 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_step1_initial_page.png
+2025-09-17 10:01:39,691 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 1 ===
+2025-09-17 10:01:39,695 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-17 10:01:39,695 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-17 10:01:39,720 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 6 cards with selector 1
+2025-09-17 10:01:39,720 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 1 is available in the list
+2025-09-17 10:01:39,720 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 1 for processing
+2025-09-17 10:01:39,758 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 1
+2025-09-17 10:01:39,762 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-17 10:01:39,811 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 1
+2025-09-17 10:01:44,963 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_0_page.png
+2025-09-17 10:01:45,003 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-Atmos TERA-SCH
+2025-09-17 10:01:45,020 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 7 thumbnail tiles
+2025-09-17 10:01:45,892 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 1] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo352932/9652775/wilo352932_3.png
+2025-09-17 10:01:46,562 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 2] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo317177/4092769/wilo317177_3.png
+2025-09-17 10:01:47,903 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 4] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo363687/9652787/wilo363687_3.png
+2025-09-17 10:01:48,570 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 5] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo363688/9652799/wilo363688_3.png
+2025-09-17 10:01:49,239 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 6] Added image: https://cms.media.wilo.com/dcianimpfinder/wilo520791/6327122/wilo520791_thumbnail.jpg
+2025-09-17 10:01:50,437 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 7] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo683555/9307367/video_config.json&autostart=false&defaultquality=0&mute=false&st=auto&tb=auto&loop={loop}
+2025-09-17 10:01:50,437 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 5, Videos: 1
+2025-09-17 10:01:50,529 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 135 characters
+2025-09-17 10:01:50,573 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 9 advantages
+2025-09-17 10:01:50,602 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-17 10:01:50,911 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:01:51,729 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Produktauswahl rows found: 50
+2025-09-17 10:01:51,729 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📄 Found 50 versions (rows) in Produktauswahl
+2025-09-17 10:01:51,953 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:01:52,051 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 1] Artikelnummer: 230 mm
+2025-09-17 10:01:55,425 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_1_detail.png
+2025-09-17 10:01:55,439 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch125/200-30/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:01:56,200 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:01:56,435 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:01:56,542 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 2] Artikelnummer: 230 mm
+2025-09-17 10:01:59,929 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_2_detail.png
+2025-09-17 10:01:59,944 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch125/200-37/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:02:00,810 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:01,051 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:01,144 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 3] Artikelnummer: 230 mm
+2025-09-17 10:02:04,509 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_3_detail.png
+2025-09-17 10:02:04,532 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch125/200-45/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:02:05,365 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:05,625 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:05,715 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 4] Artikelnummer: 230 mm
+2025-09-17 10:02:09,098 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_4_detail.png
+2025-09-17 10:02:09,113 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch125/200-55/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:02:09,903 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:10,137 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:10,233 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 5] Artikelnummer: 240 mm
+2025-09-17 10:02:13,644 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_5_detail.png
+2025-09-17 10:02:13,659 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/200-30/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:02:14,468 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:14,724 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:14,811 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 6] Artikelnummer: 240 mm
+2025-09-17 10:02:18,193 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_6_detail.png
+2025-09-17 10:02:18,219 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/200-37/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:02:19,032 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:19,283 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:19,368 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 7] Artikelnummer: 240 mm
+2025-09-17 10:02:22,779 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_7_detail.png
+2025-09-17 10:02:22,804 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/200-45/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:02:23,600 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:23,879 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:23,989 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 8] Artikelnummer: 240 mm
+2025-09-17 10:02:27,501 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_8_detail.png
+2025-09-17 10:02:27,530 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/200-55/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:02:28,270 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:28,546 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:28,639 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 9] Artikelnummer: 240 mm
+2025-09-17 10:02:32,058 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_9_detail.png
+2025-09-17 10:02:32,081 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/230-37/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:02:33,001 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:33,266 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:33,357 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 10] Artikelnummer: 240 mm
+2025-09-17 10:02:36,727 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_10_detail.png
+2025-09-17 10:02:36,744 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/230-45/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:02:37,654 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:37,915 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:38,000 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 11] Artikelnummer: 240 mm
+2025-09-17 10:02:41,394 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_11_detail.png
+2025-09-17 10:02:41,409 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/230-55/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:02:42,343 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:42,588 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:42,695 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 12] Artikelnummer: 240 mm
+2025-09-17 10:02:46,124 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_12_detail.png
+2025-09-17 10:02:46,151 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/230-75/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:02:47,216 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:47,484 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:47,617 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 13] Artikelnummer: 290 mm
+2025-09-17 10:02:51,006 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_13_detail.png
+2025-09-17 10:02:51,018 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/360-37/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:02:51,893 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:52,211 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:52,303 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 14] Artikelnummer: 290 mm
+2025-09-17 10:02:55,723 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_14_detail.png
+2025-09-17 10:02:55,738 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/360-45/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:02:56,668 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:56,927 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:02:57,018 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 15] Artikelnummer: 290 mm
+2025-09-17 10:03:00,373 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_15_detail.png
+2025-09-17 10:03:00,417 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/360-55/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:03:01,281 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:03:01,553 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:03:01,667 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 16] Artikelnummer: 290 mm
+2025-09-17 10:03:05,058 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_16_detail.png
+2025-09-17 10:03:05,072 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/360-75/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:03:05,984 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:03:06,278 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:03:06,403 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 17] Artikelnummer: 290 mm
+2025-09-17 10:03:10,054 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_17_detail.png
+2025-09-17 10:03:10,068 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/430-75/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 10:03:11,522 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:03:11,819 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 10:03:11,920 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 18] Artikelnummer: 290 mm

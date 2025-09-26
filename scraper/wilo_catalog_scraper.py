@@ -1,5 +1,21 @@
 """
-Enhanced Wilo Catalog Scraper with Produktauswahl navigation and table extraction
+Enhanced Wilo Catalog Scraper with Produktauswahl navigation, table extraction,
+listing-page filter, and per-version (variant) scraping including weight.
+
+CHANGES (2025-09-17):
+- Artikelnummer is extracted ONLY if a <th> with "Artikelnummer" exists in the versions table.
+  No fallback to the 6th <td>. Prevents values like "230 mm" being misread as Artikelnummer.
+- Relaxed H1/family sanity check so variant pages like "atmos tera-sch..." are accepted for
+  "Wilo-Atmos TERA-SCH" families. Avoids false recover loops.
+
+ADDITIONAL FIXES (2025-09-17, set B):
+- Deterministic ordering: we add (card_index, variant_index) to each variant and sort the final list
+  so all variants of one product appear together, in-table order.
+- De-duplication: skip a variant if its (family H1, variant URL without query) was already scraped.
+- Robust version title: fall back to <a aria-label|title>, then cell text, then variant H1 if empty.
+- Disable card-level resume temporarily (cards can reorder after filter/navigation), to prevent
+  A→B→A→B duplication across runs. Variant-level checkpoints remain within a session.
+- Reset per-run sets (_sku_seen, _variant_seen) at the start of start_scraping().
 """
 
 import time
@@ -10,10 +26,14 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, NoSuchElementException
 from scraper.browser_manager import BrowserManager
 from utils.logger import get_logger
+from selenium.common.exceptions import WebDriverException
+import json
+import os
+
 
 class WiloCatalogScraper:
     """Enhanced catalog scraper for Wilo products"""
-    
+
     def __init__(self, settings):
         self.settings = settings
         self.browser_manager = BrowserManager(settings)
@@ -22,49 +42,241 @@ class WiloCatalogScraper:
         self.progress_callback = None
         self.products_callback = None
         self.catalog_url = "https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung"
-        
+
+        # Optional listing-page filter text set via GUI (e.g., "Wasserversorgungspumpe")
+        self.filter_text = getattr(settings, "catalog_filter_text", "").strip() or ""
+        # ---- resume / checkpointing ----
+        self.resume_path = getattr(settings, "resume_path", "logs/.wilo_resume.json")
+        self._resume_state = self._load_resume_state()
+
+        # ---- SKU de-dup across a run ----
+        self._sku_seen = set()
+        # ---- Variant de-dup across a run (family_h1_lower, variant_url_wo_query) ----
+        self._variant_seen = set()
+
     def set_progress_callback(self, callback):
         """Set callback for progress updates"""
         self.progress_callback = callback
-    
+
     def set_products_callback(self, callback):
         """Set callback for product updates"""
         self.products_callback = callback
-        
+
+    def set_filter_text(self, text: str):
+        """Optionally set/override the listing page filter label (e.g., 'Wasserversorgungspumpe')."""
+        self.filter_text = (text or "").strip()
+
+    # -------------------- crash / resume utilities --------------------
+    def _is_fatal_driver_error(self, err: Exception) -> bool:
+        msg = (str(err) or "").lower()
+        needles = [
+            "tab crashed", "target closed", "chrome not reachable",
+            "disconnected", "invalid session id", "cannot determine loading status"
+        ]
+        return isinstance(err, WebDriverException) and any(n in msg for n in needles)
+
+    def _save_resume_state(self, **kwargs):
+        state = {
+            "catalog_url": self.catalog_url,
+            "filter_text": self.filter_text,
+            **kwargs,
+            "ts": time.time(),
+        }
+        try:
+            os.makedirs(os.path.dirname(self.resume_path), exist_ok=True)
+            with open(self.resume_path, "w", encoding="utf-8") as f:
+                json.dump(state, f, ensure_ascii=False, indent=2)
+            self._resume_state = state
+        except Exception as e:
+            self.logger.warning(f"Could not save resume state: {e}")
+
+    def _load_resume_state(self):
+        try:
+            if os.path.exists(self.resume_path):
+                with open(self.resume_path, "r", encoding="utf-8") as f:
+                    return json.load(f)
+        except Exception:
+            pass
+        return {}
+
+    def _clear_resume_state(self):
+        self._resume_state = {}
+        try:
+            if os.path.exists(self.resume_path):
+                os.remove(self.resume_path)
+        except Exception:
+            pass
+
+    def _hard_driver_recover(self):
+        """Fully restart Chrome and land on the right page (catalog)."""
+        try:
+            self.browser_manager.quit()
+        except Exception:
+            pass
+        if not self.browser_manager.setup_driver():
+            raise RuntimeError("Could not restart Chrome after crash")
+        d = self.browser_manager.get_driver()
+        d.get(self.catalog_url)
+        time.sleep(5)
+        if self.filter_text:
+            try:
+                self._apply_filter_on_listing(self.filter_text)
+            except Exception as e:
+                self.logger.warning(f"Filter after recover failed: {e}")
+
+    # -------------------- versions table helpers --------------------
+    def _header_index_map(self):
+        """
+        (Legacy) Return {normalized_header_text: zero_based_index} for the active versions table.
+        Kept for compatibility in case you still need it elsewhere.
+        """
+        driver = self.browser_manager.get_driver()
+        ths = driver.find_elements(
+            By.XPATH,
+            "("
+            "//th[contains(@class,'cl-arrow-table')] | "
+            "//div[contains(@class,'tab-pane') and contains(@class,'active')]//table//thead//th"
+            ")[position()>0]"
+        )
+        m = {}
+        for i, th in enumerate(ths):
+            t = re.sub(r"\s+", " ", (th.text or "")).strip().lower()
+            if t:
+                m[t] = i
+        return m
+
+    def _table_header_index_map(self, row):
+        """
+        Build a header map ONLY for the table that contains the given row.
+        Ensures column indices correspond to that exact table.
+        """
+        try:
+            table = row.find_element(By.XPATH, "ancestor::table[1]")
+        except Exception:
+            return {}
+        ths = table.find_elements(By.XPATH, ".//thead//th")
+        m = {}
+        for i, th in enumerate(ths):
+            t = re.sub(r"\s+", " ", (th.text or "")).strip().lower()
+            if t:
+                m[t] = i
+        return m
+
+    def _artikelnummer_from_row(self, row) -> str | None:
+        """
+        Return Artikelnummer from this row ONLY if the table header actually has 'Artikelnummer'.
+        No positional fallback.
+        """
+        header_map = self._table_header_index_map(row)
+        idx = None
+        for key in header_map.keys():
+            if "artikelnummer" in key:
+                idx = header_map[key]
+                break
+
+        if idx is None:
+            # Explicitly do NOT fallback to td[6]/6th cell.
+            self.logger.debug("Artikelnummer column not present in header; skipping Artikelnummer extraction.")
+            return None
+
+        cells = row.find_elements(By.XPATH, ".//td")
+        if idx >= len(cells):
+            return None
+
+        txt = (cells[idx].text or "").strip()
+        if not txt:
+            try:
+                txt = cells[idx].find_element(By.XPATH, ".//*").text.strip()
+            except Exception:
+                pass
+        return txt or None
+
+    def _make_sku(self, raw: str | None, fallback: str) -> str:
+        """Normalize to Shopify-friendly, <=64 chars, unique per run."""
+        import unicodedata
+        base = (raw or "").strip() or fallback
+        t = unicodedata.normalize("NFKD", base)
+        t = "".join(c for c in t if not unicodedata.combining(c))
+        t = t.replace("\\", "-").replace("/", "-").replace(" ", "-").replace(",", ".")
+        t = re.sub(r"[^A-Za-z0-9._-]+", "-", t)
+        t = re.sub(r"-{2,}", "-", t).strip("-").upper() or "SKU"
+        if len(t) > 64:
+            t = t[:64].rstrip("-")
+        sku = t
+        n = 1
+        while sku in self._sku_seen:
+            suffix = f"-{n}"
+            sku = (t[: (64 - len(suffix))].rstrip("-")) + suffix
+            n += 1
+        self._sku_seen.add(sku)
+        return sku
+
     def start_scraping(self, max_products=2):
         """Start catalog scraping process"""
         try:
             self.is_running = True
             self.logger.info(f"Starting catalog scraping for max {max_products} products")
-            
+
+            # Reset per-run de-dup state
+            self._sku_seen.clear()
+            self._variant_seen.clear()
+
             if self.progress_callback:
                 self.progress_callback("Initializing browser for catalog scraping...", start_progress=True)
-            
+
             if not self.browser_manager.setup_driver():
                 raise Exception("Failed to setup browser")
-                
+
             driver = self.browser_manager.get_driver()
-            
+
             if self.progress_callback:
                 self.progress_callback("Navigating to Wilo catalog page...")
-            
+
             self.logger.info("Navigating to Wilo catalog page...")
+            self.logger.info(f"Catalog listing filter text: '{self.filter_text}'")
+
+            # --- TEMP: disable card-level resume to avoid duplicate families on fresh runs ---
+            resume_card = 0
+            self._clear_resume_state()
+
             driver.get(self.catalog_url)
             time.sleep(5)
-            
+
+            # Apply checkbox filter if provided
+            if self.filter_text:
+                if self.progress_callback:
+                    self.progress_callback(f"Applying filter: {self.filter_text} ...")
+                try:
+                    self._apply_filter_on_listing(self.filter_text)
+                    self.browser_manager.take_screenshot("catalog_step1_filter_applied.png")
+                except Exception as e:
+                    self.logger.warning(f"Could not apply filter '{self.filter_text}': {e}")
+                    self.browser_manager.take_screenshot("catalog_step1_filter_failed.png")
+
             self.browser_manager.take_screenshot("catalog_step1_initial_page.png")
-            
+
             if self.progress_callback:
                 self.progress_callback("Finding product cards...")
-                
-            all_products = self.extract_products_from_cards(max_products)
-            
+
+            # >>> pass resume_card to the extractor (always 0 while card-resume is disabled) <<<
+            all_products = self.extract_products_from_cards(
+                max_products,
+                start_card_index=resume_card
+            )
+
             if self.progress_callback:
-                self.progress_callback(f"Catalog scraping completed! Found {len(all_products)} products", stop_progress=True)
-                
+                self.progress_callback(
+                    f"Catalog scraping completed! Found {len(all_products)} products",
+                    stop_progress=True
+                )
+
             self.logger.info(f"Catalog scraping completed. Found {len(all_products)} products")
+
+            # clear resume ONLY on graceful finish
+            self._clear_resume_state()
+
             return all_products
-            
+
         except Exception as e:
             self.logger.error(f"Catalog scraping failed: {e}")
             if self.progress_callback:
@@ -72,44 +284,49 @@ class WiloCatalogScraper:
             return []
         finally:
             self.browser_manager.quit()
-    
-    def extract_products_from_cards(self, max_products):
+
+    def extract_products_from_cards(self, max_products, start_card_index=0):
         """Extract products from card elements"""
         try:
             driver = self.browser_manager.get_driver()
             wait = WebDriverWait(driver, 15)
-            
+
             time.sleep(5)
-            
+
             card_selectors = [
                 "//div[contains(@class, 'card cl-overview h-100 rebrush')]",
-                "//div[contains(@class, 'card') and contains(@class, 'cl-overview')]"
+                "//div[contains(@class, 'card') and contains(@class, 'cl-overview')]",
             ]
-            
+
             all_products = []
-            
-            for i in range(max_products):
+            for i in range(start_card_index, start_card_index + max_products):
                 if not self.is_running:
                     break
-                    
+
                 if self.progress_callback:
                     self.progress_callback(f"Processing product card {i+1}/{max_products}")
-                
+
                 try:
                     self.logger.info(f"=== PROCESSING CARD {i+1} ===")
-                    
+
                     # Enhanced card finding with better debugging
                     cards = []
                     current_url = driver.current_url
                     self.logger.info(f"🌐 Current URL: {current_url}")
-                    
+
                     # Verify we're on the catalog page
                     if not ("katalog" in current_url.lower() and "industrie/heizung" in current_url.lower()):
                         self.logger.warning(f"⚠️  Not on catalog page, navigating...")
                         driver.get(self.catalog_url)
                         time.sleep(5)
+                        # Re-apply filter if configured
+                        if self.filter_text:
+                            try:
+                                self._apply_filter_on_listing(self.filter_text)
+                            except Exception as e:
+                                self.logger.warning(f"Re-apply filter failed: {e}")
                         self.browser_manager.take_screenshot(f"catalog_navigation_fix_card_{i}.png")
-                    
+
                     # Try to find cards with enhanced error handling
                     for selector_idx, selector in enumerate(card_selectors):
                         try:
@@ -118,31 +335,31 @@ class WiloCatalogScraper:
                             if found_cards:
                                 cards = found_cards
                                 self.logger.info(f"✅ Found {len(cards)} cards with selector {selector_idx + 1}")
-                                
+
                                 # Verify we have enough cards
                                 if len(cards) > i:
                                     self.logger.info(f"✅ Card {i+1} is available in the list")
                                     break
                                 else:
                                     self.logger.warning(f"⚠️  Only {len(cards)} cards found, but need card {i+1}")
-                                    
+
                         except TimeoutException:
                             self.logger.warning(f"⏰ Timeout with selector {selector_idx + 1}")
                             continue
                         except Exception as e:
                             self.logger.error(f"❌ Error with selector {selector_idx + 1}: {e}")
                             continue
-                    
+
                     # Final validation
                     if not cards:
                         self.logger.error(f"❌ No cards found with any selector")
                         self.browser_manager.take_screenshot(f"no_cards_found_card_{i}.png")
                         break
-                    
+
                     if len(cards) <= i:
                         self.logger.warning(f"❌ No card found at position {i+1} (found {len(cards)} total cards)")
                         self.browser_manager.take_screenshot(f"insufficient_cards_card_{i}.png")
-                        
+
                         # Try scrolling down to load more cards
                         try:
                             self.logger.info("📜 Trying to scroll down to load more cards...")
@@ -150,7 +367,7 @@ class WiloCatalogScraper:
                             time.sleep(3)
                             driver.execute_script("window.scrollTo(0, 0);")
                             time.sleep(2)
-                            
+
                             # Try finding cards again after scroll
                             for selector in card_selectors:
                                 try:
@@ -159,66 +376,96 @@ class WiloCatalogScraper:
                                         cards = refreshed_cards
                                         self.logger.info(f"✅ After scrolling, found {len(cards)} cards")
                                         break
-                                except:
+                                except Exception:
                                     continue
                         except Exception as scroll_e:
                             self.logger.warning(f"Scroll attempt failed: {scroll_e}")
-                        
+
                         if len(cards) <= i:
                             break
-                    
+
                     card = cards[i]
                     self.logger.info(f"🎯 Selected card {i+1} for processing")
-                    
+                    # checkpoint at card level (kept, but card-level resume is disabled on startup)
+                    self._save_resume_state(phase="card", card_index=i)
+
                     # Extract card data
                     card_data = self.extract_card_data_safe(card, i)
-                    
+
                     if card_data:
                         # Click and extract details
-                        product_detail = self.get_product_details_safe(card, card_data, i)
-                        
+                        try:
+                            product_detail = self.get_product_details_safe(card, card_data, i)
+                        except WebDriverException as e:
+                            if self._is_fatal_driver_error(e):
+                                self.logger.error("💥 Tab crashed while processing card; recovering...")
+                                self._save_resume_state(phase="card", card_index=i)
+                                self._hard_driver_recover()
+                                # continue loop to retry the same i after recovery
+                                continue
+                            else:
+                                raise
+
                         if product_detail:
-                            all_products.append(product_detail)
-                            
-                            if self.products_callback:
-                                self.products_callback(product_detail)
-                            
-                            self.logger.info(f"✅ Successfully extracted: {product_detail['name']}")
+                            # product_detail can be a single dict or a list of variant dicts
+                            if isinstance(product_detail, list):
+                                for pd in product_detail:
+                                    all_products.append(pd)
+                                    if self.products_callback:
+                                        self.products_callback(pd)
+                                    self.logger.info(f"✅ Successfully extracted variant: {pd['name']}")
+                            else:
+                                all_products.append(product_detail)
+                                if self.products_callback:
+                                    self.products_callback(product_detail)
+                                self.logger.info(f"✅ Successfully extracted: {product_detail['name']}")
                         else:
                             self.logger.warning(f"❌ Failed to get details for card {i+1}")
                     else:
                         self.logger.warning(f"❌ Failed to extract card data for card {i+1}")
-                    
+
                     # Add extra wait between cards to ensure proper navigation
                     if i < max_products - 1:  # Don't wait after the last card
                         self.logger.info(f"⏳ Waiting before processing next card...")
                         time.sleep(3)
-                    
+
                 except Exception as e:
                     self.logger.error(f"❌ Error processing card {i+1}: {e}")
                     # Try to return to catalog page before continuing
                     try:
                         driver.get(self.catalog_url)
                         time.sleep(5)
+                        # Re-apply filter if needed
+                        if self.filter_text:
+                            try:
+                                self._apply_filter_on_listing(self.filter_text)
+                            except Exception as e2:
+                                self.logger.warning(f"Re-apply filter failed after error: {e2}")
                         self.logger.info("🔄 Returned to catalog page after error")
                     except Exception as nav_e:
                         self.logger.error(f"❌ Failed to return to catalog after error: {nav_e}")
                     continue
-            
+
+            # --- Ensure variants are returned in deterministic order ---
+            try:
+                all_products.sort(key=lambda p: (p.get('card_index', 0), p.get('variant_index', 0)))
+            except Exception:
+                pass
+
             self.logger.info(f"=== EXTRACTION COMPLETE ===")
-            self.logger.info(f"Successfully processed {len(all_products)} out of {max_products} cards")
-            
+            self.logger.info(f"Successfully processed {len(all_products)} items (including variants) from {max_products} cards")
+
             return all_products
-            
+
         except Exception as e:
             self.logger.error(f"Failed to extract products from cards: {e}")
             return []
-    
+
     def extract_card_data_safe(self, card, index):
         """Extract basic data from card"""
         try:
             product_name = f"Product {index + 1}"
-            
+
             image_url = ""
             try:
                 img_element = card.find_element(By.XPATH, ".//img")
@@ -230,16 +477,16 @@ class WiloCatalogScraper:
                         image_url = f"https://wilo.com{img_src}"
                     else:
                         image_url = img_src
-            except:
+            except Exception:
                 self.logger.debug(f"Could not find image in card {index+1}")
-            
+
             product_link = ""
             link_selectors = [
                 ".//a[@class='stretched-link']",
                 ".//a[contains(@class, 'stretched')]",
-                ".//a[@href]"
+                ".//a[@href]",
             ]
-            
+
             for selector in link_selectors:
                 try:
                     link_element = card.find_element(By.XPATH, selector)
@@ -250,37 +497,37 @@ class WiloCatalogScraper:
                         else:
                             product_link = href
                         break
-                except:
+                except Exception:
                     continue
-            
+
             card_data = {
                 'name': product_name,
                 'card_image_url': image_url,
                 'product_link': product_link,
-                'card_index': index
+                'card_index': index,
             }
-            
+
             self.logger.info(f"Extracted card data for position {index+1}")
             return card_data
-            
+
         except Exception as e:
             self.logger.error(f"Failed to extract card data: {e}")
             return {
                 'name': f"Product {index + 1}",
                 'card_image_url': '',
                 'product_link': '',
-                'card_index': index
+                'card_index': index,
             }
-    
+
     def get_product_details_safe(self, card, card_data, index):
-        """Click on card and extract product details"""
+        """Click on card and extract product details (per-variant)"""
         try:
             driver = self.browser_manager.get_driver()
-            
+
             # Store the catalog URL to navigate back to later
             catalog_url = driver.current_url
             self.logger.info(f"Stored catalog URL: {catalog_url}")
-            
+
             # Try clicking via link first
             clicked = False
             if card_data.get('product_link'):
@@ -291,7 +538,7 @@ class WiloCatalogScraper:
                     clicked = True
                 except Exception as e:
                     self.logger.warning(f"Link click failed: {e}")
-            
+
             # If link click failed, try clicking the card itself
             if not clicked:
                 try:
@@ -300,35 +547,43 @@ class WiloCatalogScraper:
                     clicked = True
                 except Exception as e:
                     self.logger.error(f"Direct card click failed: {e}")
-            
+
             if not clicked:
                 self.logger.error(f"Could not click card {index+1}")
                 return None
-            
+
             time.sleep(5)
             self.browser_manager.take_screenshot(f"catalog_product_{index}_page.png")
-            
+
+            # Extract details (returns a list of variants or one product dict)
             product_details = self.extract_product_page_details(card_data)
-            
+
             # Navigate back to catalog page with multiple fallback methods
             self.logger.info(f"🔄 Starting navigation back to catalog page for next product...")
-            
+
             navigation_success = False
             max_attempts = 3
-            
+
             for attempt in range(max_attempts):
                 self.logger.info(f"📍 Navigation attempt {attempt + 1}/{max_attempts}")
-                
+
                 try:
                     # Method 1: Direct navigation to original catalog URL (most reliable)
                     self.logger.info("🌐 Using direct navigation to original catalog URL...")
                     driver.get(self.catalog_url)
                     time.sleep(5)  # Give more time for page to load
-                    
+
+                    # Re-apply filter if configured
+                    if self.filter_text:
+                        try:
+                            self._apply_filter_on_listing(self.filter_text)
+                        except Exception as e:
+                            self.logger.warning(f"Re-apply filter failed during back nav: {e}")
+
                     # Verify we're on the catalog page by checking URL and page elements
                     current_url = driver.current_url
                     self.logger.info(f"📍 Current URL after navigation: {current_url}")
-                    
+
                     # Check if we're on the catalog page
                     if "katalog" in current_url.lower() and "industrie/heizung" in current_url.lower():
                         # Double-check by looking for product cards
@@ -337,298 +592,756 @@ class WiloCatalogScraper:
                             cards = wait.until(EC.presence_of_all_elements_located(
                                 (By.XPATH, "//div[contains(@class, 'card cl-overview h-100 rebrush')]")
                             ))
-                            if len(cards) > index + 1:  # Make sure we have more cards to process
+                            if len(cards) >= 1:
                                 self.logger.info(f"✅ Successfully returned to catalog page via direct navigation")
                                 self.logger.info(f"📊 Found {len(cards)} product cards on catalog page")
                                 navigation_success = True
                                 break
                             else:
-                                self.logger.warning(f"⚠️  Found only {len(cards)} cards, need at least {index + 2}")
+                                self.logger.warning(f"⚠️  Found only {len(cards)} cards after nav")
                         except Exception as e:
                             self.logger.warning(f"❌ Could not find product cards: {e}")
                     else:
                         self.logger.warning(f"❌ URL doesn't look like catalog page: {current_url}")
-                        
+
                 except Exception as e:
                     self.logger.error(f"❌ Direct navigation attempt {attempt + 1} failed: {e}")
-                
+
                 if not navigation_success and attempt < max_attempts - 1:
                     self.logger.info("⏳ Waiting before next attempt...")
                     time.sleep(3)
-            
+
             if navigation_success:
                 self.browser_manager.take_screenshot(f"catalog_back_navigation_{index}_success.png")
                 self.logger.info(f"🎉 Navigation back to catalog completed successfully!")
             else:
                 self.logger.error("❌ All navigation attempts failed!")
                 self.browser_manager.take_screenshot(f"catalog_back_navigation_{index}_failed.png")
-                
+
                 # As a last resort, try to refresh the page
                 try:
                     self.logger.info("🔄 Last resort: Refreshing catalog page...")
                     driver.refresh()
                     time.sleep(5)
-                    navigation_success = True
                 except Exception as e:
                     self.logger.error(f"❌ Even refresh failed: {e}")
-            
+
             return product_details
-            
+
         except Exception as e:
             self.logger.error(f"Failed to get product details: {e}")
             # Try to navigate back even if extraction failed
             try:
                 self.logger.info("🔄 Attempting navigation back after error...")
+                driver = self.browser_manager.get_driver()
                 driver.get(self.catalog_url)
                 time.sleep(5)
+                # Re-apply filter if configured
+                if self.filter_text:
+                    try:
+                        self._apply_filter_on_listing(self.filter_text)
+                    except Exception as e2:
+                        self.logger.warning(f"Re-apply filter failed after exception: {e2}")
                 self.logger.info("✅ Navigated back to catalog after error")
             except Exception as nav_e:
                 self.logger.error(f"❌ Failed to navigate back after error: {nav_e}")
             return None
-    
+
+    # ----------------------------- Family/H1 helpers -----------------------------
+
+    def _normalize(self, s: str) -> str:
+        import unicodedata
+        return unicodedata.normalize("NFKD", (s or "")).strip().lower()
+
+    def _tokenize_model(self, s: str):
+        s = self._normalize(s)
+        s = re.sub(r"[^a-z0-9]+", " ", s)
+        toks = [t for t in s.split() if len(t) >= 2 and t not in {"wilo"}]
+        return toks
+
+    def _is_same_family_h1(self, expected_h1: str, got_h1: str) -> bool:
+        """
+        Accept variant pages that share core model tokens with the expected product H1.
+        Example: 'Wilo-Atmos TERA-SCH' ~ 'atmos tera-sch125/200-30/2'
+        """
+        try:
+            etoks = self._tokenize_model(expected_h1)
+            gtoks = set(self._tokenize_model(got_h1))
+            if not etoks or not gtoks:
+                return True
+            # Prefer matching last tokens (more specific model parts)
+            if etoks[-1] in gtoks:
+                return True
+            if len(etoks) >= 2 and etoks[-2] in gtoks:
+                return True
+            # Otherwise accept if there's any overlap
+            if len(set(etoks) & gtoks) >= 1:
+                return True
+            return False
+        except Exception:
+            # If unsure, don't block
+            return True
+
     def extract_product_page_details(self, card_data):
-        """Extract detailed info from product page and navigate to Produktauswahl"""
+        """Per-variant extraction including 'Bestellinformation' weight and version-specific tables."""
         try:
             driver = self.browser_manager.get_driver()
-            
+
             # Get real product name from H1 (but exclude it from the final description)
-            real_product_name = ""
             try:
                 h1_element = driver.find_element(By.XPATH, "//h1[@class='m-0']")
                 real_product_name = h1_element.text.strip()
                 self.logger.info(f"Extracted real name from H1: {real_product_name}")
-            except:
+            except Exception:
                 try:
                     h1_element = driver.find_element(By.XPATH, "//h1")
                     real_product_name = h1_element.text.strip()
                     self.logger.info(f"Extracted name from fallback H1: {real_product_name}")
-                except:
+                except Exception:
                     real_product_name = f"Wilo Product {card_data.get('card_index', 0) + 1}"
                     self.logger.warning(f"Using fallback name: {real_product_name}")
-            
+
+            # IMPORTANT: always keep a stable product H1 token for verification
+            product_h1 = real_product_name
+
             # Extract media and descriptions from main product page first
             media_items = self.extract_all_media()
             short_description = self.extract_short_description(real_product_name)
             advantages = self.extract_advantages()
             long_description = self.extract_long_description(real_product_name)
-            
-            # Now navigate to Produktauswahl and extract table data
-            table_data = self.navigate_to_produktauswahl_and_extract_tables()
-            
-            # Create comprehensive product object
-            product = {
-                'id': f"catalog_{card_data['card_index']+1}_{int(time.time())}",
-                'name': real_product_name,
-                'category': 'Industrie Heizung',
-                'subcategory': 'Heizungspumpen',
-                'source': 'catalog',
-                'card_image_url': card_data['card_image_url'],
-                'product_images': media_items['images'],
-                'product_videos': media_items['videos'],
-                'all_media': media_items['all_media'],
-                'short_description': short_description,
-                'advantages': advantages,
-                'long_description': long_description,
-                'full_description': self.build_full_description(short_description, advantages, long_description, table_data, real_product_name),
-                'technical_specifications': table_data,
-                'product_url': driver.current_url,
-                'extracted_at': time.strftime('%Y-%m-%d %H:%M:%S'),
-                'specifications': {
-                    'brand': 'Wilo',
-                    'series': real_product_name,
-                    'application': 'Industrie Heizung',
-                    'type': 'Heizungspumpe'
-                },
-                'price': 'Price on request',
-                'currency': 'EUR',
-                'country': 'Germany',
-                'status': 'Catalog Product - Real Extraction'
-            }
-            
-            # Debug logging
-            self.logger.info(f"🔍 PRODUCT DEBUG for {real_product_name}:")
-            self.logger.info(f"   Real name from H1: {real_product_name}")
-            self.logger.info(f"   Short desc length: {len(short_description)} chars")
-            self.logger.info(f"   Advantages count: {len(advantages)}")
-            self.logger.info(f"   Product images: {len(media_items['images'])}")
-            self.logger.info(f"   Technical tables: {len(table_data)}")
-            
-            return product
-            
+
+            # Store current product URL for back/forth navigation between versions
+            base_product_url = driver.current_url
+
+            # Open Produktauswahl and collect version rows
+            version_rows = self._open_produktauswahl_and_collect_rows()
+            if not version_rows:
+                # No versions visible -> extract tables from current page and return single product
+                table_data = self._extract_technical_tables_from_current_page()
+                base_desc = self.build_full_description(short_description, advantages, long_description, table_data, real_product_name)
+                product = {
+                    'id': f"catalog_{card_data['card_index']+1}_{int(time.time())}",
+                    'name': real_product_name,
+                    'category': 'Industrie Heizung',
+                    'subcategory': 'Heizungspumpen',
+                    'source': 'catalog',
+                    'card_image_url': card_data['card_image_url'],
+                    'product_images': media_items['images'],
+                    'product_videos': media_items['videos'],
+                    'all_media': media_items['all_media'],
+                    'short_description': short_description,
+                    'advantages': advantages,
+                    'long_description': long_description,
+                    'full_description': base_desc,
+                    'technical_specifications': table_data,
+                    'product_url': driver.current_url,
+                    'extracted_at': time.strftime('%Y-%m-%d %H:%M:%S'),
+                    'specifications': {
+                        'brand': 'Wilo',
+                        'series': real_product_name,
+                        'application': 'Industrie Heizung',
+                        'type': 'Heizungspumpe',
+                    },
+                    'price': 'Price on request',
+                    'currency': 'EUR',
+                    'country': 'Germany',
+                    'status': 'Catalog Product - Real Extraction',
+                    'weight_kg': None,
+                }
+                return product
+
+            # Iterate all version rows (robust: re-open tab and refetch rows each time)
+            variant_products = []
+            total_rows = len(version_rows)
+            self.logger.info(f"📄 Found {total_rows} versions (rows) in Produktauswahl")
+
+            # resume row if we crashed mid-product (kept; card-level resume disabled at startup)
+            start_row = 0
+            if self._resume_state.get("phase") == "variant" and \
+               self._resume_state.get("product_h1") == product_h1 and \
+               int(self._resume_state.get("card_index", -1)) == int(card_data['card_index']):
+                start_row = int(self._resume_state.get("variant_index", 0))
+                self.logger.info(f"Resuming variants from row {start_row+1}")
+
+            for idx in range(start_row, total_rows):
+                try:
+                    # checkpoint at variant level
+                    self._save_resume_state(
+                        phase="variant",
+                        card_index=int(card_data['card_index']),
+                        variant_index=idx,
+                        base_product_url=base_product_url,
+                        product_h1=product_h1
+                    )
+
+                    # Ensure we are on the correct product page
+                    self._ensure_on_product_page(base_product_url, product_h1)
+
+                    # Open the versions tab and wait for the table every iteration
+                    self._open_any_tab_that_reveals_versions()
+                    self._wait_for_versions_table()
+
+                    rows = self._collect_version_rows()
+                    if idx >= len(rows):
+                        self.logger.warning(f"Row index {idx} out of range after refresh (have {len(rows)})")
+                        break
+
+                    row = rows[idx]
+
+                    # --- Robust version title from row ---
+                    version_title = ""
+                    a_el = None
+                    try:
+                        a_el = row.find_element(By.XPATH, ".//td[1]//a[@href]")
+                        version_title = (a_el.text or "").strip()
+                        if not version_title:
+                            version_title = (a_el.get_attribute("aria-label") or a_el.get_attribute("title") or "").strip()
+                    except Exception:
+                        pass
+                    if not version_title:
+                        try:
+                            version_title = row.find_element(By.XPATH, ".//td[1]//div").text.strip()
+                        except Exception:
+                            try:
+                                version_title = row.find_element(By.XPATH, ".//td[1]").text.strip()
+                            except Exception:
+                                version_title = ""
+
+                    # --- Artikelnummer (ONLY if present in header) ---
+                    article_number = None
+                    try:
+                        article_number = self._artikelnummer_from_row(row)
+                        if article_number:
+                            self.logger.info(f"[row {idx+1}] Artikelnummer: {article_number}")
+                        else:
+                            self.logger.info(f"[row {idx+1}] Artikelnummer: (not present)")
+                    except Exception:
+                        self.logger.debug(f"[row {idx+1}] Artikelnummer extraction skipped/failed silently")
+
+                    # Open the variant detail page
+                    try:
+                        link = a_el or row.find_element(By.XPATH, ".//td[1]//a[@href]")
+                        driver.execute_script("arguments[0].scrollIntoView({block:'center'});", link)
+                        time.sleep(0.2)
+                        driver.execute_script("arguments[0].click();", link)
+                    except Exception as e:
+                        self.logger.warning(f"Failed to click version row {idx+1}: {e}")
+                        continue
+
+                    time.sleep(3)
+                    self.browser_manager.take_screenshot(f"version_{idx+1}_detail.png")
+
+                    # Sanity check: ensure we didn't hop to another product family (relaxed)
+                    try:
+                        h1_now = driver.find_element(By.TAG_NAME, "h1").text.strip()
+                        if not self._is_same_family_h1(product_h1, h1_now):
+                            self.logger.warning(
+                                f"Variant page H1 '{h1_now}' seems unrelated to '{product_h1}'. Recovering..."
+                            )
+                            self._return_to_versions_tab(base_product_url, product_h1)
+                            continue
+                    except Exception:
+                        h1_now = ""
+
+                    # Final fallback for empty version title: use variant page H1
+                    if not version_title:
+                        version_title = h1_now or "Variant"
+
+                    # ---- Variant de-dup by URL (family + canonical URL without query) ----
+                    try:
+                        variant_url = driver.current_url.split('?', 1)[0]
+                    except Exception:
+                        variant_url = driver.current_url
+                    dedupe_key = (self._normalize(product_h1), variant_url)
+                    if dedupe_key in self._variant_seen:
+                        self.logger.info(f"🔁 Duplicate variant detected, skipping: {variant_url}")
+                        self._return_to_versions_tab(base_product_url, product_h1)
+                        continue
+                    self._variant_seen.add(dedupe_key)
+
+                    # a) Datenblatt (tables)
+                    version_tables = self._extract_technical_tables_from_current_page()
+                    # b) Bestellinformation (weight)
+                    weight_kg = self._extract_weight_from_bestellinformation()
+
+                    base_desc = self.build_full_description(short_description, advantages, long_description, version_tables, real_product_name)
+                    prepend_line = (
+                        f"<p><strong>Wilo - ({self.filter_text}) - {version_title}</strong></p>"
+                        if self.filter_text else f"<p><strong>Wilo - {version_title}</strong></p>"
+                    )
+                    full_desc = f"{prepend_line}\n{base_desc}"
+                    product_name = f"Wilo - ({self.filter_text}) - {version_title}" if self.filter_text else f"Wilo - {version_title}"
+
+                    variant_index = idx + 1
+                    variant_product = {
+                        'id': f"catalog_{card_data['card_index']+1}_{variant_index}_{int(time.time())}",
+                        'name': product_name,
+                        'category': 'Industrie Heizung',
+                        'subcategory': 'Heizungspumpen',
+                        'source': 'catalog',
+                        'card_image_url': card_data['card_image_url'],
+                        'product_images': media_items['images'],
+                        'product_videos': media_items['videos'],
+                        'all_media': media_items['all_media'],
+                        'short_description': short_description,
+                        'advantages': advantages,
+                        'long_description': long_description,
+                        'full_description': full_desc,
+                        'technical_specifications': version_tables,
+                        'product_url': driver.current_url,
+                        'extracted_at': time.strftime('%Y-%m-%d %H:%M:%S'),
+                        'specifications': {
+                            'brand': 'Wilo',
+                            'series': real_product_name,
+                            'application': 'Industrie Heizung',
+                            'type': 'Heizungspumpe',
+                        },
+                        'price': 'Price on request',
+                        'currency': 'EUR',
+                        'country': 'Germany',
+                        'status': 'Catalog Product - Real Extraction',
+                        'weight_kg': weight_kg if weight_kg is not None else None,
+                        'article_number': article_number,
+                        'card_index': int(card_data['card_index']),
+                        'variant_index': variant_index,
+                    }
+
+                    # ---- Shopify SKU wiring ----
+                    sku_fallback = f"{real_product_name}-{variant_index}"
+                    sku = self._make_sku(article_number, sku_fallback)
+                    variant_product['sku'] = sku
+                    variant_product['shopify'] = {'sku': sku}
+
+                    variant_products.append(variant_product)
+                    self.logger.info(
+                        f"✅ Version extracted: {product_name} | weight_kg={weight_kg} | artikelnummer={article_number}"
+                    )
+
+                    # Always return to the correct product page and re-open the versions tab
+                    self._return_to_versions_tab(base_product_url, product_h1)
+
+                except Exception as e:
+                    # Crash-resume aware
+                    if self._is_fatal_driver_error(e):
+                        self.logger.error("💥 Tab crashed on variant; recovering...")
+                        # keep the saved checkpoint and restart browser
+                        self._hard_driver_recover()
+                        # land back on product & continue same idx
+                        try:
+                            self._ensure_on_product_page(base_product_url, product_h1)
+                            self._open_any_tab_that_reveals_versions()
+                            self._wait_for_versions_table()
+                        except Exception:
+                            pass
+                        continue
+                    self.logger.warning(f"Error on version {idx+1}/{total_rows}: {e}")
+                    # Hard recover to the right page & tab, then continue
+                    try:
+                        self._ensure_on_product_page(base_product_url, product_h1)
+                        self._open_any_tab_that_reveals_versions()
+                        self._wait_for_versions_table()
+                    except Exception:
+                        pass
+                    continue
+
+            # finished this product; clear variant checkpoint to card-level (kept for dev)
+            self._save_resume_state(phase="card", card_index=int(card_data['card_index']))
+            return variant_products
+
         except Exception as e:
             self.logger.error(f"Failed to extract product details: {e}")
             return None
 
-    def navigate_to_produktauswahl_and_extract_tables(self):
-        """Navigate to Produktauswahl tab and extract table data from the selected product"""
+    # ----------------------------- Listing Filter -----------------------------
+
+    def _apply_filter_on_listing(self, filter_text: str, attempts: int = 2):
+        """
+        Expand filters if needed and click the checkbox whose label span contains the given text.
+        Ex: 'Wasserversorgungspumpe'
+        """
+        driver = self.browser_manager.get_driver()
+        wait = WebDriverWait(driver, 12)
+
+        # Try to reveal hidden options if "Mehr anzeigen ..." exists
         try:
-            driver = self.browser_manager.get_driver()
-            wait = WebDriverWait(driver, 15)
-            table_data = []
-            
-            # Step 1: Click on Produktauswahl tab
-            self.logger.info("Looking for Produktauswahl tab...")
-            
-            produktauswahl_selectors = [
-                "//li[@class='nav-item']//a[contains(@href, '#range_productlist') and contains(text(), 'Produktauswahl')]",
-                "//a[contains(@href, '#range_productlist')]",
-                "//a[contains(text(), 'Produktauswahl')]"
-            ]
-            
-            produktauswahl_clicked = False
-            for selector in produktauswahl_selectors:
-                try:
-                    tab_element = wait.until(EC.element_to_be_clickable((By.XPATH, selector)))
-                    driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", tab_element)
-                    time.sleep(1)
-                    driver.execute_script("arguments[0].click();", tab_element)
-                    self.logger.info("✅ Successfully clicked Produktauswahl tab")
-                    produktauswahl_clicked = True
+            for _ in range(2):
+                more_btns = driver.find_elements(
+                    By.XPATH, "//button[contains(@class,'cl-button-filter') and contains(., 'Mehr anzeigen')]"
+                )
+                if not more_btns:
                     break
-                except Exception as e:
-                    self.logger.warning(f"Failed to click Produktauswahl with selector {selector}: {e}")
-                    continue
-            
-            if not produktauswahl_clicked:
-                self.logger.warning("❌ Could not click Produktauswahl tab")
-                return []
-            
-            time.sleep(3)
-            self.browser_manager.take_screenshot("produktauswahl_table_page.png")
-            
-            # Step 2: Find the table and click on the first item
-            self.logger.info("Looking for product table...")
-            
-            table_selectors = [
-                "//table//tbody//tr[1]//td[1]//a",
-                "//tbody//tr[1]//td[1]//a",
-                "//tr[1]//td[1]//a"
-            ]
-            
-            first_product_clicked = False
-            selected_product_name = ""
-            for selector in table_selectors:
-                try:
-                    first_product_link = wait.until(EC.element_to_be_clickable((By.XPATH, selector)))
-                    selected_product_name = first_product_link.text.strip()
-                    self.logger.info(f"✅ Found first product in table: {selected_product_name}")
-                    
-                    driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", first_product_link)
-                    time.sleep(1)
-                    driver.execute_script("arguments[0].click();", first_product_link)
-                    self.logger.info(f"✅ Successfully clicked on first product: {selected_product_name}")
-                    first_product_clicked = True
-                    break
-                except Exception as e:
-                    self.logger.warning(f"Failed to click first product with selector {selector}: {e}")
-                    continue
-            
-            if not first_product_clicked:
-                self.logger.warning("❌ Could not click on first product in table")
-                return []
-            
-            time.sleep(5)
-            self.browser_manager.take_screenshot("product_detail_tables_page.png")
-            
-            # Step 3: Extract all table data from the new page
-            self.logger.info("🔍 Starting table data extraction from product detail page...")
-            
-            # Look for tables with technical specifications
-            table_containers = driver.find_elements(By.XPATH, "//div[contains(@class, 'cl-card-table-simple')]//table[@class='cl-table-simple']")
-            
-            self.logger.info(f"📊 Found {len(table_containers)} tables on the page")
-            
-            if len(table_containers) == 0:
-                self.logger.warning("❌ No tables found with the expected selectors")
-                # Try alternative selectors
-                alternative_selectors = [
-                    "//table",
-                    "//div[contains(@class, 'table')]//table",
-                    "//div[contains(@class, 'row')]//table"
-                ]
-                
-                for alt_selector in alternative_selectors:
+                for btn in more_btns:
                     try:
-                        alt_tables = driver.find_elements(By.XPATH, alt_selector)
-                        if alt_tables:
-                            self.logger.info(f"📊 Found {len(alt_tables)} tables with alternative selector: {alt_selector}")
-                            table_containers = alt_tables[:4]  # Limit to first 4 tables
-                            break
-                    except Exception as e:
-                        continue
-            
-            for i, table in enumerate(table_containers):
-                try:
-                    table_dict = {}
-                    
-                    self.logger.info(f"🔍 Processing table {i+1}/{len(table_containers)}...")
-                    
-                    # Extract table header
-                    header_elements = table.find_elements(By.XPATH, ".//thead//th")
-                    if header_elements:
-                        table_title = header_elements[0].text.strip()
-                        table_dict['title'] = table_title
-                        self.logger.info(f"📋 Table title: '{table_title}'")
-                    else:
-                        table_dict['title'] = f"Technical Data Table {i+1}"
-                        self.logger.info(f"📋 No header found, using default title: {table_dict['title']}")
-                    
-                    # Extract table rows
-                    rows = table.find_elements(By.XPATH, ".//tbody//tr")
-                    table_rows = {}
-                    
-                    self.logger.info(f"📝 Found {len(rows)} rows in table")
-                    
-                    for row_idx, row in enumerate(rows):
-                        try:
-                            cells = row.find_elements(By.XPATH, ".//td")
-                            if len(cells) >= 2:
-                                key = cells[0].text.strip()
-                                value = cells[1].text.strip()
-                                if key and value:
-                                    table_rows[key] = value
-                                    self.logger.debug(f"   Row {row_idx+1}: '{key}' = '{value}'")
-                                else:
-                                    self.logger.debug(f"   Row {row_idx+1}: Empty key or value")
-                            else:
-                                self.logger.debug(f"   Row {row_idx+1}: Less than 2 cells ({len(cells)} cells)")
-                        except Exception as e:
-                            self.logger.warning(f"   Error processing row {row_idx+1}: {e}")
-                            continue
-                    
-                    table_dict['data'] = table_rows
-                    table_dict['product_name'] = selected_product_name
-                    table_data.append(table_dict)
-                    
-                    self.logger.info(f"✅ Successfully extracted {len(table_rows)} data rows from table: '{table_dict['title']}'")
-                    
-                    # Log first few entries for debugging
-                    if table_rows:
-                        first_entries = list(table_rows.items())[:3]
-                        self.logger.info(f"   Sample data: {first_entries}")
-                    
-                except Exception as e:
-                    self.logger.error(f"❌ Error extracting table {i+1}: {e}")
-                    continue
-            
-            # Final summary
-            total_data_points = sum(len(table['data']) for table in table_data)
-            self.logger.info(f"🎉 TABLE EXTRACTION COMPLETE!")
-            self.logger.info(f"   ✅ Successfully extracted {len(table_data)} tables")
-            self.logger.info(f"   ✅ Total data points: {total_data_points}")
-            self.logger.info(f"   📊 Tables found: {[table['title'] for table in table_data]}")
-            
-            if len(table_data) == 0:
-                self.logger.warning("❌ WARNING: No table data was extracted!")
-                # Take a screenshot for debugging
-                self.browser_manager.take_screenshot("no_tables_found_debug.png")
-            
-            return table_data
-            
+                        driver.execute_script("arguments[0].scrollIntoView({block:'center'});", btn)
+                        time.sleep(0.2)
+                        driver.execute_script("arguments[0].click();", btn)
+                        time.sleep(0.6)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
+        # Find the label span that contains the text
+        xpath = (
+            "//div[contains(@class,'custom-control') and contains(@class,'custom-checkbox')]"
+            "[.//label//span[normalize-space() and contains(translate(.,"
+            "'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ','abcdefghijklmnopqrstuvwxyzäöü'),"
+            f"'{filter_text.lower()}')]]"
+            "//label"
+        )
+
+        label = wait.until(EC.presence_of_element_located((By.XPATH, xpath)))
+        # The <input> is a sibling, we'll prefer clicking the <label> to toggle.
+        driver.execute_script("arguments[0].scrollIntoView({block:'center'});", label)
+        time.sleep(0.2)
+
+        # Ensure not disabled
+        try:
+            input_el = label.find_element(By.XPATH, "./preceding-sibling::input")
+            if input_el.get_attribute("disabled"):
+                raise Exception("Filter checkbox is disabled")
+        except Exception:
+            # If locating the input fails, still try clicking label
+            pass
+
+        try:
+            driver.execute_script("arguments[0].click();", label)
+            time.sleep(1.2)
         except Exception as e:
-            self.logger.error(f"❌ Failed to navigate to Produktauswahl and extract tables: {e}")
-            self.browser_manager.take_screenshot("table_extraction_error.png")
+            raise Exception(f"Clicking filter label failed: {e}")
+
+        # Optional: wait until cards refresh (best effort)
+        time.sleep(1.5)
+
+    # ----------------------------- Produktauswahl helpers -----------------------------
+
+    def _open_produktauswahl_tab(self):
+        """Click the tab that reveals the versions list (robust)."""
+        self._open_any_tab_that_reveals_versions()
+
+    def _wait_for_versions_table(self):
+        """
+        Wait until a tbody for the versions list is present.
+        Works with tables like <table class='cl-table-collapse'> headed by 'Produktbezeichnung'.
+        """
+        driver = self.browser_manager.get_driver()
+        wait = WebDriverWait(driver, 15)
+
+        # tbody candidates (covers your screenshot + common variants)
+        tbody_candidates = (
+            # table headed by "Produktbezeichnung"
+            "//th[contains(translate(normalize-space(.),"
+            " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'produktbezeichnung')]"
+            "/ancestor::table[1]//tbody | "
+            # generic Wilo collapse table
+            "//table[contains(@class,'cl-table-collapse')]//tbody | "
+            # any table inside the active tab-pane that has rows with a link in the first cell
+            "//div[contains(@class,'tab-pane') and contains(@class,'active')]"
+            "//table//tbody"
+        )
+
+        wait.until(EC.presence_of_element_located((By.XPATH, tbody_candidates)))
+
+        # ensure at least one row looks like a version row (first td contains a link)
+        row_xpath = "(" + tbody_candidates + ")//tr[.//td[1]//a[@href]]"
+        WebDriverWait(driver, 8).until(EC.presence_of_all_elements_located((By.XPATH, row_xpath)))
+
+        # a small scroll often forces lazy rendering on Nuxt pages
+        try:
+            driver.execute_script("window.scrollBy(0, 300);")
+        except Exception:
+            pass
+
+    def _open_any_tab_that_reveals_versions(self):
+        """
+        Click the tab that reveals the versions table (tbody with first-cell links).
+        1) Try likely labels (Produktauswahl / Varianten / Typenübersicht / …)
+        2) If not found, click every .nav-link until a versions tbody appears.
+        """
+        driver = self.browser_manager.get_driver()
+        wait = WebDriverWait(driver, 12)
+
+        def _has_rows():
+            return len(self._collect_version_rows()) > 0
+
+        likely_texts = [
+            "produktauswahl", "varianten", "typenübersicht",
+            "produktprogramm", "produktpalette", "ausführungen",
+            "produktliste", "produktübersicht", "produkt­auswahl",
+        ]
+
+        # 1) try a direct text match
+        for label in likely_texts:
+            try:
+                sel = ("//a[contains(@class,'nav-link') and "
+                    "contains(translate(normalize-space(.),"
+                    " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'),"
+                    f" '{label}')]")
+                el = wait.until(EC.element_to_be_clickable((By.XPATH, sel)))
+                driver.execute_script("arguments[0].scrollIntoView({block:'center'});", el)
+                time.sleep(0.15)
+                driver.execute_script("arguments[0].click();", el)
+                self._wait_for_versions_table()
+                if _has_rows():
+                    self.logger.info(f"Versions tab opened by label: {label}")
+                    return
+            except Exception:
+                continue
+
+        # 2) brute-force: click each nav link until rows show up
+        try:
+            nav_links = driver.find_elements(By.XPATH, "//a[contains(@class,'nav-link')]")
+            self.logger.info(f"Trying {len(nav_links)} nav links to find versions table...")
+            for i, link in enumerate(nav_links, 1):
+                try:
+                    text = (link.text or "").strip()
+                    driver.execute_script("arguments[0].scrollIntoView({block:'center'});", link)
+                    time.sleep(0.1)
+                    driver.execute_script("arguments[0].click();", link)
+                    try:
+                        self._wait_for_versions_table()
+                    except Exception:
+                        pass
+                    if _has_rows():
+                        self.logger.info(f"Versions table found after clicking nav link #{i} ('{text}')")
+                        return
+                except Exception:
+                    continue
+        except Exception:
+            pass
+
+        raise Exception("Could not open a tab that reveals the versions list (tbody) on this product page.")
+
+    def _wait_for_produktlist_body(self):
+        """
+        Wait until any plausible versions tbody is present and attached to the DOM.
+        Covers multiple DOM variants on wilo.com.
+        """
+        driver = self.browser_manager.get_driver()
+        wait = WebDriverWait(driver, 20)
+
+        body_candidates = (
+            "//div[@id='range_productlist']//tbody | "
+            "//section[contains(@class,'productlist')]//tbody | "
+            "//div[contains(@class,'productlist')]//tbody | "
+            "//div[contains(@class,'range_productlist')]//tbody | "
+            "//div[contains(@id,'productlist')]//tbody"
+        )
+        wait.until(EC.presence_of_element_located((By.XPATH, body_candidates)))
+
+        # and wait until at least one row with first-td link shows up
+        row_xpath = "(" + body_candidates + ")//tr[.//td[1]//a[@href] or @role='button']"
+        WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.XPATH, row_xpath)))
+
+    def _collect_version_rows(self):
+        """
+        Collect version <tr> rows under plausible tbody nodes.
+        A row qualifies if its first cell contains a link to the variant page.
+        """
+        driver = self.browser_manager.get_driver()
+        try:
+            tbodies = driver.find_elements(
+                By.XPATH,
+                # align with waiter candidates
+                "//th[contains(translate(normalize-space(.),"
+                " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'produktbezeichnung')]"
+                "/ancestor::table[1]//tbody | "
+                "//table[contains(@class,'cl-table-collapse')]//tbody | "
+                "//div[contains(@class,'tab-pane') and contains(@class,'active')]//table//tbody"
+            )
+            rows = []
+            for tb in tbodies:
+                rows.extend(tb.find_elements(By.XPATH, "./tr[.//td[1]//a[@href]]"))
+            return rows
+        except Exception:
             return []
+
+    def _open_produktauswahl_and_collect_rows(self):
+        """Open tab and collect rows with a retry (handles lazy render)."""
+        try:
+            self._open_produktauswahl_tab()
+            time.sleep(0.8)
+
+            rows = self._collect_version_rows()
+            self.logger.info(f"Produktauswahl rows found: {len(rows)}")
+
+            if not rows:
+                # Scroll a bit to trigger lazy render and wait again
+                driver = self.browser_manager.get_driver()
+                driver.execute_script("window.scrollBy(0, 400);")
+                time.sleep(0.5)
+                self._wait_for_produktlist_body()
+                rows = self._collect_version_rows()
+                self.logger.info(f"Produktauswahl rows found after retry: {len(rows)}")
+
+            return rows
+        except Exception as e:
+            self.logger.warning(f"Could not open Produktauswahl or collect rows: {e}")
+            return []
+
+    def _extract_technical_tables_from_current_page(self):
+        """Extracts technical tables from the current page."""
+        driver = self.browser_manager.get_driver()
+
+        table_data = []
+        # Preferred containers
+        table_containers = driver.find_elements(
+            By.XPATH, "//div[contains(@class, 'cl-card-table-simple')]//table[@class='cl-table-simple']"
+        )
+
+        if not table_containers:
+            # Fallback selectors
+            alt_selectors = [
+                "//table",
+                "//div[contains(@class, 'table')]//table",
+                "//div[contains(@class, 'row')]//table",
+            ]
+            for sel in alt_selectors:
+                try:
+                    alts = driver.find_elements(By.XPATH, sel)
+                    if alts:
+                        table_containers = alts[:4]
+                        break
+                except Exception:
+                    pass
+
+        for i, table in enumerate(table_containers):
+            try:
+                hdr_elems = table.find_elements(By.XPATH, ".//thead//th")
+                title = hdr_elems[0].text.strip() if hdr_elems else f"Technical Data Table {i+1}"
+                rows = table.find_elements(By.XPATH, ".//tbody//tr")
+                kv = {}
+                for r in rows:
+                    cells = r.find_elements(By.XPATH, ".//td")
+                    if len(cells) >= 2:
+                        k = (cells[0].text or "").strip()
+                        v = (cells[1].text or "").strip()
+                        if k and v:
+                            kv[k] = v
+                if kv:
+                    table_data.append({'title': title, 'data': kv})
+            except Exception:
+                continue
+
+        return table_data
+
+    def _extract_weight_from_bestellinformation(self):
+        """
+        Click 'Bestellinformation' tab and find weight ('Gewicht' or 'Weight') in the tables below.
+        Returns float kg if found, else None.
+        """
+        driver = self.browser_manager.get_driver()
+        wait = WebDriverWait(driver, 10)
+
+        # Click the tab
+        try:
+            tab = wait.until(EC.element_to_be_clickable(
+                (By.XPATH, "//li[contains(@class,'nav-item')]//a[contains(normalize-space(), 'Bestellinformation')]")
+            ))
+            driver.execute_script("arguments[0].scrollIntoView({block:'center'});", tab)
+            time.sleep(0.2)
+            driver.execute_script("arguments[0].click();", tab)
+            time.sleep(1.5)
+        except Exception as e:
+            self.logger.info(f"'Bestellinformation' tab not found/clickable: {e}")
+            return None
+
+        # Find tables under this section and look for 'Gewicht'/'Weight'
+        try:
+            tables = driver.find_elements(By.XPATH, "//table")
+            for tbl in tables:
+                try:
+                    rows = tbl.find_elements(By.XPATH, ".//tr")
+                    for r in rows:
+                        cells = r.find_elements(By.XPATH, ".//td|.//th")
+                        if len(cells) >= 2:
+                            key = (cells[0].text or "").strip().lower()
+                            val = (cells[1].text or "").strip()
+                            if any(w in key for w in ["gewicht", "weight"]):
+                                # Parse kg number from val (e.g., "230 kg" or "154,1 kg")
+                                v = val.lower().replace("\u202f", " ").replace("&nbsp;", " ")
+                                m = re.search(r"([0-9]+(?:[.,][0-9]+)?)\s*kg", v)
+                                if m:
+                                    num = m.group(1).replace(",", ".")
+                                    try:
+                                        return float(num)
+                                    except Exception:
+                                        pass
+                                # If unit missing, still try number
+                                m2 = re.search(r"([0-9]+(?:[.,][0-9]+)?)", val.replace(",", "."))
+                                if m2:
+                                    try:
+                                        return float(m2.group(1))
+                                    except Exception:
+                                        pass
+                except Exception:
+                    continue
+        except Exception:
+            pass
+        return None
+
+    # ----------------------------- Page navigation helpers -----------------------------
+
+    def _wait_for_h1_text(self, expected_h1: str):
+        driver = self.browser_manager.get_driver()
+        wait = WebDriverWait(driver, 15)  # a touch longer is fine here
+        wait.until(EC.presence_of_element_located((By.TAG_NAME, "h1")))
+
+        exp = re.sub(r"[^a-z0-9]+", "", self._normalize(expected_h1))
+        # last token (e.g., "TERA-SCH" -> "terasch") helps when "Wilo" is omitted
+        last_core = ""
+        if expected_h1:
+            parts = self._normalize(expected_h1).split()
+            if parts:
+                last_core = re.sub(r"[^a-z0-9]+", "", parts[-1])
+
+        def _ok(d):
+            try:
+                got_txt = d.find_element(By.TAG_NAME, "h1").text
+            except Exception:
+                return False
+            got = re.sub(r"[^a-z0-9]+", "", self._normalize(got_txt))
+            if not got:
+                return False
+            # accept if same prefix token, one contains the other, or model core is present
+            return (
+                got.startswith(exp[:10]) or
+                (exp and (exp in got or got in exp)) or
+                (last_core and last_core in got)
+            )
+
+        wait.until(_ok)
+
+    def _ensure_on_product_page(self, product_url: str, expected_h1: str):
+        """
+        Make sure we're on the intended product page.
+        If history/back put us somewhere else, navigate directly and wait for the H1.
+        """
+        driver = self.browser_manager.get_driver()
+        try:
+            if product_url.split("?")[0] not in driver.current_url:
+                driver.get(product_url)
+            self._wait_for_h1_text(expected_h1)
+        except Exception:
+            driver.get(product_url)
+            self._wait_for_h1_text(expected_h1)
+
+    def _return_to_versions_tab(self, product_url: str, expected_h1: str):
+        """Return from a variant detail page to the product's versions list reliably."""
+        driver = self.browser_manager.get_driver()
+        # Try a single back; if it doesn't land on the right product, navigate directly.
+        try:
+            driver.back()
+            self._wait_for_h1_text(expected_h1)
+        except Exception:
+            driver.get(product_url)
+            self._wait_for_h1_text(expected_h1)
+
+        # Always reopen the versions tab & wait for the table we want
+        self._open_any_tab_that_reveals_versions()
+        self._wait_for_versions_table()
+
+    # ----------------------------- Media & Text Extractors -----------------------------
 
     def extract_all_media(self):
         """Extract images/videos by clicking thumbnails; if none, capture a single product image."""
@@ -743,7 +1456,6 @@ class WiloCatalogScraper:
                                     })
                                     self.logger.info(f"[thumb {idx}] Added video: {new_src}")
                             else:
-                                # Accept images including png/jpg/webp/gif; allow others too if provided
                                 if new_src not in media_items['images']:
                                     media_items['images'].append(new_src)
                                     media_items['all_media'].append({
@@ -817,47 +1529,73 @@ class WiloCatalogScraper:
                 f"Media extraction complete - Images: {len(media_items['images'])}, Videos: {len(media_items['videos'])}"
             )
             return media_items
-            
+
         except Exception as e:
             self.logger.error(f"Failed to extract media: {e}")
             return {'images': [], 'videos': [], 'all_media': []}
 
     def extract_short_description(self, product_name=""):
-        """Extract short description (excluding product heading)"""
+        """Extract short description with improved filtering"""
         try:
             driver = self.browser_manager.get_driver()
-            
+
             short_desc_selectors = [
                 "//div[@class='pl-md-8 col']//h3",
                 "//div[@class='pl-md-8 col']//div//p",
                 "//div[contains(@class, 'pl-md-8')]//h3",
-                "//div[contains(@class, 'pl-md-8')]//p"
+                "//div[contains(@class, 'pl-md-8')]//p",
             ]
-            
+
             short_description_parts = []
-            
+
+            # More comprehensive skip patterns
+            skip_patterns = [
+                product_name.lower() if product_name else 'xxxx_skip_xxxx',
+                'über wilo',
+                'wilo ist ein',
+                'anwendung:',
+                'produkttyp:',
+                'application:',
+                'product type:',
+                'empfohlene serviceleistungen',
+                'recommended services',
+            ]
+
             for selector in short_desc_selectors:
                 try:
                     elements = driver.find_elements(By.XPATH, selector)
                     for elem in elements:
-                        text = elem.text.strip()
-                        # Skip if this text is the product heading or contains unwanted content
-                        if text and len(text) > 10:
-                            # Skip product name and other unwanted content
-                            skip_text = any([
-                                text == product_name,
-                                'über wilo' in text.lower(),
-                                'wilo ist ein' in text.lower(),
-                                text.lower().startswith(product_name.lower().split()[0]) if product_name else False,
-                                'anwendung:' in text.lower(),
-                                'produkttyp:' in text.lower()
-                            ])
-                            
-                            if not skip_text:
+                        text = (elem.text or "").strip()
+
+                        if text and len(text) > 15:  # Increased minimum length
+                            text_lower = text.lower()
+
+                            # Enhanced filtering logic
+                            should_skip = False
+
+                            # Skip if text starts with product name
+                            if product_name and text_lower.startswith(product_name.lower().split()[0]):
+                                should_skip = True
+
+                            # Skip if contains any skip patterns
+                            for pattern in skip_patterns:
+                                if pattern in text_lower:
+                                    should_skip = True
+                                    break
+
+                            # Skip if it's just the product name
+                            if product_name and text.strip() == product_name.strip():
+                                should_skip = True
+
+                            # Skip metadata-like content in parentheses
+                            if text.startswith('(') and text.endswith(')'):
+                                should_skip = True
+
+                            if not should_skip:
                                 short_description_parts.append(text)
-                except:
+                except Exception:
                     continue
-            
+
             # Remove duplicates while preserving order
             unique_parts = []
             seen_parts = set()
@@ -865,189 +1603,253 @@ class WiloCatalogScraper:
                 if part not in seen_parts:
                     unique_parts.append(part)
                     seen_parts.add(part)
-            
+
             short_description = " ".join(unique_parts)
-            
+
             # Additional cleanup
-            short_description = re.sub(r'\s+', ' ', short_description)  # Remove extra spaces
+            short_description = re.sub(r'\s+', ' ', short_description)
             short_description = short_description.strip()
-            
-            self.logger.info(f"Extracted short description: {len(short_description)} characters")
+
+            # Remove any remaining product name from the beginning
+            if product_name and short_description.lower().startswith(product_name.lower()):
+                short_description = short_description[len(product_name):].strip()
+
+            self.logger.info(f"Extracted clean short description: {len(short_description)} characters")
             return short_description
-            
+
         except Exception as e:
             self.logger.error(f"Failed to extract short description: {e}")
             return ""
-    
+
     def extract_advantages(self):
-        """Extract advantages list"""
+        """Extract advantages list - keep in German"""
         try:
             driver = self.browser_manager.get_driver()
-            
+
             advantages_selectors = [
                 "//div[@class='cl-your-advantages']//ul//li",
                 "//div[contains(@class, 'cl-your-advantages')]//li",
-                "//h3[contains(text(), 'Ihre Vorteile')]//following-sibling::div//li"
+                "//h3[contains(text(), 'Ihre Vorteile')]//following-sibling::div//li",
+                "//h3[contains(text(), 'Your Advantages')]//following-sibling::div//li",
             ]
-            
+
             advantages = []
-            
+
             for selector in advantages_selectors:
                 try:
                     li_elements = driver.find_elements(By.XPATH, selector)
                     if li_elements:
                         for li in li_elements:
-                            text = li.text.strip()
-                            if text and len(text) > 20:
-                                advantages.append(text)
+                            text = (li.text or "").strip()
+                            if text and len(text) > 15:  # Only meaningful advantages
+                                # Clean up the text
+                                text = re.sub(r'\s+', ' ', text)
+                                if text not in advantages:  # Avoid duplicates
+                                    advantages.append(text)
                         break
-                except:
+                except Exception:
                     continue
-            
+
             self.logger.info(f"Extracted {len(advantages)} advantages")
             return advantages
-            
+
         except Exception as e:
             self.logger.error(f"Failed to extract advantages: {e}")
             return []
-    
+
     def extract_long_description(self, product_name=""):
-        """Extract long description"""
+        """Extract long description with enhanced filtering"""
         try:
             driver = self.browser_manager.get_driver()
-            
+
             long_desc_selectors = [
                 "//div[contains(@class, 'text-module')]//div[contains(@class, 'text-wrapper')]//p",
-                "//div[contains(@class, 'page-module')]//div[contains(@class, 'text-wrapper')]"
+                "//div[contains(@class, 'page-module')]//div[contains(@class, 'text-wrapper')]",
+                "//div[contains(@class, 'text-wrapper')]//p",
             ]
-            
+
             long_description_parts = []
-            
+
+            # Enhanced skip patterns for long description
+            skip_patterns = [
+                'über wilo',
+                'wilo ist ein',
+                'about wilo',
+                'wilo is a leading',
+                'empfohlene serviceleistungen',
+                'recommended services',
+                'anwendung:',
+                'produkttyp:',
+                'application:',
+                'product type:',
+            ]
+
             for selector in long_desc_selectors:
                 try:
                     elements = driver.find_elements(By.XPATH, selector)
                     for elem in elements:
-                        text = elem.text.strip()
+                        text = (elem.text or "").strip()
                         if text and len(text) > 50:
                             # Clean up the text
                             text = re.sub(r'\s+', ' ', text)
-                            
-                            # Skip unwanted content
-                            skip_text = any([
-                                'über wilo' in text.lower(),
-                                'wilo ist ein' in text.lower(),
-                                text == product_name,
-                                text.lower().startswith(product_name.lower().split()[0]) if product_name else False
-                            ])
-                            
-                            if not skip_text and text not in long_description_parts:
+                            text_lower = text.lower()
+
+                            # Enhanced filtering
+                            should_skip = False
+
+                            # Skip if contains skip patterns
+                            for pattern in skip_patterns:
+                                if pattern in text_lower:
+                                    should_skip = True
+                                    break
+
+                            # Skip if it's the product name
+                            if product_name and text.strip() == product_name.strip():
+                                should_skip = True
+
+                            # Skip if starts with product name
+                            if product_name and text_lower.startswith(product_name.lower().split()[0]):
+                                should_skip = True
+
+                            # Skip metadata in parentheses
+                            if text.startswith('(') and text.endswith(')') and any(
+                                keyword in text_lower for keyword in ['anwendung', 'application', 'produkttyp', 'product type']
+                            ):
+                                should_skip = True
+
+                            if not should_skip and text not in long_description_parts:
                                 long_description_parts.append(text)
-                except:
+                except Exception:
                     continue
-            
+
             long_description = "\n\n".join(long_description_parts)
-            self.logger.info(f"Extracted long description: {len(long_description)} characters")
+            self.logger.info(f"Extracted clean long description: {len(long_description)} characters")
             return long_description
-            
+
         except Exception as e:
             self.logger.error(f"Failed to extract long description: {e}")
             return ""
-    
+
     def build_full_description(self, short_desc, advantages, long_desc, table_data=None, product_name=""):
-        """Build comprehensive description (excluding product heading and 'Über Wilo' section)"""
+        """Build comprehensive description with improved filtering"""
         try:
             html_parts = []
-            
-            # Clean and deduplicate short description
+
+            # Clean and process short description
             if short_desc:
-                # Remove duplicate sentences
-                sentences = short_desc.split('.')
-                unique_sentences = []
-                seen_sentences = set()
-                
-                for sentence in sentences:
-                    sentence = sentence.strip()
-                    if sentence and sentence not in seen_sentences and len(sentence) > 10:
-                        # Skip sentences that contain product headings or "Über Wilo"
-                        if not any(skip_phrase in sentence.lower() for skip_phrase in [
-                            product_name.lower() if product_name else 'xxxxx',
-                            'über wilo', 'wilo ist ein', 'anwendung:', 'produkttyp:'
-                        ]):
-                            unique_sentences.append(sentence)
-                            seen_sentences.add(sentence)
-                
-                clean_description = '. '.join(unique_sentences)
-                if clean_description and not clean_description.endswith('.'):
-                    clean_description += '.'
-                    
-                html_parts.append(f"<div class='product-intro'>{clean_description}</div>")
-            
-            # Add advantages section
+                # Remove product name if it appears at the beginning
+                cleaned_short = short_desc
+                if product_name:
+                    # Remove exact product name
+                    if cleaned_short.lower().startswith(product_name.lower()):
+                        cleaned_short = cleaned_short[len(product_name):].strip()
+                    # Remove partial product name (first word)
+                    first_word = product_name.split()[0] if product_name else ""
+                    if first_word and cleaned_short.lower().startswith(first_word.lower()):
+                        cleaned_short = cleaned_short[len(first_word):].strip()
+
+                # Remove metadata patterns like "(Application: ... Product Type: ...)"
+                cleaned_short = re.sub(
+                    r'\(?\*?\*?(Application|Anwendung)\s*:.*?Product Type.*?\)?\*?\*?', '', cleaned_short, flags=re.IGNORECASE
+                )
+                cleaned_short = re.sub(
+                    r'\(?\*?\*?(Anwendung|Application)\s*:.*?\*?\*?\)?', '', cleaned_short, flags=re.IGNORECASE
+                )
+
+                # Clean up extra spaces and formatting
+                cleaned_short = re.sub(r'\s+', ' ', cleaned_short).strip()
+
+                # Remove leading/trailing separators
+                cleaned_short = cleaned_short.lstrip('-:.,').rstrip('-:.,').strip()
+
+                if cleaned_short and len(cleaned_short) > 20:  # Only include if meaningful
+                    html_parts.append(f"<div class='product-intro'>{cleaned_short}</div>")
+
+            # Add advantages section - KEEP IN GERMAN
             if advantages:
-                html_parts.append("<h3>Your Advantages</h3>")
+                html_parts.append("<h3>Ihre Vorteile</h3>")  # Keep German title
                 html_parts.append("<ul>")
                 for advantage in advantages:
-                    # Skip empty or very short advantages
-                    if advantage.strip() and len(advantage.strip()) > 10:
-                        html_parts.append(f"<li>{advantage.strip()}</li>")
+                    advantage = advantage.strip()
+                    if advantage and len(advantage.strip()) > 15:
+                        html_parts.append(f"<li>{advantage}</li>")
                 html_parts.append("</ul>")
-            
+
             # Add technical specifications from table data
             if table_data:
-                html_parts.append("<h3>Technical Specifications</h3>")
-                
+                html_parts.append("<h3>Technische Spezifikationen</h3>")  # German title
+
                 for table in table_data:
                     table_title = table.get('title', '')
                     table_rows = table.get('data', {})
-                    
-                    # Only include tables with meaningful titles and data
+
                     if table_title and table_rows and len(table_title) > 1:
-                        html_parts.append(f"<h4>{table_title}</h4>")
+                        # Clean table title
+                        clean_title = table_title.strip()
+                        html_parts.append(f"<h4>{clean_title}</h4>")
                         html_parts.append("<ul>")
                         for key, value in table_rows.items():
                             if key.strip() and value.strip():
-                                html_parts.append(f"<li><strong>{key}:</strong> {value}</li>")
+                                html_parts.append(f"<li><strong>{key.strip()}:</strong> {value.strip()}</li>")
                         html_parts.append("</ul>")
-            
-            # Add long description (cleaned)
+
+            # Add cleaned long description
             if long_desc:
                 paragraphs = long_desc.split('\n\n')
                 for paragraph in paragraphs:
                     paragraph = paragraph.strip()
-                    if paragraph:
-                        # Skip paragraphs that contain "Über Wilo" content or product headings
-                        skip_paragraph = any(skip_phrase in paragraph.lower() for skip_phrase in [
-                            'über wilo', 'wilo ist ein', product_name.lower() if product_name else 'xxxxx'
+                    if paragraph and len(paragraph) > 30:  # Only meaningful paragraphs
+
+                        # Remove product name from paragraph start
+                        if product_name and paragraph.lower().startswith(product_name.lower()):
+                            paragraph = paragraph[len(product_name):].strip()
+
+                        # Remove metadata patterns
+                        paragraph = re.sub(
+                            r'\(?\*?\*?(Application|Anwendung)\s*:.*?Product Type.*?\)?\*?\*?', '', paragraph,
+                            flags=re.IGNORECASE
+                        )
+
+                        # Final filtering - skip company info paragraphs
+                        paragraph_lower = paragraph.lower()
+                        skip_paragraph = any(pattern in paragraph_lower for pattern in [
+                            'über wilo', 'about wilo', 'wilo ist ein', 'wilo is a leading'
                         ])
-                        
-                        if not skip_paragraph and len(paragraph) > 20:
-                            html_parts.append(f"<p>{paragraph}</p>")
-            
-            # Note: Completely removed the "Über Wilo" section as requested
-            
-            return "\n".join(html_parts)
-            
+
+                        if not skip_paragraph and len(paragraph.strip()) > 20:
+                            html_parts.append(f"<p>{paragraph.strip()}</p>")
+
+            result = "\n".join(html_parts)
+
+            # Final cleanup - remove any remaining product name references at the very beginning
+            if product_name and result.lower().startswith(product_name.lower()):
+                result = result[len(product_name):].strip()
+
+            return result
+
         except Exception as e:
             self.logger.error(f"Failed to build description: {e}")
-            return short_desc or "Wilo Product"
-    
+            return short_desc or "Wilo Produkt"
+
+    # ----------------------------- Diagnostics / Control -----------------------------
+
     def test_navigation(self):
         """Test navigation to catalog page"""
         try:
             self.logger.info("Testing catalog navigation...")
-            
+
             if self.progress_callback:
                 self.progress_callback("Testing catalog navigation...", start_progress=True)
-            
+
             if not self.browser_manager.setup_driver():
                 return False
-                
+
             driver = self.browser_manager.get_driver()
             driver.get(self.catalog_url)
-            
+
             time.sleep(5)
             self.browser_manager.take_screenshot("catalog_navigation_test.png")
-            
+
             if "wilo.com" in driver.current_url and "katalog" in driver.current_url.lower():
                 self.logger.info("Navigation test successful")
                 if self.progress_callback:
@@ -1058,7 +1860,7 @@ class WiloCatalogScraper:
                 if self.progress_callback:
                     self.progress_callback("Navigation test failed", stop_progress=True)
                 return False
-            
+
         except Exception as e:
             self.logger.error(f"Navigation test failed: {e}")
             if self.progress_callback:
@@ -1066,7 +1868,7 @@ class WiloCatalogScraper:
             return False
         finally:
             self.browser_manager.quit()
-    
+
     def stop(self):
         """Stop scraping"""
         self.logger.info("Stopping catalog scraper...")

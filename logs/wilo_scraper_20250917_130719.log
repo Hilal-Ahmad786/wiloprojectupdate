@@ -1,0 +1,732 @@
+2025-09-17 13:07:19,462 - wilo_scraper - INFO - Logging initialized - logs/wilo_scraper_20250917_130719.log
+2025-09-17 13:07:19,462 - wilo_scraper.__main__ - INFO - Starting Wilo Scraper Application
+2025-09-17 13:07:32,316 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Starting scraping with max_products = 2
+2025-09-17 13:07:32,317 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Worker thread starting with max_products = 2
+2025-09-17 13:07:32,317 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Starting catalog scraping for max 2 products
+2025-09-17 13:07:32,320 - wilo_scraper.scraper.browser_manager - INFO - Setting up Chrome browser (simple mode)...
+2025-09-17 13:07:32,320 - wilo_scraper.scraper.browser_manager - INFO - Trying simple Chrome setup...
+2025-09-17 13:07:34,565 - wilo_scraper.scraper.browser_manager - INFO - ✅ Chrome opened successfully!
+2025-09-17 13:07:34,572 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Navigating to Wilo catalog page...
+2025-09-17 13:07:34,572 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Catalog listing filter text: 'Wasserversorgungspumpe'
+2025-09-17 13:07:48,561 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_step1_filter_applied.png
+2025-09-17 13:07:48,708 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_step1_initial_page.png
+2025-09-17 13:07:53,728 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 1 ===
+2025-09-17 13:07:53,736 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-17 13:07:53,736 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-17 13:07:53,797 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 6 cards with selector 1
+2025-09-17 13:07:53,798 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 1 is available in the list
+2025-09-17 13:07:53,799 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 1 for processing
+2025-09-17 13:07:53,839 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 1
+2025-09-17 13:07:53,840 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-17 13:07:53,873 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 1
+2025-09-17 13:07:59,019 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_0_page.png
+2025-09-17 13:07:59,068 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-Atmos TERA-SCH
+2025-09-17 13:07:59,077 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 7 thumbnail tiles
+2025-09-17 13:07:59,950 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 1] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo352932/9652775/wilo352932_3.png
+2025-09-17 13:08:00,627 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 2] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo317177/4092769/wilo317177_3.png
+2025-09-17 13:08:01,975 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 4] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo363687/9652787/wilo363687_3.png
+2025-09-17 13:08:02,644 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 5] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo363688/9652799/wilo363688_3.png
+2025-09-17 13:08:03,391 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 6] Added image: https://cms.media.wilo.com/dcianimpfinder/wilo520791/6327122/wilo520791_thumbnail.jpg
+2025-09-17 13:08:04,596 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 7] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo683555/9307367/video_config.json&autostart=false&defaultquality=0&mute=false&st=auto&tb=auto&loop={loop}
+2025-09-17 13:08:04,597 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 5, Videos: 1
+2025-09-17 13:08:04,666 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 135 characters
+2025-09-17 13:08:04,721 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 9 advantages
+2025-09-17 13:08:04,740 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-17 13:08:05,124 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:05,942 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Produktauswahl rows found: 50
+2025-09-17 13:08:05,942 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📄 Found 50 versions (rows) in Produktauswahl
+2025-09-17 13:08:06,177 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:06,268 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 1] Artikelnummer: (not present)
+2025-09-17 13:08:09,629 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_1_detail.png
+2025-09-17 13:08:13,034 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-30/2 | weight_kg=448.0 | artikelnummer=None
+2025-09-17 13:08:13,788 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:14,064 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:14,155 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 2] Artikelnummer: (not present)
+2025-09-17 13:08:17,506 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_2_detail.png
+2025-09-17 13:08:21,032 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-37/2 | weight_kg=486.0 | artikelnummer=None
+2025-09-17 13:08:21,802 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:22,110 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:22,259 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 3] Artikelnummer: (not present)
+2025-09-17 13:08:25,652 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_3_detail.png
+2025-09-17 13:08:29,332 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-45/2 | weight_kg=536.0 | artikelnummer=None
+2025-09-17 13:08:30,143 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:30,436 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:30,518 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 4] Artikelnummer: (not present)
+2025-09-17 13:08:33,912 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_4_detail.png
+2025-09-17 13:08:37,613 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-55/2 | weight_kg=635.0 | artikelnummer=None
+2025-09-17 13:08:38,401 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:38,655 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:38,737 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 5] Artikelnummer: (not present)
+2025-09-17 13:08:42,089 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_5_detail.png
+2025-09-17 13:08:45,818 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-30/2 | weight_kg=465.0 | artikelnummer=None
+2025-09-17 13:08:46,538 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:46,775 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:46,861 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 6] Artikelnummer: (not present)
+2025-09-17 13:08:50,237 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_6_detail.png
+2025-09-17 13:08:53,838 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-37/2 | weight_kg=503.0 | artikelnummer=None
+2025-09-17 13:08:54,578 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:54,819 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:08:54,900 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 7] Artikelnummer: (not present)
+2025-09-17 13:08:58,258 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_7_detail.png
+2025-09-17 13:09:01,924 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-45/2 | weight_kg=553.0 | artikelnummer=None
+2025-09-17 13:09:02,675 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:02,924 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:03,018 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 8] Artikelnummer: (not present)
+2025-09-17 13:09:06,376 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_8_detail.png
+2025-09-17 13:09:10,498 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-55/2 | weight_kg=652.0 | artikelnummer=None
+2025-09-17 13:09:11,265 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:11,507 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:11,599 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 9] Artikelnummer: (not present)
+2025-09-17 13:09:14,956 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_9_detail.png
+2025-09-17 13:09:18,500 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-37/2 | weight_kg=486.0 | artikelnummer=None
+2025-09-17 13:09:19,238 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:19,477 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:19,558 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 10] Artikelnummer: (not present)
+2025-09-17 13:09:22,931 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_10_detail.png
+2025-09-17 13:09:26,536 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-45/2 | weight_kg=536.0 | artikelnummer=None
+2025-09-17 13:09:27,305 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:27,540 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:27,704 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 11] Artikelnummer: (not present)
+2025-09-17 13:09:31,075 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_11_detail.png
+2025-09-17 13:09:34,625 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-55/2 | weight_kg=626.0 | artikelnummer=None
+2025-09-17 13:09:35,542 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:35,868 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:36,000 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 12] Artikelnummer: (not present)
+2025-09-17 13:09:39,403 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_12_detail.png
+2025-09-17 13:09:43,081 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-75/2 | weight_kg=772.0 | artikelnummer=None
+2025-09-17 13:09:44,036 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:44,289 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:44,380 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 13] Artikelnummer: (not present)
+2025-09-17 13:09:47,773 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_13_detail.png
+2025-09-17 13:09:51,453 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-37/4 | weight_kg=779.0 | artikelnummer=None
+2025-09-17 13:09:52,530 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:52,934 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:09:53,099 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 14] Artikelnummer: (not present)
+2025-09-17 13:09:56,595 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_14_detail.png
+2025-09-17 13:10:00,095 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-45/4 | weight_kg=799.0 | artikelnummer=None
+2025-09-17 13:10:01,036 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:01,287 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:01,378 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 15] Artikelnummer: (not present)
+2025-09-17 13:10:04,722 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_15_detail.png
+2025-09-17 13:10:08,573 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-55/4 | weight_kg=919.0 | artikelnummer=None
+2025-09-17 13:10:09,540 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:09,832 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:09,937 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 16] Artikelnummer: (not present)
+2025-09-17 13:10:13,321 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_16_detail.png
+2025-09-17 13:10:17,081 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-75/4 | weight_kg=1115.0 | artikelnummer=None
+2025-09-17 13:10:18,043 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:18,323 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:18,419 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 17] Artikelnummer: (not present)
+2025-09-17 13:10:21,795 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_17_detail.png
+2025-09-17 13:10:25,524 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-75/4 | weight_kg=1125.0 | artikelnummer=None
+2025-09-17 13:10:26,486 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:26,781 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:26,887 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 18] Artikelnummer: (not present)
+2025-09-17 13:10:30,309 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_18_detail.png
+2025-09-17 13:10:33,804 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-90/4 | weight_kg=1169.0 | artikelnummer=None
+2025-09-17 13:10:34,667 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:34,920 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:35,021 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 19] Artikelnummer: (not present)
+2025-09-17 13:10:38,398 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_19_detail.png
+2025-09-17 13:10:42,220 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-110/4 | weight_kg=1581.0 | artikelnummer=None
+2025-09-17 13:10:43,277 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:43,543 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:43,648 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 20] Artikelnummer: (not present)
+2025-09-17 13:10:47,087 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_20_detail.png
+2025-09-17 13:10:50,673 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-132/4 | weight_kg=1683.0 | artikelnummer=None
+2025-09-17 13:10:51,616 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:51,873 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:10:52,009 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 21] Artikelnummer: (not present)
+2025-09-17 13:10:55,403 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_21_detail.png
+2025-09-17 13:10:59,241 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-110/4 | weight_kg=1648.0 | artikelnummer=None
+2025-09-17 13:11:00,380 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:00,660 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:00,750 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 22] Artikelnummer: (not present)
+2025-09-17 13:11:04,189 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_22_detail.png
+2025-09-17 13:11:08,379 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-132/4 | weight_kg=1753.0 | artikelnummer=None
+2025-09-17 13:11:09,660 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:10,171 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:10,316 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 23] Artikelnummer: (not present)
+2025-09-17 13:11:13,795 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_23_detail.png
+2025-09-17 13:11:17,313 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-160/4 | weight_kg=1819.0 | artikelnummer=None
+2025-09-17 13:11:18,565 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:18,858 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:18,951 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 24] Artikelnummer: (not present)
+2025-09-17 13:11:22,359 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_24_detail.png
+2025-09-17 13:11:25,986 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-200/4 | weight_kg=1940.0 | artikelnummer=None
+2025-09-17 13:11:26,899 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:27,154 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:27,248 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 25] Artikelnummer: (not present)
+2025-09-17 13:11:30,623 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_25_detail.png
+2025-09-17 13:11:34,085 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-110/4 | weight_kg=1677.0 | artikelnummer=None
+2025-09-17 13:11:34,983 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:35,247 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:35,341 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 26] Artikelnummer: (not present)
+2025-09-17 13:11:38,920 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_26_detail.png
+2025-09-17 13:11:42,463 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-132/4 | weight_kg=1781.0 | artikelnummer=None
+2025-09-17 13:11:43,865 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:44,169 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:44,309 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 27] Artikelnummer: (not present)
+2025-09-17 13:11:47,787 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_27_detail.png
+2025-09-17 13:11:51,466 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-160/4 | weight_kg=1847.0 | artikelnummer=None
+2025-09-17 13:11:52,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:52,781 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:11:52,892 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 28] Artikelnummer: (not present)
+2025-09-17 13:11:56,279 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_28_detail.png
+2025-09-17 13:12:00,235 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-200/4 | weight_kg=1968.0 | artikelnummer=None
+2025-09-17 13:12:01,200 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:01,457 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:01,562 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 29] Artikelnummer: (not present)
+2025-09-17 13:12:04,953 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_29_detail.png
+2025-09-17 13:12:08,680 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-250/4 | weight_kg=2724.0 | artikelnummer=None
+2025-09-17 13:12:10,365 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:10,641 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:10,728 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 30] Artikelnummer: (not present)
+2025-09-17 13:12:14,250 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_30_detail.png
+2025-09-17 13:12:18,989 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-315/4 | weight_kg=2867.0 | artikelnummer=None
+2025-09-17 13:12:20,674 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:20,965 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:21,085 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 31] Artikelnummer: (not present)
+2025-09-17 13:12:24,501 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_31_detail.png
+2025-09-17 13:12:28,017 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-355/4 | weight_kg=5276.0 | artikelnummer=None
+2025-09-17 13:12:32,401 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:32,927 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:33,093 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 32] Artikelnummer: (not present)
+2025-09-17 13:12:36,543 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_32_detail.png
+2025-09-17 13:12:39,935 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-400/4 | weight_kg=5353.0 | artikelnummer=None
+2025-09-17 13:12:40,927 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:41,201 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:41,282 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 33] Artikelnummer: (not present)
+2025-09-17 13:12:44,677 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_33_detail.png
+2025-09-17 13:12:49,054 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-160/4 | weight_kg=2045.0 | artikelnummer=None
+2025-09-17 13:12:50,600 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:50,865 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:50,968 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 34] Artikelnummer: (not present)
+2025-09-17 13:12:54,388 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_34_detail.png
+2025-09-17 13:12:57,944 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-200/4 | weight_kg=2166.0 | artikelnummer=None
+2025-09-17 13:12:58,853 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:59,104 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:12:59,186 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 35] Artikelnummer: (not present)
+2025-09-17 13:13:02,552 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_35_detail.png
+2025-09-17 13:13:06,876 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-250/4 | weight_kg=2793.0 | artikelnummer=None
+2025-09-17 13:13:08,166 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:13:08,532 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:13:08,632 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 36] Artikelnummer: (not present)
+2025-09-17 13:13:12,081 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_36_detail.png
+2025-09-17 13:13:15,651 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-315/4 | weight_kg=2936.0 | artikelnummer=None
+2025-09-17 13:13:16,611 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:13:16,855 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:13:16,947 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 37] Artikelnummer: (not present)
+2025-09-17 13:13:20,302 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_37_detail.png
+2025-09-17 13:13:24,536 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-315/4 | weight_kg=2924.0 | artikelnummer=None
+2025-09-17 13:13:25,683 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:13:25,958 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:13:26,051 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 38] Artikelnummer: (not present)
+2025-09-17 13:13:29,424 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_38_detail.png
+2025-09-17 13:13:33,765 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-355/4 | weight_kg=5333.0 | artikelnummer=None
+2025-09-17 13:13:34,890 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:13:35,212 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:13:35,307 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 39] Artikelnummer: (not present)
+2025-09-17 13:13:38,728 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_39_detail.png
+2025-09-17 13:13:42,039 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-400/4 | weight_kg=5410.0 | artikelnummer=None
+2025-09-17 13:13:43,112 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:13:43,396 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:13:43,478 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 40] Artikelnummer: (not present)
+2025-09-17 13:13:46,904 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_40_detail.png
+2025-09-17 13:13:50,139 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-450/4 | weight_kg=5487.0 | artikelnummer=None
+2025-09-17 13:13:51,086 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:13:51,385 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:13:51,474 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 41] Artikelnummer: (not present)
+2025-09-17 13:13:54,902 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_41_detail.png
+2025-09-17 13:13:58,464 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-30/4 | weight_kg=702.0 | artikelnummer=None
+2025-09-17 13:14:00,393 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:00,674 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:00,798 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 42] Artikelnummer: (not present)
+2025-09-17 13:14:04,231 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_42_detail.png
+2025-09-17 13:14:08,149 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-37/4 | weight_kg=736.0 | artikelnummer=None
+2025-09-17 13:14:10,092 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:10,368 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:10,454 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 43] Artikelnummer: (not present)
+2025-09-17 13:14:13,860 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_43_detail.png
+2025-09-17 13:14:17,511 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-45/4 | weight_kg=757.0 | artikelnummer=None
+2025-09-17 13:14:18,540 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:18,820 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:18,911 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 44] Artikelnummer: (not present)
+2025-09-17 13:14:22,329 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_44_detail.png
+2025-09-17 13:14:25,976 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-55/4 | weight_kg=849.0 | artikelnummer=None
+2025-09-17 13:14:28,260 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:28,545 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:28,641 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 45] Artikelnummer: (not present)
+2025-09-17 13:14:32,038 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_45_detail.png
+2025-09-17 13:14:35,868 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-75/4 | weight_kg=1047.0 | artikelnummer=None
+2025-09-17 13:14:38,301 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:38,583 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:38,680 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 46] Artikelnummer: (not present)
+2025-09-17 13:14:42,098 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_46_detail.png
+2025-09-17 13:14:45,722 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-55/4 | weight_kg=1045.0 | artikelnummer=None
+2025-09-17 13:14:46,696 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:46,952 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:47,074 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 47] Artikelnummer: (not present)
+2025-09-17 13:14:50,448 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_47_detail.png
+2025-09-17 13:14:55,064 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-75/4 | weight_kg=1241.0 | artikelnummer=None
+2025-09-17 13:14:56,105 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:56,354 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:14:56,454 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 48] Artikelnummer: (not present)
+2025-09-17 13:14:59,866 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_48_detail.png
+2025-09-17 13:15:03,476 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-90/4 | weight_kg=1283.0 | artikelnummer=None
+2025-09-17 13:15:04,586 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:15:04,871 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:15:04,981 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 49] Artikelnummer: (not present)
+2025-09-17 13:15:08,388 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_49_detail.png
+2025-09-17 13:15:12,011 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-110/4 | weight_kg=1682.0 | artikelnummer=None
+2025-09-17 13:15:13,037 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:15:13,286 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:15:13,374 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 50] Artikelnummer: (not present)
+2025-09-17 13:15:16,736 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_50_detail.png
+2025-09-17 13:15:20,297 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-132/4 | weight_kg=1797.0 | artikelnummer=None
+2025-09-17 13:15:21,239 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:15:21,276 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-17 13:15:21,277 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-17 13:15:21,277 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-17 13:15:34,134 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Current URL after navigation: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-17 13:15:34,154 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully returned to catalog page via direct navigation
+2025-09-17 13:15:34,154 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 6 product cards on catalog page
+2025-09-17 13:15:34,380 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_0_success.png
+2025-09-17 13:15:34,381 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 Navigation back to catalog completed successfully!
+2025-09-17 13:15:34,466 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-30/2
+2025-09-17 13:15:34,468 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-37/2
+2025-09-17 13:15:34,469 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-45/2
+2025-09-17 13:15:34,470 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH125/200-55/2
+2025-09-17 13:15:34,471 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-30/2
+2025-09-17 13:15:34,494 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-37/2
+2025-09-17 13:15:34,497 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-45/2
+2025-09-17 13:15:34,497 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/200-55/2
+2025-09-17 13:15:34,498 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-37/2
+2025-09-17 13:15:34,499 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-45/2
+2025-09-17 13:15:34,499 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-55/2
+2025-09-17 13:15:34,507 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-75/2
+2025-09-17 13:15:34,588 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-37/4
+2025-09-17 13:15:34,589 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-45/4
+2025-09-17 13:15:34,590 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-55/4
+2025-09-17 13:15:34,609 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/360-75/4
+2025-09-17 13:15:34,609 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-75/4
+2025-09-17 13:15:34,609 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-90/4
+2025-09-17 13:15:34,610 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-110/4
+2025-09-17 13:15:34,610 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/430-132/4
+2025-09-17 13:15:34,611 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-110/4
+2025-09-17 13:15:34,611 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-132/4
+2025-09-17 13:15:34,612 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-160/4
+2025-09-17 13:15:34,612 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/470-200/4
+2025-09-17 13:15:34,612 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-110/4
+2025-09-17 13:15:34,613 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-132/4
+2025-09-17 13:15:34,613 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-160/4
+2025-09-17 13:15:34,614 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/530-200/4
+2025-09-17 13:15:34,615 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-250/4
+2025-09-17 13:15:34,616 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-315/4
+2025-09-17 13:15:34,616 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-355/4
+2025-09-17 13:15:34,616 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/540-400/4
+2025-09-17 13:15:34,617 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-160/4
+2025-09-17 13:15:34,617 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-200/4
+2025-09-17 13:15:34,618 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-250/4
+2025-09-17 13:15:34,618 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/560-315/4
+2025-09-17 13:15:34,618 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-315/4
+2025-09-17 13:15:34,619 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-355/4
+2025-09-17 13:15:34,619 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-400/4
+2025-09-17 13:15:34,620 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/590-450/4
+2025-09-17 13:15:34,620 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-30/4
+2025-09-17 13:15:34,621 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-37/4
+2025-09-17 13:15:34,621 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-45/4
+2025-09-17 13:15:34,621 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-55/4
+2025-09-17 13:15:34,622 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/320-75/4
+2025-09-17 13:15:34,622 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-55/4
+2025-09-17 13:15:34,623 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-75/4
+2025-09-17 13:15:34,623 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-90/4
+2025-09-17 13:15:34,639 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-110/4
+2025-09-17 13:15:34,658 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH200/380-132/4
+2025-09-17 13:15:34,658 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before processing next card...
+2025-09-17 13:15:37,676 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 2 ===
+2025-09-17 13:15:37,705 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-17 13:15:37,706 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-17 13:15:37,715 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 6 cards with selector 1
+2025-09-17 13:15:37,715 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 2 is available in the list
+2025-09-17 13:15:37,715 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 2 for processing
+2025-09-17 13:15:37,756 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 2
+2025-09-17 13:15:37,758 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-17 13:15:37,854 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 2
+2025-09-17 13:15:43,041 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_1_page.png
+2025-09-17 13:15:43,074 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-SCP
+2025-09-17 13:15:43,083 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 0 thumbnail tiles
+2025-09-17 13:15:43,083 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - No media via thumbnails; trying to capture a single main product image
+2025-09-17 13:15:43,104 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [single] Added main product image: https://cms.media.wilo.com/dcipicpfinder/wilo6778/1525883/wilo6778_3.png
+2025-09-17 13:15:43,104 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 1, Videos: 0
+2025-09-17 13:15:43,149 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 0 characters
+2025-09-17 13:15:43,179 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 5 advantages
+2025-09-17 13:15:43,199 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-17 13:15:43,593 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:15:44,422 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Produktauswahl rows found: 50
+2025-09-17 13:15:44,422 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📄 Found 50 versions (rows) in Produktauswahl
+2025-09-17 13:15:44,687 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:15:44,800 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 1] Artikelnummer: SCP50_180HA-1,1_4_50Hz
+2025-09-17 13:15:48,209 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_1_detail.png
+2025-09-17 13:15:51,251 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/180HA-1,1/4/50 | weight_kg=154.1 | artikelnummer=SCP50_180HA-1,1_4_50Hz
+2025-09-17 13:15:53,426 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:15:53,778 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:15:53,897 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 2] Artikelnummer: SCP50_180HA-1,5_4_50Hz
+2025-09-17 13:15:57,281 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_2_detail.png
+2025-09-17 13:16:00,283 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/180HA-1,5/4/50 | weight_kg=155.3 | artikelnummer=SCP50_180HA-1,5_4_50Hz
+2025-09-17 13:16:00,896 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:01,139 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:01,225 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 3] Artikelnummer: SCP50_220HA-1,1_4_50Hz
+2025-09-17 13:16:04,582 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_3_detail.png
+2025-09-17 13:16:07,800 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/220HA-1,1/4/50 | weight_kg=127.1 | artikelnummer=SCP50_220HA-1,1_4_50Hz
+2025-09-17 13:16:08,578 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:08,865 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:08,976 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 4] Artikelnummer: SCP50_220HA-1,5_4_50Hz
+2025-09-17 13:16:12,356 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_4_detail.png
+2025-09-17 13:16:15,336 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/220HA-1,5/4/50 | weight_kg=128.3 | artikelnummer=SCP50_220HA-1,5_4_50Hz
+2025-09-17 13:16:16,102 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:16,332 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:16,418 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 5] Artikelnummer: SCP50_220HA-2,2_4_50Hz
+2025-09-17 13:16:19,787 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_5_detail.png
+2025-09-17 13:16:22,747 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/220HA-2,2/4/50 | weight_kg=139.3 | artikelnummer=SCP50_220HA-2,2_4_50Hz
+2025-09-17 13:16:23,477 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:23,717 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:23,838 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 6] Artikelnummer: SCP50_340DS-5,5_4_50Hz
+2025-09-17 13:16:27,194 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_6_detail.png
+2025-09-17 13:16:30,144 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-5,5/4/50 | weight_kg=385.3 | artikelnummer=SCP50_340DS-5,5_4_50Hz
+2025-09-17 13:16:33,877 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:34,140 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:34,230 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 7] Artikelnummer: SCP50_340DS-7,5_4_50Hz
+2025-09-17 13:16:37,632 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_7_detail.png
+2025-09-17 13:16:40,643 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-7,5/4/50 | weight_kg=407.3 | artikelnummer=SCP50_340DS-7,5_4_50Hz
+2025-09-17 13:16:41,522 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:41,793 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:41,927 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 8] Artikelnummer: SCP50_340DS-11_4_50Hz
+2025-09-17 13:16:45,335 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_8_detail.png
+2025-09-17 13:16:48,366 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-11/4/50 | weight_kg=450.2 | artikelnummer=SCP50_340DS-11_4_50Hz
+2025-09-17 13:16:49,121 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:49,373 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:49,461 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 9] Artikelnummer: SCP50_340DS-15_4_50Hz
+2025-09-17 13:16:52,838 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_9_detail.png
+2025-09-17 13:16:55,831 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-15/4/50 | weight_kg=470.2 | artikelnummer=SCP50_340DS-15_4_50Hz
+2025-09-17 13:16:56,589 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:56,857 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:16:56,967 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 10] Artikelnummer: SCP50_340DS-18,5_4_50Hz
+2025-09-17 13:17:00,360 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_10_detail.png
+2025-09-17 13:17:03,351 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-18,5/4/50 | weight_kg=508.3 | artikelnummer=SCP50_340DS-18,5_4_50Hz
+2025-09-17 13:17:04,066 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:17:04,317 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:17:04,405 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 11] Artikelnummer: SCP50_340DS-22_4_50Hz
+2025-09-17 13:17:07,859 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_11_detail.png
+2025-09-17 13:17:19,744 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-22/4/50 | weight_kg=530.3 | artikelnummer=SCP50_340DS-22_4_50Hz
+2025-09-17 13:17:22,742 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:17:23,125 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:17:23,232 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 12] Artikelnummer: SCP50_340DS-30_4_50Hz
+2025-09-17 13:17:26,649 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_12_detail.png
+2025-09-17 13:17:29,765 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-30/4/50 | weight_kg=603.2 | artikelnummer=SCP50_340DS-30_4_50Hz
+2025-09-17 13:17:30,565 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:17:30,834 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:17:30,946 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 13] Artikelnummer: SCP50_340HA-3_4_50Hz
+2025-09-17 13:17:34,360 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_13_detail.png
+2025-09-17 13:17:37,416 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/340HA-3/4/50 | weight_kg=216.3 | artikelnummer=SCP50_340HA-3_4_50Hz
+2025-09-17 13:17:38,252 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:17:38,511 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:17:38,611 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 14] Artikelnummer: SCP50_340HA-4_4_50Hz
+2025-09-17 13:17:42,038 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_14_detail.png
+2025-09-17 13:17:45,186 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/340HA-4/4/50 | weight_kg=224.3 | artikelnummer=SCP50_340HA-4_4_50Hz
+2025-09-17 13:17:46,066 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:17:46,326 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:17:46,405 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 15] Artikelnummer: SCP50_340HA-5,5_4_50Hz
+2025-09-17 13:17:49,818 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_15_detail.png
+2025-09-17 13:17:52,834 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/340HA-5,5/4/50 | weight_kg=247.3 | artikelnummer=SCP50_340HA-5,5_4_50Hz
+2025-09-17 13:17:53,530 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:17:53,820 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:17:53,920 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 16] Artikelnummer: SCP50_340HA-7,5_4_50Hz
+2025-09-17 13:17:57,286 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_16_detail.png
+2025-09-17 13:18:00,319 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/340HA-7,5/4/50 | weight_kg=267.3 | artikelnummer=SCP50_340HA-7,5_4_50Hz
+2025-09-17 13:18:01,136 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:01,412 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:01,506 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 17] Artikelnummer: SCP50_340HA-11_4_50Hz
+2025-09-17 13:18:04,937 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_17_detail.png
+2025-09-17 13:18:08,057 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 50/340HA-11/4/50 | weight_kg=302.2 | artikelnummer=SCP50_340HA-11_4_50Hz
+2025-09-17 13:18:08,934 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:09,171 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:09,279 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 18] Artikelnummer: SCP65_390HS-5,5_4_50Hz
+2025-09-17 13:18:12,670 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_18_detail.png
+2025-09-17 13:18:15,633 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 65/390HS-5,5/4/50 | weight_kg=269.3 | artikelnummer=SCP65_390HS-5,5_4_50Hz
+2025-09-17 13:18:16,456 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:16,714 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:16,834 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 19] Artikelnummer: SCP65_390HS-7,5_4_50Hz
+2025-09-17 13:18:20,217 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_19_detail.png
+2025-09-17 13:18:23,250 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 65/390HS-7,5/4/50 | weight_kg=290.3 | artikelnummer=SCP65_390HS-7,5_4_50Hz
+2025-09-17 13:18:24,080 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:24,329 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:24,427 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 20] Artikelnummer: SCP65_390HS-11_4_50Hz
+2025-09-17 13:18:27,822 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_20_detail.png
+2025-09-17 13:18:30,876 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 65/390HS-11/4/50 | weight_kg=333.2 | artikelnummer=SCP65_390HS-11_4_50Hz
+2025-09-17 13:18:33,455 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:35,022 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:35,181 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 21] Artikelnummer: SCP65_390HS-15_4_50Hz
+2025-09-17 13:18:38,599 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_21_detail.png
+2025-09-17 13:18:41,612 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 65/390HS-15/4/50 | weight_kg=353.2 | artikelnummer=SCP65_390HS-15_4_50Hz
+2025-09-17 13:18:42,433 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:42,702 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:42,895 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 22] Artikelnummer: SCP65_390HS-18,5_4_50Hz
+2025-09-17 13:18:46,330 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_22_detail.png
+2025-09-17 13:18:49,353 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 65/390HS-18,5/4/50 | weight_kg=391.3 | artikelnummer=SCP65_390HS-18,5_4_50Hz
+2025-09-17 13:18:50,156 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:50,408 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:18:50,518 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 23] Artikelnummer: SCP65_390HS-22_4_50Hz
+2025-09-17 13:18:54,070 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_23_detail.png
+2025-09-17 13:18:59,898 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 65/390HS-22/4/50 | weight_kg=413.3 | artikelnummer=SCP65_390HS-22_4_50Hz
+2025-09-17 13:19:00,699 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:00,963 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:01,083 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 24] Artikelnummer: SCP80_200HA-11_2_50Hz
+2025-09-17 13:19:04,518 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_24_detail.png
+2025-09-17 13:19:07,701 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/200HA-11/2/50 | weight_kg=328.2 | artikelnummer=SCP80_200HA-11_2_50Hz
+2025-09-17 13:19:08,664 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:08,916 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:09,026 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 25] Artikelnummer: SCP80_200HA-15_2_50Hz
+2025-09-17 13:19:12,411 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_25_detail.png
+2025-09-17 13:19:15,345 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/200HA-15/2/50 | weight_kg=336.2 | artikelnummer=SCP80_200HA-15_2_50Hz
+2025-09-17 13:19:16,148 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:16,391 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:16,479 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 26] Artikelnummer: SCP80_200HA-18,5_2_50Hz
+2025-09-17 13:19:19,871 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_26_detail.png
+2025-09-17 13:19:22,894 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/200HA-18,5/2/50 | weight_kg=348.2 | artikelnummer=SCP80_200HA-18,5_2_50Hz
+2025-09-17 13:19:23,718 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:24,004 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:24,105 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 27] Artikelnummer: SCP80_200HA-22_2_50Hz
+2025-09-17 13:19:27,499 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_27_detail.png
+2025-09-17 13:19:30,488 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/200HA-22/2/50 | weight_kg=387.3 | artikelnummer=SCP80_200HA-22_2_50Hz
+2025-09-17 13:19:31,210 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:31,450 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:31,547 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 28] Artikelnummer: SCP80_230HA-1,5_4_50Hz
+2025-09-17 13:19:34,937 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_28_detail.png
+2025-09-17 13:19:37,939 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/230HA-1,5/4/50 | weight_kg=201.3 | artikelnummer=SCP80_230HA-1,5_4_50Hz
+2025-09-17 13:19:41,290 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:42,125 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:42,254 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 29] Artikelnummer: SCP80_230HA-2,2_4_50Hz
+2025-09-17 13:19:45,634 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_29_detail.png
+2025-09-17 13:19:48,703 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/230HA-2,2/4/50 | weight_kg=221.3 | artikelnummer=SCP80_230HA-2,2_4_50Hz
+2025-09-17 13:19:49,551 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:49,837 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:50,173 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 30] Artikelnummer: SCP80_230HA-3_4_50Hz
+2025-09-17 13:19:53,589 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_30_detail.png
+2025-09-17 13:19:56,620 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/230HA-3/4/50 | weight_kg=221.3 | artikelnummer=SCP80_230HA-3_4_50Hz
+2025-09-17 13:19:57,741 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:58,145 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:19:58,311 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 31] Artikelnummer: SCP80_230HA-4_4_50Hz
+2025-09-17 13:20:01,743 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_31_detail.png
+2025-09-17 13:20:04,745 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/230HA-4/4/50 | weight_kg=229.3 | artikelnummer=SCP80_230HA-4_4_50Hz
+2025-09-17 13:20:05,878 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:20:06,185 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:20:06,296 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 32] Artikelnummer: SCP80_230HA-5,5_4_50Hz
+2025-09-17 13:20:09,758 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_32_detail.png
+2025-09-17 13:20:12,899 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/230HA-5,5/4/50 | weight_kg=252.3 | artikelnummer=SCP80_230HA-5,5_4_50Hz
+2025-09-17 13:20:17,179 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:20:17,508 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:20:17,658 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 33] Artikelnummer: SCP80_340HA-4_4_50Hz
+2025-09-17 13:20:21,088 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_33_detail.png
+2025-09-17 13:20:24,333 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/340HA-4/4/50 | weight_kg=232.3 | artikelnummer=SCP80_340HA-4_4_50Hz
+2025-09-17 13:20:28,665 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:20:28,950 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:20:29,054 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 34] Artikelnummer: SCP80_340HA-5,5_4_50Hz
+2025-09-17 13:20:32,537 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_34_detail.png
+2025-09-17 13:20:35,638 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/340HA-5,5/4/50 | weight_kg=255.3 | artikelnummer=SCP80_340HA-5,5_4_50Hz
+2025-09-17 13:20:40,402 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:20:40,700 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:20:40,860 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 35] Artikelnummer: SCP80_340HA-7,5_4_50Hz
+2025-09-17 13:20:44,363 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_35_detail.png
+2025-09-17 13:20:50,981 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/340HA-7,5/4/50 | weight_kg=276.3 | artikelnummer=SCP80_340HA-7,5_4_50Hz
+2025-09-17 13:20:52,080 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:20:52,371 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:20:52,462 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 36] Artikelnummer: SCP80_340HA-11_4_50Hz
+2025-09-17 13:20:55,903 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_36_detail.png
+2025-09-17 13:20:58,941 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/340HA-11/4/50 | weight_kg=320.2 | artikelnummer=SCP80_340HA-11_4_50Hz
+2025-09-17 13:21:02,855 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:21:03,168 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:21:03,305 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 37] Artikelnummer: SCP80_340HA-15_4_50Hz
+2025-09-17 13:21:06,936 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_37_detail.png
+2025-09-17 13:21:10,436 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/340HA-15/4/50 | weight_kg=340.2 | artikelnummer=SCP80_340HA-15_4_50Hz
+2025-09-17 13:21:11,487 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:21:11,775 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:21:11,906 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 38] Artikelnummer: SCP80_340HA-18,5_4_50Hz
+2025-09-17 13:21:15,347 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_38_detail.png
+2025-09-17 13:21:21,761 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/340HA-18,5/4/50 | weight_kg=378.3 | artikelnummer=SCP80_340HA-18,5_4_50Hz
+2025-09-17 13:21:22,724 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:21:23,012 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:21:23,123 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 39] Artikelnummer: SCP80_360DS-15_4_50Hz
+2025-09-17 13:21:26,561 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_39_detail.png
+2025-09-17 13:21:29,539 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/360DS-15/4/50 | weight_kg=406.2 | artikelnummer=SCP80_360DS-15_4_50Hz
+2025-09-17 13:21:33,708 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:21:34,071 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:21:34,193 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 40] Artikelnummer: SCP80_360DS-18,5_4_50Hz
+2025-09-17 13:21:37,609 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_40_detail.png
+2025-09-17 13:21:40,554 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/360DS-18,5/4/50 | weight_kg=444.3 | artikelnummer=SCP80_360DS-18,5_4_50Hz
+2025-09-17 13:21:41,578 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:21:41,887 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:21:41,991 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 41] Artikelnummer: SCP80_360DS-22_4_50Hz
+2025-09-17 13:21:46,197 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_41_detail.png
+2025-09-17 13:21:51,130 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/360DS-22/4/50 | weight_kg=466.3 | artikelnummer=SCP80_360DS-22_4_50Hz
+2025-09-17 13:21:52,211 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:21:52,506 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:21:52,611 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 42] Artikelnummer: SCP80_360DS-30_4_50Hz
+2025-09-17 13:21:56,098 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_42_detail.png
+2025-09-17 13:22:01,597 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/360DS-30/4/50 | weight_kg=540.2 | artikelnummer=SCP80_360DS-30_4_50Hz
+2025-09-17 13:22:02,744 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:22:03,111 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:22:03,232 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 43] Artikelnummer: SCP80_360DS-37_4_50Hz
+2025-09-17 13:22:06,709 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_43_detail.png
+2025-09-17 13:22:22,490 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/360DS-37/4/50 | weight_kg=656.6 | artikelnummer=SCP80_360DS-37_4_50Hz
+2025-09-17 13:22:30,657 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:22:31,307 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:22:31,795 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 44] Artikelnummer: SCP80_360DS-45_4_50Hz
+2025-09-17 13:22:36,238 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_44_detail.png
+2025-09-17 13:22:47,453 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/360DS-45/4/50 | weight_kg=677.6 | artikelnummer=SCP80_360DS-45_4_50Hz
+2025-09-17 13:22:53,760 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:22:54,155 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:22:54,299 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 45] Artikelnummer: SCP80_380DS-7,5_4_50Hz
+2025-09-17 13:22:57,767 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_45_detail.png
+2025-09-17 13:23:00,793 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Version extracted: Wilo - (Wasserversorgungspumpe) - SCP 80/380DS-7,5/4/50 | weight_kg=417.3 | artikelnummer=SCP80_380DS-7,5_4_50Hz
+2025-09-17 13:23:24,460 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:23:25,037 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:23:25,347 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 46] Artikelnummer: SCP80_380DS-11_4_50Hz
+2025-09-17 13:23:31,129 - wilo_scraper.scraper.browser_manager - ERROR - Screenshot failed: Message: tab crashed
+  (Session info: chrome=140.0.7339.133)
+Stacktrace:
+0   chromedriver                        0x00000001005e7674 cxxbridge1$str$ptr + 2882776
+1   chromedriver                        0x00000001005df5a0 cxxbridge1$str$ptr + 2849796
+2   chromedriver                        0x0000000100108f50 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 73040
+3   chromedriver                        0x00000001000f4ed8 cxxbridge1$string$len + 8232
+4   chromedriver                        0x00000001000f44b4 cxxbridge1$string$len + 5636
+5   chromedriver                        0x00000001000f3e84 cxxbridge1$string$len + 4052
+6   chromedriver                        0x00000001000f3c10 cxxbridge1$string$len + 3424
+7   chromedriver                        0x00000001000f1a0c chromedriver + 203276
+8   chromedriver                        0x00000001000f259c chromedriver + 206236
+9   chromedriver                        0x00000001000ff7f4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 34292
+10  chromedriver                        0x00000001001156ec _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 124140
+11  chromedriver                        0x00000001000f2bf8 chromedriver + 207864
+12  chromedriver                        0x000000010011508c _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 122508
+13  chromedriver                        0x00000001001915b4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 631732
+14  chromedriver                        0x0000000100144130 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 315184
+15  chromedriver                        0x00000001005abba4 cxxbridge1$str$ptr + 2638344
+16  chromedriver                        0x00000001005aedbc cxxbridge1$str$ptr + 2651168
+17  chromedriver                        0x000000010058c640 cxxbridge1$str$ptr + 2509988
+18  chromedriver                        0x00000001005af668 cxxbridge1$str$ptr + 2653388
+19  chromedriver                        0x000000010057dddc cxxbridge1$str$ptr + 2450496
+20  chromedriver                        0x00000001005ceef0 cxxbridge1$str$ptr + 2782548
+21  chromedriver                        0x00000001005cf070 cxxbridge1$str$ptr + 2782932
+22  chromedriver                        0x00000001005df1ec cxxbridge1$str$ptr + 2848848
+23  libsystem_pthread.dylib             0x000000018871ffa8 _pthread_start + 148
+24  libsystem_pthread.dylib             0x000000018871ada0 thread_start + 8
+
+2025-09-17 13:23:31,132 - wilo_scraper.scraper.wilo_catalog_scraper - ERROR - 💥 Tab crashed on variant; recovering...
+2025-09-17 13:23:31,132 - wilo_scraper.scraper.browser_manager - INFO - Closing browser...
+2025-09-17 13:23:31,651 - wilo_scraper.scraper.browser_manager - INFO - ✅ Browser closed
+2025-09-17 13:23:31,651 - wilo_scraper.scraper.browser_manager - INFO - Setting up Chrome browser (simple mode)...
+2025-09-17 13:23:31,652 - wilo_scraper.scraper.browser_manager - INFO - Trying simple Chrome setup...
+2025-09-17 13:23:34,215 - wilo_scraper.scraper.browser_manager - INFO - ✅ Chrome opened successfully!
+2025-09-17 13:23:51,776 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:23:52,084 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:23:52,199 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 47] Artikelnummer: SCP80_380DS-15_4_50Hz
+2025-09-17 13:23:52,202 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10aee74d0>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/execute/sync
+2025-09-17 13:23:52,203 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10af28180>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/execute/sync
+2025-09-17 13:23:52,203 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10af282b0>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/execute/sync
+2025-09-17 13:23:52,204 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Failed to click version row 47: HTTPConnectionPool(host='localhost', port=59218): Max retries exceeded with url: /session/71d08b035fa844f9159b56a94c408bbc/execute/sync (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae82f90>: Failed to establish a new connection: [Errno 61] Connection refused'))
+2025-09-17 13:23:52,452 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:23:52,543 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 48] Artikelnummer: SCP80_380DS-18,5_4_50Hz
+2025-09-17 13:23:52,544 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8a9c0>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/execute/sync
+2025-09-17 13:23:52,544 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8abe0>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/execute/sync
+2025-09-17 13:23:52,545 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8af10>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/execute/sync
+2025-09-17 13:23:52,545 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Failed to click version row 48: HTTPConnectionPool(host='localhost', port=59218): Max retries exceeded with url: /session/71d08b035fa844f9159b56a94c408bbc/execute/sync (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8b240>: Failed to establish a new connection: [Errno 61] Connection refused'))
+2025-09-17 13:23:52,829 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:23:52,973 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 49] Artikelnummer: SCP80_380DS-22_4_50Hz
+2025-09-17 13:23:52,974 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8b570>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/execute/sync
+2025-09-17 13:23:52,974 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8b790>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/execute/sync
+2025-09-17 13:23:52,975 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8b9b0>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/execute/sync
+2025-09-17 13:23:52,975 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Failed to click version row 49: HTTPConnectionPool(host='localhost', port=59218): Max retries exceeded with url: /session/71d08b035fa844f9159b56a94c408bbc/execute/sync (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8bbd0>: Failed to establish a new connection: [Errno 61] Connection refused'))
+2025-09-17 13:23:53,223 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 13:23:53,377 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [row 50] Artikelnummer: SCP80_380DS-30_4_50Hz
+2025-09-17 13:23:53,378 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8bf00>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/execute/sync
+2025-09-17 13:23:53,380 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x111d80160>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/execute/sync
+2025-09-17 13:23:53,381 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x111d80380>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/execute/sync
+2025-09-17 13:23:53,387 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Failed to click version row 50: HTTPConnectionPool(host='localhost', port=59218): Max retries exceeded with url: /session/71d08b035fa844f9159b56a94c408bbc/execute/sync (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x111d805a0>: Failed to establish a new connection: [Errno 61] Connection refused'))
+2025-09-17 13:23:53,389 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-17 13:23:53,390 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-17 13:23:53,390 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-17 13:23:53,391 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x111d808d0>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/url
+2025-09-17 13:23:53,392 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x111d80af0>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/url
+2025-09-17 13:23:53,393 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x111d80d10>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/url
+2025-09-17 13:23:53,393 - wilo_scraper.scraper.wilo_catalog_scraper - ERROR - ❌ Direct navigation attempt 1 failed: HTTPConnectionPool(host='localhost', port=59218): Max retries exceeded with url: /session/71d08b035fa844f9159b56a94c408bbc/url (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x111d80f30>: Failed to establish a new connection: [Errno 61] Connection refused'))
+2025-09-17 13:23:53,393 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before next attempt...
+2025-09-17 13:23:56,394 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 2/3
+2025-09-17 13:23:56,394 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-17 13:23:56,400 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x111d81260>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/url
+2025-09-17 13:23:56,400 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8bf00>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/url
+2025-09-17 13:23:56,405 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8bbd0>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/url
+2025-09-17 13:23:56,409 - wilo_scraper.scraper.wilo_catalog_scraper - ERROR - ❌ Direct navigation attempt 2 failed: HTTPConnectionPool(host='localhost', port=59218): Max retries exceeded with url: /session/71d08b035fa844f9159b56a94c408bbc/url (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8b9b0>: Failed to establish a new connection: [Errno 61] Connection refused'))
+2025-09-17 13:23:56,409 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before next attempt...
+2025-09-17 13:23:59,414 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 3/3
+2025-09-17 13:23:59,415 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-17 13:23:59,417 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8b8a0>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/url
+2025-09-17 13:23:59,417 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8b680>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/url
+2025-09-17 13:23:59,418 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8ae00>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/url
+2025-09-17 13:23:59,418 - wilo_scraper.scraper.wilo_catalog_scraper - ERROR - ❌ Direct navigation attempt 3 failed: HTTPConnectionPool(host='localhost', port=59218): Max retries exceeded with url: /session/71d08b035fa844f9159b56a94c408bbc/url (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8b240>: Failed to establish a new connection: [Errno 61] Connection refused'))
+2025-09-17 13:23:59,418 - wilo_scraper.scraper.wilo_catalog_scraper - ERROR - ❌ All navigation attempts failed!
+2025-09-17 13:23:59,704 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_1_failed.png
+2025-09-17 13:23:59,704 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Last resort: Refreshing catalog page...
+2025-09-17 13:23:59,705 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8b020>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/refresh
+2025-09-17 13:23:59,705 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8acf0>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/refresh
+2025-09-17 13:23:59,706 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8aad0>: Failed to establish a new connection: [Errno 61] Connection refused')': /session/71d08b035fa844f9159b56a94c408bbc/refresh
+2025-09-17 13:23:59,706 - wilo_scraper.scraper.wilo_catalog_scraper - ERROR - ❌ Even refresh failed: HTTPConnectionPool(host='localhost', port=59218): Max retries exceeded with url: /session/71d08b035fa844f9159b56a94c408bbc/refresh (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x10ae8a7a0>: Failed to establish a new connection: [Errno 61] Connection refused'))
+2025-09-17 13:23:59,726 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/180HA-1,1/4/50
+2025-09-17 13:23:59,728 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/180HA-1,5/4/50
+2025-09-17 13:23:59,761 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/220HA-1,1/4/50
+2025-09-17 13:23:59,762 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/220HA-1,5/4/50
+2025-09-17 13:23:59,778 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/220HA-2,2/4/50
+2025-09-17 13:23:59,879 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-5,5/4/50
+2025-09-17 13:23:59,905 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-7,5/4/50
+2025-09-17 13:23:59,906 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-11/4/50
+2025-09-17 13:23:59,906 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-15/4/50
+2025-09-17 13:23:59,907 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-18,5/4/50
+2025-09-17 13:23:59,907 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-22/4/50
+2025-09-17 13:23:59,908 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/340DS-30/4/50
+2025-09-17 13:23:59,908 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/340HA-3/4/50
+2025-09-17 13:23:59,909 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/340HA-4/4/50
+2025-09-17 13:23:59,909 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/340HA-5,5/4/50
+2025-09-17 13:23:59,910 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/340HA-7,5/4/50
+2025-09-17 13:23:59,911 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 50/340HA-11/4/50
+2025-09-17 13:23:59,911 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 65/390HS-5,5/4/50
+2025-09-17 13:23:59,912 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 65/390HS-7,5/4/50
+2025-09-17 13:23:59,912 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 65/390HS-11/4/50
+2025-09-17 13:23:59,944 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 65/390HS-15/4/50
+2025-09-17 13:23:59,945 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 65/390HS-18,5/4/50
+2025-09-17 13:23:59,962 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 65/390HS-22/4/50
+2025-09-17 13:23:59,962 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/200HA-11/2/50
+2025-09-17 13:23:59,978 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/200HA-15/2/50
+2025-09-17 13:23:59,994 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/200HA-18,5/2/50
+2025-09-17 13:23:59,995 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/200HA-22/2/50
+2025-09-17 13:23:59,996 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/230HA-1,5/4/50
+2025-09-17 13:24:00,012 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/230HA-2,2/4/50
+2025-09-17 13:24:00,012 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/230HA-3/4/50
+2025-09-17 13:24:00,028 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/230HA-4/4/50
+2025-09-17 13:24:00,049 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/230HA-5,5/4/50
+2025-09-17 13:24:00,051 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/340HA-4/4/50
+2025-09-17 13:24:00,052 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/340HA-5,5/4/50
+2025-09-17 13:24:00,052 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/340HA-7,5/4/50
+2025-09-17 13:24:00,053 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/340HA-11/4/50
+2025-09-17 13:24:00,054 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/340HA-15/4/50
+2025-09-17 13:24:00,054 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/340HA-18,5/4/50
+2025-09-17 13:24:00,112 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/360DS-15/4/50
+2025-09-17 13:24:00,128 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/360DS-18,5/4/50
+2025-09-17 13:24:00,129 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/360DS-22/4/50
+2025-09-17 13:24:00,144 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/360DS-30/4/50
+2025-09-17 13:24:00,145 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/360DS-37/4/50
+2025-09-17 13:24:00,160 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/360DS-45/4/50
+2025-09-17 13:24:00,161 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted variant: Wilo - (Wasserversorgungspumpe) - SCP 80/380DS-7,5/4/50
+2025-09-17 13:24:00,161 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === EXTRACTION COMPLETE ===
+2025-09-17 13:24:00,161 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Successfully processed 95 items (including variants) from 2 cards
+2025-09-17 13:24:00,163 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Catalog scraping completed. Found 95 products
+2025-09-17 13:24:00,164 - wilo_scraper.scraper.browser_manager - INFO - Closing browser...
+2025-09-17 13:24:00,265 - wilo_scraper.scraper.browser_manager - INFO - ✅ Browser closed

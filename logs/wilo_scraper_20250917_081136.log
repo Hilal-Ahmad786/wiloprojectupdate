@@ -1,0 +1,699 @@
+2025-09-17 08:11:36,278 - wilo_scraper - INFO - Logging initialized - logs/wilo_scraper_20250917_081136.log
+2025-09-17 08:11:36,278 - wilo_scraper.__main__ - INFO - Starting Wilo Scraper Application
+2025-09-17 08:11:39,495 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Starting scraping with max_products = 2
+2025-09-17 08:11:39,496 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Worker thread starting with max_products = 2
+2025-09-17 08:11:39,496 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Starting catalog scraping for max 2 products
+2025-09-17 08:11:39,501 - wilo_scraper.scraper.browser_manager - INFO - Setting up Chrome browser (simple mode)...
+2025-09-17 08:11:39,501 - wilo_scraper.scraper.browser_manager - INFO - Trying simple Chrome setup...
+2025-09-17 08:11:46,775 - wilo_scraper.scraper.browser_manager - INFO - ✅ Chrome opened successfully!
+2025-09-17 08:11:46,776 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Navigating to Wilo catalog page...
+2025-09-17 08:11:46,777 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Catalog listing filter text: ''
+2025-09-17 08:11:55,077 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_step1_initial_page.png
+2025-09-17 08:11:59,760 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stopping catalog scraper...
+2025-09-17 08:12:00,106 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === EXTRACTION COMPLETE ===
+2025-09-17 08:12:00,107 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Successfully processed 0 items (including variants) from 2 cards
+2025-09-17 08:12:00,107 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Catalog scraping completed. Found 0 products
+2025-09-17 08:12:00,107 - wilo_scraper.scraper.browser_manager - INFO - Closing browser...
+2025-09-17 08:12:00,193 - wilo_scraper.scraper.browser_manager - INFO - ✅ Browser closed
+2025-09-17 08:12:31,610 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Starting scraping with max_products = 2
+2025-09-17 08:12:31,615 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Worker thread starting with max_products = 2
+2025-09-17 08:12:31,615 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Starting catalog scraping for max 2 products
+2025-09-17 08:12:31,617 - wilo_scraper.scraper.browser_manager - INFO - Setting up Chrome browser (simple mode)...
+2025-09-17 08:12:31,618 - wilo_scraper.scraper.browser_manager - INFO - Trying simple Chrome setup...
+2025-09-17 08:12:33,213 - wilo_scraper.scraper.browser_manager - INFO - ✅ Chrome opened successfully!
+2025-09-17 08:12:33,241 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Navigating to Wilo catalog page...
+2025-09-17 08:12:33,241 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Catalog listing filter text: 'Wasserversorgungspumpe'
+2025-09-17 08:12:47,248 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_step1_filter_applied.png
+2025-09-17 08:12:47,399 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_step1_initial_page.png
+2025-09-17 08:12:52,413 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 1 ===
+2025-09-17 08:12:52,452 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-17 08:12:52,453 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-17 08:12:52,475 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 6 cards with selector 1
+2025-09-17 08:12:52,475 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 1 is available in the list
+2025-09-17 08:12:52,475 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 1 for processing
+2025-09-17 08:12:52,505 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 1
+2025-09-17 08:12:52,509 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-17 08:12:52,550 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 1
+2025-09-17 08:12:57,700 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_0_page.png
+2025-09-17 08:12:57,750 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-Atmos TERA-SCH
+2025-09-17 08:12:57,759 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 7 thumbnail tiles
+2025-09-17 08:12:58,623 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 1] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo352932/9652775/wilo352932_3.png
+2025-09-17 08:12:59,291 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 2] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo317177/4092769/wilo317177_3.png
+2025-09-17 08:13:00,648 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 4] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo363687/9652787/wilo363687_3.png
+2025-09-17 08:13:01,318 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 5] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo363688/9652799/wilo363688_3.png
+2025-09-17 08:13:02,009 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 6] Added image: https://cms.media.wilo.com/dcianimpfinder/wilo520791/6327122/wilo520791_thumbnail.jpg
+2025-09-17 08:13:03,214 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 7] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo683555/9307367/video_config.json&autostart=false&defaultquality=0&mute=false&st=auto&tb=auto&loop={loop}
+2025-09-17 08:13:03,214 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 5, Videos: 1
+2025-09-17 08:13:03,306 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 135 characters
+2025-09-17 08:13:03,355 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 9 advantages
+2025-09-17 08:13:03,374 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-17 08:13:03,761 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:04,574 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Produktauswahl rows found: 50
+2025-09-17 08:13:04,574 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📄 Found 50 versions (rows) in Produktauswahl
+2025-09-17 08:13:04,805 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:08,232 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_1_detail.png
+2025-09-17 08:13:08,247 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch125/200-30/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:13:09,161 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:09,417 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:12,831 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_2_detail.png
+2025-09-17 08:13:12,847 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch125/200-37/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:13:13,609 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:13,852 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:17,237 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_3_detail.png
+2025-09-17 08:13:17,251 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch125/200-45/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:13:18,061 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:18,308 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:21,715 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_4_detail.png
+2025-09-17 08:13:21,731 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch125/200-55/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:13:22,527 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:22,781 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:26,212 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_5_detail.png
+2025-09-17 08:13:26,225 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/200-30/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:13:26,993 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:27,226 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:30,634 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_6_detail.png
+2025-09-17 08:13:30,650 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/200-37/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:13:31,481 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:31,725 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:35,113 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_7_detail.png
+2025-09-17 08:13:35,135 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/200-45/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:13:36,004 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:36,263 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:39,672 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_8_detail.png
+2025-09-17 08:13:39,700 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/200-55/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:13:40,532 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:40,767 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:44,277 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_9_detail.png
+2025-09-17 08:13:44,289 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/230-37/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:13:45,170 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:45,410 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:48,896 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_10_detail.png
+2025-09-17 08:13:48,907 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/230-45/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:13:49,689 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:50,060 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:53,468 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_11_detail.png
+2025-09-17 08:13:53,482 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/230-55/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:13:54,340 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:54,588 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:58,014 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_12_detail.png
+2025-09-17 08:13:58,023 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/230-75/2' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:13:59,204 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:13:59,498 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:03,025 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_13_detail.png
+2025-09-17 08:14:03,041 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/360-37/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:14:04,043 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:04,366 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:07,881 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_14_detail.png
+2025-09-17 08:14:07,897 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/360-45/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:14:08,816 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:09,061 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:12,457 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_15_detail.png
+2025-09-17 08:14:12,474 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/360-55/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:14:13,495 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:13,841 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:17,311 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_16_detail.png
+2025-09-17 08:14:17,330 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/360-75/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:14:18,477 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:18,796 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:22,217 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_17_detail.png
+2025-09-17 08:14:22,232 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/430-75/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:14:23,249 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:23,529 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:27,043 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_18_detail.png
+2025-09-17 08:14:27,057 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/430-90/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:14:27,981 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:28,234 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:31,683 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_19_detail.png
+2025-09-17 08:14:31,706 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/430-110/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:14:32,587 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:32,854 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:36,263 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_20_detail.png
+2025-09-17 08:14:36,272 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/430-132/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:14:37,832 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:38,126 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:41,602 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_21_detail.png
+2025-09-17 08:14:41,616 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/470-110/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:14:42,625 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:42,892 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:46,331 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_22_detail.png
+2025-09-17 08:14:46,345 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/470-132/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:14:47,283 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:47,536 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:51,157 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_23_detail.png
+2025-09-17 08:14:51,170 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/470-160/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:14:52,291 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:52,608 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:56,085 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_24_detail.png
+2025-09-17 08:14:56,108 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/470-200/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:14:57,062 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:14:57,337 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:00,798 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_25_detail.png
+2025-09-17 08:15:00,829 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/530-110/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:15:02,010 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:02,306 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:05,903 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_26_detail.png
+2025-09-17 08:15:05,915 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/530-132/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:15:07,166 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:07,473 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:10,942 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_27_detail.png
+2025-09-17 08:15:10,957 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/530-160/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:15:12,312 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:12,617 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:16,141 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_28_detail.png
+2025-09-17 08:15:16,166 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/530-200/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:15:17,180 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:17,442 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:20,931 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_29_detail.png
+2025-09-17 08:15:20,945 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/540-250/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:15:22,278 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:22,577 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:26,077 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_30_detail.png
+2025-09-17 08:15:26,090 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/540-315/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:15:27,021 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:27,299 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:30,742 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_31_detail.png
+2025-09-17 08:15:30,765 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/540-355/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:15:31,704 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:31,956 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:35,366 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_32_detail.png
+2025-09-17 08:15:35,386 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/540-400/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:15:36,221 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:36,480 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:39,909 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_33_detail.png
+2025-09-17 08:15:40,022 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/560-160/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:15:41,488 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:41,824 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:45,294 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_34_detail.png
+2025-09-17 08:15:45,317 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/560-200/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:15:46,317 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:46,607 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:50,055 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_35_detail.png
+2025-09-17 08:15:50,079 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/560-250/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:15:51,000 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:51,260 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:54,983 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_36_detail.png
+2025-09-17 08:15:54,998 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/560-315/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:15:56,632 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:15:56,910 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:00,411 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_37_detail.png
+2025-09-17 08:16:00,423 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/590-315/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:16:01,440 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:01,767 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:05,220 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_38_detail.png
+2025-09-17 08:16:05,246 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/590-355/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:16:06,314 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:06,870 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:10,480 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_39_detail.png
+2025-09-17 08:16:10,493 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/590-400/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:16:12,411 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:12,687 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:16,108 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_40_detail.png
+2025-09-17 08:16:16,122 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch150/590-450/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:16:17,128 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:17,403 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:21,058 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_41_detail.png
+2025-09-17 08:16:21,072 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch200/320-30/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:16:22,788 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:23,080 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:26,575 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_42_detail.png
+2025-09-17 08:16:26,595 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch200/320-37/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:16:27,626 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:27,938 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:31,386 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_43_detail.png
+2025-09-17 08:16:31,398 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch200/320-45/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:16:32,394 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:32,683 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:36,134 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_44_detail.png
+2025-09-17 08:16:36,162 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch200/320-55/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:16:37,127 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:37,381 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:40,797 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_45_detail.png
+2025-09-17 08:16:40,822 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch200/320-75/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:16:41,813 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:42,074 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:45,477 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_46_detail.png
+2025-09-17 08:16:45,495 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch200/380-55/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:16:46,386 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:46,647 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:50,097 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_47_detail.png
+2025-09-17 08:16:50,112 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch200/380-75/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:16:51,009 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:51,266 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:55,056 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_48_detail.png
+2025-09-17 08:16:55,694 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch200/380-90/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:16:57,836 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:16:58,117 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:01,624 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_49_detail.png
+2025-09-17 08:17:01,644 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch200/380-110/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:17:02,655 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:02,933 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:06,407 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_50_detail.png
+2025-09-17 08:17:06,429 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'atmos tera-sch200/380-132/4' doesn't match 'Wilo-Atmos TERA-SCH'. Recovering...
+2025-09-17 08:17:07,888 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:07,932 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-17 08:17:07,933 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-17 08:17:07,935 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-17 08:17:21,225 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Current URL after navigation: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-17 08:17:21,250 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully returned to catalog page via direct navigation
+2025-09-17 08:17:21,251 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 6 product cards on catalog page
+2025-09-17 08:17:21,446 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_0_success.png
+2025-09-17 08:17:21,446 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 Navigation back to catalog completed successfully!
+2025-09-17 08:17:21,446 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - ❌ Failed to get details for card 1
+2025-09-17 08:17:21,446 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before processing next card...
+2025-09-17 08:17:24,466 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 2 ===
+2025-09-17 08:17:24,473 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-17 08:17:24,473 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-17 08:17:24,499 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 6 cards with selector 1
+2025-09-17 08:17:24,500 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 2 is available in the list
+2025-09-17 08:17:24,500 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 2 for processing
+2025-09-17 08:17:24,547 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 2
+2025-09-17 08:17:24,551 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung?psx=sg_tf_8ae2819c89cdcef00189e382caa93346al_8ae2819c72fe06c40172fef9f01c1c44%7C660272965
+2025-09-17 08:17:24,615 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 2
+2025-09-17 08:17:29,796 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_1_page.png
+2025-09-17 08:17:29,833 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-SCP
+2025-09-17 08:17:29,843 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 0 thumbnail tiles
+2025-09-17 08:17:29,844 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - No media via thumbnails; trying to capture a single main product image
+2025-09-17 08:17:29,869 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [single] Added main product image: https://cms.media.wilo.com/dcipicpfinder/wilo6778/1525883/wilo6778_3.png
+2025-09-17 08:17:29,869 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 1, Videos: 0
+2025-09-17 08:17:29,909 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 0 characters
+2025-09-17 08:17:29,939 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 5 advantages
+2025-09-17 08:17:29,974 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-17 08:17:30,468 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:31,286 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Produktauswahl rows found: 50
+2025-09-17 08:17:31,286 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📄 Found 50 versions (rows) in Produktauswahl
+2025-09-17 08:17:31,666 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:35,150 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_1_detail.png
+2025-09-17 08:17:35,163 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/180ha-1,1/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:17:35,887 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:36,163 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:39,573 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_2_detail.png
+2025-09-17 08:17:39,603 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/180ha-1,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:17:40,409 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:40,684 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:44,129 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_3_detail.png
+2025-09-17 08:17:44,150 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/220ha-1,1/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:17:44,834 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:45,162 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:48,594 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_4_detail.png
+2025-09-17 08:17:48,619 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/220ha-1,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:17:49,545 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:49,875 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:53,391 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_5_detail.png
+2025-09-17 08:17:53,406 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/220ha-2,2/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:17:54,351 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:54,637 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:58,102 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_6_detail.png
+2025-09-17 08:17:58,117 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/340ds-5,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:17:58,936 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:17:59,215 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:02,624 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_7_detail.png
+2025-09-17 08:18:02,646 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/340ds-7,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:18:03,434 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:03,804 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:07,340 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_8_detail.png
+2025-09-17 08:18:07,353 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/340ds-11/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:18:11,807 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:12,141 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:16,260 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_9_detail.png
+2025-09-17 08:18:16,281 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/340ds-15/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:18:17,384 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:17,672 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:21,129 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_10_detail.png
+2025-09-17 08:18:21,153 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/340ds-18,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:18:21,976 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:22,253 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:25,704 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_11_detail.png
+2025-09-17 08:18:25,726 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/340ds-22/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:18:26,543 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:26,856 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:30,272 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_12_detail.png
+2025-09-17 08:18:30,285 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/340ds-30/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:18:31,139 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:31,601 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:35,038 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_13_detail.png
+2025-09-17 08:18:35,064 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/340ha-3/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:18:38,910 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:39,218 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:42,690 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_14_detail.png
+2025-09-17 08:18:42,703 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/340ha-4/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:18:43,720 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:44,032 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:48,768 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_15_detail.png
+2025-09-17 08:18:48,799 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/340ha-5,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:18:49,675 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:49,958 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:53,490 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_16_detail.png
+2025-09-17 08:18:53,510 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/340ha-7,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:18:56,447 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:18:56,792 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:00,284 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_17_detail.png
+2025-09-17 08:19:00,302 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 50/340ha-11/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:19:01,215 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:01,492 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:04,915 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_18_detail.png
+2025-09-17 08:19:04,928 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 65/390hs-5,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:19:05,689 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:05,944 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:09,394 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_19_detail.png
+2025-09-17 08:19:09,415 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 65/390hs-7,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:19:10,992 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:11,333 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:15,166 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_20_detail.png
+2025-09-17 08:19:15,571 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 65/390hs-11/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:19:17,850 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:18,202 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:21,731 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_21_detail.png
+2025-09-17 08:19:21,744 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 65/390hs-15/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:19:24,704 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:25,330 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:28,836 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_22_detail.png
+2025-09-17 08:19:28,862 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 65/390hs-18,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:19:29,730 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:30,019 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:33,471 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_23_detail.png
+2025-09-17 08:19:33,495 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 65/390hs-22/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:19:34,241 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:34,502 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:37,923 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_24_detail.png
+2025-09-17 08:19:37,941 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/200ha-11/2/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:19:38,701 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:38,971 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:42,406 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_25_detail.png
+2025-09-17 08:19:42,425 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/200ha-15/2/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:19:43,222 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:43,487 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:46,954 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_26_detail.png
+2025-09-17 08:19:46,962 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/200ha-18,5/2/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:19:47,658 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:47,903 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:51,322 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_27_detail.png
+2025-09-17 08:19:51,349 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/200ha-22/2/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:19:54,869 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:55,458 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:19:58,992 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_28_detail.png
+2025-09-17 08:19:59,014 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/230ha-1,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:19:59,895 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:00,166 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:04,038 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_29_detail.png
+2025-09-17 08:20:05,685 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/230ha-2,2/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:20:06,890 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:07,274 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:11,086 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_30_detail.png
+2025-09-17 08:20:11,106 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/230ha-3/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:20:15,509 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:15,900 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:19,377 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_31_detail.png
+2025-09-17 08:20:19,397 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/230ha-4/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:20:20,422 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:20,724 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:24,220 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_32_detail.png
+2025-09-17 08:20:24,247 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/230ha-5,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:20:25,249 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:25,594 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:29,052 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_33_detail.png
+2025-09-17 08:20:29,077 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/340ha-4/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:20:29,948 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:30,227 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:33,693 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_34_detail.png
+2025-09-17 08:20:33,713 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/340ha-5,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:20:34,560 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:34,921 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:38,385 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_35_detail.png
+2025-09-17 08:20:38,403 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/340ha-7,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:20:42,398 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:42,716 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:46,247 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_36_detail.png
+2025-09-17 08:20:46,264 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/340ha-11/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:20:50,645 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:50,973 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:54,463 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_37_detail.png
+2025-09-17 08:20:54,484 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/340ha-15/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:20:59,103 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:20:59,438 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:02,996 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_38_detail.png
+2025-09-17 08:21:03,007 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/340ha-18,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:21:08,335 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:08,705 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:15,590 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_39_detail.png
+2025-09-17 08:21:15,695 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/360ds-15/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:21:17,121 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:17,438 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:20,910 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_40_detail.png
+2025-09-17 08:21:20,983 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/360ds-18,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:21:25,588 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:25,891 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:29,386 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_41_detail.png
+2025-09-17 08:21:29,401 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/360ds-22/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:21:30,406 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:30,695 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:34,968 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_42_detail.png
+2025-09-17 08:21:36,963 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/360ds-30/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:21:38,390 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:38,719 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:42,231 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_43_detail.png
+2025-09-17 08:21:42,249 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/360ds-37/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:21:47,111 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:47,496 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:51,076 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_44_detail.png
+2025-09-17 08:21:51,098 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/360ds-45/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:21:52,173 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:52,466 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:21:56,002 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_45_detail.png
+2025-09-17 08:21:56,019 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/380ds-7,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:22:01,253 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:22:01,575 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:22:05,105 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_46_detail.png
+2025-09-17 08:22:05,119 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/380ds-11/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:22:13,953 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:22:14,663 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:22:19,198 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_47_detail.png
+2025-09-17 08:22:19,419 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/380ds-15/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:22:36,425 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:22:36,811 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Versions tab opened by label: produktauswahl
+2025-09-17 08:22:42,194 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/version_48_detail.png
+2025-09-17 08:22:42,412 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Variant page H1 'scp 80/380ds-18,5/4/50' doesn't match 'Wilo-SCP'. Recovering...
+2025-09-17 08:22:46,679 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Error on version 48/50: Message: tab crashed
+  (Session info: chrome=140.0.7339.133)
+Stacktrace:
+0   chromedriver                        0x0000000100703674 cxxbridge1$str$ptr + 2882776
+1   chromedriver                        0x00000001006fb5a0 cxxbridge1$str$ptr + 2849796
+2   chromedriver                        0x0000000100224f50 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 73040
+3   chromedriver                        0x000000010020fbbc cxxbridge1$string$len + 3340
+4   chromedriver                        0x000000010020da0c chromedriver + 203276
+5   chromedriver                        0x000000010020e59c chromedriver + 206236
+6   chromedriver                        0x000000010021b7f4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 34292
+7   chromedriver                        0x00000001002316ec _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 124140
+8   chromedriver                        0x000000010020ebf8 chromedriver + 207864
+9   chromedriver                        0x000000010023108c _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 122508
+10  chromedriver                        0x00000001002ad5b4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 631732
+11  chromedriver                        0x0000000100260130 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 315184
+12  chromedriver                        0x00000001006c7ba4 cxxbridge1$str$ptr + 2638344
+13  chromedriver                        0x00000001006cadbc cxxbridge1$str$ptr + 2651168
+14  chromedriver                        0x00000001006a8640 cxxbridge1$str$ptr + 2509988
+15  chromedriver                        0x00000001006cb668 cxxbridge1$str$ptr + 2653388
+16  chromedriver                        0x0000000100699ddc cxxbridge1$str$ptr + 2450496
+17  chromedriver                        0x00000001006eaef0 cxxbridge1$str$ptr + 2782548
+18  chromedriver                        0x00000001006eb070 cxxbridge1$str$ptr + 2782932
+19  chromedriver                        0x00000001006fb1ec cxxbridge1$str$ptr + 2848848
+20  libsystem_pthread.dylib             0x000000018871ffa8 _pthread_start + 148
+21  libsystem_pthread.dylib             0x000000018871ada0 thread_start + 8
+
+2025-09-17 08:22:46,682 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Error on version 49/50: Message: tab crashed
+  (Session info: chrome=140.0.7339.133)
+Stacktrace:
+0   chromedriver                        0x0000000100703674 cxxbridge1$str$ptr + 2882776
+1   chromedriver                        0x00000001006fb5a0 cxxbridge1$str$ptr + 2849796
+2   chromedriver                        0x0000000100224f50 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 73040
+3   chromedriver                        0x000000010020fbbc cxxbridge1$string$len + 3340
+4   chromedriver                        0x000000010020da0c chromedriver + 203276
+5   chromedriver                        0x000000010020e59c chromedriver + 206236
+6   chromedriver                        0x000000010021b7f4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 34292
+7   chromedriver                        0x00000001002316ec _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 124140
+8   chromedriver                        0x000000010020ebf8 chromedriver + 207864
+9   chromedriver                        0x000000010023108c _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 122508
+10  chromedriver                        0x00000001002ad5b4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 631732
+11  chromedriver                        0x0000000100260130 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 315184
+12  chromedriver                        0x00000001006c7ba4 cxxbridge1$str$ptr + 2638344
+13  chromedriver                        0x00000001006cadbc cxxbridge1$str$ptr + 2651168
+14  chromedriver                        0x00000001006a8640 cxxbridge1$str$ptr + 2509988
+15  chromedriver                        0x00000001006cb668 cxxbridge1$str$ptr + 2653388
+16  chromedriver                        0x0000000100699ddc cxxbridge1$str$ptr + 2450496
+17  chromedriver                        0x00000001006eaef0 cxxbridge1$str$ptr + 2782548
+18  chromedriver                        0x00000001006eb070 cxxbridge1$str$ptr + 2782932
+19  chromedriver                        0x00000001006fb1ec cxxbridge1$str$ptr + 2848848
+20  libsystem_pthread.dylib             0x000000018871ffa8 _pthread_start + 148
+21  libsystem_pthread.dylib             0x000000018871ada0 thread_start + 8
+
+2025-09-17 08:22:46,684 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - Error on version 50/50: Message: tab crashed
+  (Session info: chrome=140.0.7339.133)
+Stacktrace:
+0   chromedriver                        0x0000000100703674 cxxbridge1$str$ptr + 2882776
+1   chromedriver                        0x00000001006fb5a0 cxxbridge1$str$ptr + 2849796
+2   chromedriver                        0x0000000100224f50 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 73040
+3   chromedriver                        0x000000010020fbbc cxxbridge1$string$len + 3340
+4   chromedriver                        0x000000010020da0c chromedriver + 203276
+5   chromedriver                        0x000000010020e59c chromedriver + 206236
+6   chromedriver                        0x000000010021b7f4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 34292
+7   chromedriver                        0x00000001002316ec _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 124140
+8   chromedriver                        0x000000010020ebf8 chromedriver + 207864
+9   chromedriver                        0x000000010023108c _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 122508
+10  chromedriver                        0x00000001002ad5b4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 631732
+11  chromedriver                        0x0000000100260130 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 315184
+12  chromedriver                        0x00000001006c7ba4 cxxbridge1$str$ptr + 2638344
+13  chromedriver                        0x00000001006cadbc cxxbridge1$str$ptr + 2651168
+14  chromedriver                        0x00000001006a8640 cxxbridge1$str$ptr + 2509988
+15  chromedriver                        0x00000001006cb668 cxxbridge1$str$ptr + 2653388
+16  chromedriver                        0x0000000100699ddc cxxbridge1$str$ptr + 2450496
+17  chromedriver                        0x00000001006eaef0 cxxbridge1$str$ptr + 2782548
+18  chromedriver                        0x00000001006eb070 cxxbridge1$str$ptr + 2782932
+19  chromedriver                        0x00000001006fb1ec cxxbridge1$str$ptr + 2848848
+20  libsystem_pthread.dylib             0x000000018871ffa8 _pthread_start + 148
+21  libsystem_pthread.dylib             0x000000018871ada0 thread_start + 8
+
+2025-09-17 08:22:46,695 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-17 08:22:46,695 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-17 08:22:46,695 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-17 08:22:46,696 - wilo_scraper.scraper.wilo_catalog_scraper - ERROR - ❌ Direct navigation attempt 1 failed: Message: tab crashed
+  (Session info: chrome=140.0.7339.133)
+Stacktrace:
+0   chromedriver                        0x0000000100703674 cxxbridge1$str$ptr + 2882776
+1   chromedriver                        0x00000001006fb5a0 cxxbridge1$str$ptr + 2849796
+2   chromedriver                        0x0000000100224f50 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 73040
+3   chromedriver                        0x000000010020fbbc cxxbridge1$string$len + 3340
+4   chromedriver                        0x000000010020da0c chromedriver + 203276
+5   chromedriver                        0x000000010020e59c chromedriver + 206236
+6   chromedriver                        0x000000010021b7f4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 34292
+7   chromedriver                        0x00000001002316ec _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 124140
+8   chromedriver                        0x000000010020ebf8 chromedriver + 207864
+9   chromedriver                        0x000000010023108c _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 122508
+10  chromedriver                        0x00000001002ad5b4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 631732
+11  chromedriver                        0x0000000100260130 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 315184
+12  chromedriver                        0x00000001006c7ba4 cxxbridge1$str$ptr + 2638344
+13  chromedriver                        0x00000001006cadbc cxxbridge1$str$ptr + 2651168
+14  chromedriver                        0x00000001006a8640 cxxbridge1$str$ptr + 2509988
+15  chromedriver                        0x00000001006cb668 cxxbridge1$str$ptr + 2653388
+16  chromedriver                        0x0000000100699ddc cxxbridge1$str$ptr + 2450496
+17  chromedriver                        0x00000001006eaef0 cxxbridge1$str$ptr + 2782548
+18  chromedriver                        0x00000001006eb070 cxxbridge1$str$ptr + 2782932
+19  chromedriver                        0x00000001006fb1ec cxxbridge1$str$ptr + 2848848
+20  libsystem_pthread.dylib             0x000000018871ffa8 _pthread_start + 148
+21  libsystem_pthread.dylib             0x000000018871ada0 thread_start + 8
+
+2025-09-17 08:22:46,698 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before next attempt...
+2025-09-17 08:22:49,708 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 2/3
+2025-09-17 08:22:49,708 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-17 08:22:49,709 - wilo_scraper.scraper.wilo_catalog_scraper - ERROR - ❌ Direct navigation attempt 2 failed: Message: tab crashed
+  (Session info: chrome=140.0.7339.133)
+Stacktrace:
+0   chromedriver                        0x0000000100703674 cxxbridge1$str$ptr + 2882776
+1   chromedriver                        0x00000001006fb5a0 cxxbridge1$str$ptr + 2849796
+2   chromedriver                        0x0000000100224f50 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 73040
+3   chromedriver                        0x000000010020fbbc cxxbridge1$string$len + 3340
+4   chromedriver                        0x000000010020da0c chromedriver + 203276
+5   chromedriver                        0x000000010020e59c chromedriver + 206236
+6   chromedriver                        0x000000010021b7f4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 34292
+7   chromedriver                        0x00000001002316ec _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 124140
+8   chromedriver                        0x000000010020ebf8 chromedriver + 207864
+9   chromedriver                        0x000000010023108c _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 122508
+10  chromedriver                        0x00000001002ad5b4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 631732
+11  chromedriver                        0x0000000100260130 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 315184
+12  chromedriver                        0x00000001006c7ba4 cxxbridge1$str$ptr + 2638344
+13  chromedriver                        0x00000001006cadbc cxxbridge1$str$ptr + 2651168
+14  chromedriver                        0x00000001006a8640 cxxbridge1$str$ptr + 2509988
+15  chromedriver                        0x00000001006cb668 cxxbridge1$str$ptr + 2653388
+16  chromedriver                        0x0000000100699ddc cxxbridge1$str$ptr + 2450496
+17  chromedriver                        0x00000001006eaef0 cxxbridge1$str$ptr + 2782548
+18  chromedriver                        0x00000001006eb070 cxxbridge1$str$ptr + 2782932
+19  chromedriver                        0x00000001006fb1ec cxxbridge1$str$ptr + 2848848
+20  libsystem_pthread.dylib             0x000000018871ffa8 _pthread_start + 148
+21  libsystem_pthread.dylib             0x000000018871ada0 thread_start + 8
+
+2025-09-17 08:22:49,709 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before next attempt...
+2025-09-17 08:22:52,710 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 3/3
+2025-09-17 08:22:52,710 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-17 08:22:52,713 - wilo_scraper.scraper.wilo_catalog_scraper - ERROR - ❌ Direct navigation attempt 3 failed: Message: tab crashed
+  (Session info: chrome=140.0.7339.133)
+Stacktrace:
+0   chromedriver                        0x0000000100703674 cxxbridge1$str$ptr + 2882776
+1   chromedriver                        0x00000001006fb5a0 cxxbridge1$str$ptr + 2849796
+2   chromedriver                        0x0000000100224f50 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 73040
+3   chromedriver                        0x000000010020fbbc cxxbridge1$string$len + 3340
+4   chromedriver                        0x000000010020da0c chromedriver + 203276
+5   chromedriver                        0x000000010020e59c chromedriver + 206236
+6   chromedriver                        0x000000010021b7f4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 34292
+7   chromedriver                        0x00000001002316ec _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 124140
+8   chromedriver                        0x000000010020ebf8 chromedriver + 207864
+9   chromedriver                        0x000000010023108c _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 122508
+10  chromedriver                        0x00000001002ad5b4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 631732
+11  chromedriver                        0x0000000100260130 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 315184
+12  chromedriver                        0x00000001006c7ba4 cxxbridge1$str$ptr + 2638344
+13  chromedriver                        0x00000001006cadbc cxxbridge1$str$ptr + 2651168
+14  chromedriver                        0x00000001006a8640 cxxbridge1$str$ptr + 2509988
+15  chromedriver                        0x00000001006cb668 cxxbridge1$str$ptr + 2653388
+16  chromedriver                        0x0000000100699ddc cxxbridge1$str$ptr + 2450496
+17  chromedriver                        0x00000001006eaef0 cxxbridge1$str$ptr + 2782548
+18  chromedriver                        0x00000001006eb070 cxxbridge1$str$ptr + 2782932
+19  chromedriver                        0x00000001006fb1ec cxxbridge1$str$ptr + 2848848
+20  libsystem_pthread.dylib             0x000000018871ffa8 _pthread_start + 148
+21  libsystem_pthread.dylib             0x000000018871ada0 thread_start + 8
+
+2025-09-17 08:22:52,713 - wilo_scraper.scraper.wilo_catalog_scraper - ERROR - ❌ All navigation attempts failed!
+2025-09-17 08:22:52,714 - wilo_scraper.scraper.browser_manager - ERROR - Screenshot failed: Message: tab crashed
+  (Session info: chrome=140.0.7339.133)
+Stacktrace:
+0   chromedriver                        0x0000000100703674 cxxbridge1$str$ptr + 2882776
+1   chromedriver                        0x00000001006fb5a0 cxxbridge1$str$ptr + 2849796
+2   chromedriver                        0x0000000100224f50 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 73040
+3   chromedriver                        0x000000010020fbbc cxxbridge1$string$len + 3340
+4   chromedriver                        0x000000010020da0c chromedriver + 203276
+5   chromedriver                        0x000000010020e59c chromedriver + 206236
+6   chromedriver                        0x000000010021b7f4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 34292
+7   chromedriver                        0x00000001002316ec _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 124140
+8   chromedriver                        0x000000010020ebf8 chromedriver + 207864
+9   chromedriver                        0x000000010023108c _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 122508
+10  chromedriver                        0x00000001002ad5b4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 631732
+11  chromedriver                        0x0000000100260130 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 315184
+12  chromedriver                        0x00000001006c7ba4 cxxbridge1$str$ptr + 2638344
+13  chromedriver                        0x00000001006cadbc cxxbridge1$str$ptr + 2651168
+14  chromedriver                        0x00000001006a8640 cxxbridge1$str$ptr + 2509988
+15  chromedriver                        0x00000001006cb668 cxxbridge1$str$ptr + 2653388
+16  chromedriver                        0x0000000100699ddc cxxbridge1$str$ptr + 2450496
+17  chromedriver                        0x00000001006eaef0 cxxbridge1$str$ptr + 2782548
+18  chromedriver                        0x00000001006eb070 cxxbridge1$str$ptr + 2782932
+19  chromedriver                        0x00000001006fb1ec cxxbridge1$str$ptr + 2848848
+20  libsystem_pthread.dylib             0x000000018871ffa8 _pthread_start + 148
+21  libsystem_pthread.dylib             0x000000018871ada0 thread_start + 8
+
+2025-09-17 08:22:52,714 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Last resort: Refreshing catalog page...
+2025-09-17 08:22:52,715 - wilo_scraper.scraper.wilo_catalog_scraper - ERROR - ❌ Even refresh failed: Message: tab crashed
+  (Session info: chrome=140.0.7339.133)
+Stacktrace:
+0   chromedriver                        0x0000000100703674 cxxbridge1$str$ptr + 2882776
+1   chromedriver                        0x00000001006fb5a0 cxxbridge1$str$ptr + 2849796
+2   chromedriver                        0x0000000100224f50 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 73040
+3   chromedriver                        0x000000010020fbbc cxxbridge1$string$len + 3340
+4   chromedriver                        0x000000010020da0c chromedriver + 203276
+5   chromedriver                        0x000000010020e59c chromedriver + 206236
+6   chromedriver                        0x000000010021b7f4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 34292
+7   chromedriver                        0x00000001002316ec _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 124140
+8   chromedriver                        0x000000010020ebf8 chromedriver + 207864
+9   chromedriver                        0x000000010023108c _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 122508
+10  chromedriver                        0x00000001002ad5b4 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 631732
+11  chromedriver                        0x0000000100260130 _RNvCslE4myv9Sbr3_7___rustc35___rust_no_alloc_shim_is_unstable_v2 + 315184
+12  chromedriver                        0x00000001006c7ba4 cxxbridge1$str$ptr + 2638344
+13  chromedriver                        0x00000001006cadbc cxxbridge1$str$ptr + 2651168
+14  chromedriver                        0x00000001006a8640 cxxbridge1$str$ptr + 2509988
+15  chromedriver                        0x00000001006cb668 cxxbridge1$str$ptr + 2653388
+16  chromedriver                        0x0000000100699ddc cxxbridge1$str$ptr + 2450496
+17  chromedriver                        0x00000001006eaef0 cxxbridge1$str$ptr + 2782548
+18  chromedriver                        0x00000001006eb070 cxxbridge1$str$ptr + 2782932
+19  chromedriver                        0x00000001006fb1ec cxxbridge1$str$ptr + 2848848
+20  libsystem_pthread.dylib             0x000000018871ffa8 _pthread_start + 148
+21  libsystem_pthread.dylib             0x000000018871ada0 thread_start + 8
+
+2025-09-17 08:22:52,717 - wilo_scraper.scraper.wilo_catalog_scraper - WARNING - ❌ Failed to get details for card 2
+2025-09-17 08:22:52,717 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === EXTRACTION COMPLETE ===
+2025-09-17 08:22:52,717 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Successfully processed 0 items (including variants) from 2 cards
+2025-09-17 08:22:52,733 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Catalog scraping completed. Found 0 products
+2025-09-17 08:22:52,733 - wilo_scraper.scraper.browser_manager - INFO - Closing browser...
+2025-09-17 08:22:53,254 - wilo_scraper.scraper.browser_manager - INFO - ✅ Browser closed

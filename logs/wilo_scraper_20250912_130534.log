@@ -1,0 +1,1135 @@
+2025-09-12 13:05:34,318 - wilo_scraper - INFO - Logging initialized - logs/wilo_scraper_20250912_130534.log
+2025-09-12 13:05:34,318 - wilo_scraper.__main__ - INFO - Starting Wilo Scraper Application
+2025-09-12 13:19:19,522 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Starting scraping with max_products = 2
+2025-09-12 13:19:19,563 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Worker thread starting with max_products = 2
+2025-09-12 13:19:19,564 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Starting catalog scraping for max 2 products
+2025-09-12 13:19:19,574 - wilo_scraper.scraper.browser_manager - INFO - Setting up Chrome browser (simple mode)...
+2025-09-12 13:19:19,580 - wilo_scraper.scraper.browser_manager - INFO - Trying simple Chrome setup...
+2025-09-12 13:19:37,331 - wilo_scraper.scraper.browser_manager - INFO - ✅ Chrome opened successfully!
+2025-09-12 13:19:37,342 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Navigating to Wilo catalog page...
+2025-09-12 13:19:48,740 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_step1_initial_page.png
+2025-09-12 13:19:53,782 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 1 ===
+2025-09-12 13:19:53,789 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:19:53,789 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-12 13:19:53,838 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 46 cards with selector 1
+2025-09-12 13:19:53,838 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 1 is available in the list
+2025-09-12 13:19:53,838 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 1 for processing
+2025-09-12 13:19:53,867 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 1
+2025-09-12 13:19:53,868 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:19:53,913 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 1
+2025-09-12 13:19:59,046 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_0_page.png
+2025-09-12 13:19:59,070 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-Atmos TERA-SCH
+2025-09-12 13:19:59,090 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 7 thumbnail tiles
+2025-09-12 13:19:59,996 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 1] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo352932/9652775/wilo352932_3.png
+2025-09-12 13:20:00,671 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 2] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo317177/4092769/wilo317177_3.png
+2025-09-12 13:20:02,032 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 4] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo363687/9652787/wilo363687_3.png
+2025-09-12 13:20:02,702 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 5] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo363688/9652799/wilo363688_3.png
+2025-09-12 13:20:03,376 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 6] Added image: https://cms.media.wilo.com/dcianimpfinder/wilo520791/6327122/wilo520791_thumbnail.jpg
+2025-09-12 13:20:04,572 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 7] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo683555/9307367/video_config.json&autostart=false&defaultquality=0&mute=false&st=auto&tb=auto&loop={loop}
+2025-09-12 13:20:04,572 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 5, Videos: 1
+2025-09-12 13:20:04,640 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 135 characters
+2025-09-12 13:20:04,681 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 9 advantages
+2025-09-12 13:20:04,699 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-12 13:20:04,699 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for Produktauswahl tab...
+2025-09-12 13:20:05,811 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked Produktauswahl tab
+2025-09-12 13:20:08,943 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/produktauswahl_table_page.png
+2025-09-12 13:20:08,943 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for product table...
+2025-09-12 13:20:08,980 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found first product in table: Atmos TERA-SCH125/200-30/2
+2025-09-12 13:20:10,111 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked on first product: Atmos TERA-SCH125/200-30/2
+2025-09-12 13:20:15,253 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/product_detail_tables_page.png
+2025-09-12 13:20:15,254 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Starting table data extraction from product detail page...
+2025-09-12 13:20:15,267 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 13 tables on the page
+2025-09-12 13:20:15,267 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 1/13...
+2025-09-12 13:20:15,285 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Hydraulische Daten'
+2025-09-12 13:20:15,291 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 5 rows in table
+2025-09-12 13:20:15,366 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 5 data rows from table: 'Hydraulische Daten'
+2025-09-12 13:20:15,366 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Maximaler Betriebsdruck PN', '16 bar'), ('Min. Medientemperatur Tmin', '-10 °C'), ('Max. Medientemperatur Tmax', '100 °C')]
+2025-09-12 13:20:15,366 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 2/13...
+2025-09-12 13:20:15,377 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Motordaten'
+2025-09-12 13:20:15,380 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:20:15,477 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 8 data rows from table: 'Motordaten'
+2025-09-12 13:20:15,477 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Netzanschluss', '3~400 V, 50 Hz'), ('Spannungstoleranz', '±10 %'), ('Motornennleistung P2', '30 kW')]
+2025-09-12 13:20:15,477 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 3/13...
+2025-09-12 13:20:15,486 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Einbaumaße'
+2025-09-12 13:20:15,490 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:20:15,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 2 data rows from table: 'Einbaumaße'
+2025-09-12 13:20:15,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Saugseitiger Rohranschluss DNs', 'DN 150'), ('Druckseitiger Rohranschluss DNd', 'DN 125')]
+2025-09-12 13:20:15,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 4/13...
+2025-09-12 13:20:15,529 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Werkstoffe'
+2025-09-12 13:20:15,535 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:20:15,587 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 4 data rows from table: 'Werkstoffe'
+2025-09-12 13:20:15,587 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Pumpengehäuse', 'Grauguss'), ('Laufrad', 'Grauguss'), ('Welle', 'Edelstahl')]
+2025-09-12 13:20:15,587 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 5/13...
+2025-09-12 13:20:15,595 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:15,598 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 1 rows in table
+2025-09-12 13:20:15,609 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:15,609 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 6/13...
+2025-09-12 13:20:15,615 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:15,620 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 5 rows in table
+2025-09-12 13:20:15,678 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:15,678 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 7/13...
+2025-09-12 13:20:15,687 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:15,693 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:20:15,741 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:15,741 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 8/13...
+2025-09-12 13:20:15,750 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:15,755 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:20:15,785 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:15,786 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 9/13...
+2025-09-12 13:20:15,808 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:15,820 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:20:15,920 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:15,920 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 10/13...
+2025-09-12 13:20:15,936 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:15,945 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:20:16,013 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:16,013 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 11/13...
+2025-09-12 13:20:16,020 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:16,026 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 7 rows in table
+2025-09-12 13:20:16,163 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:16,164 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 12/13...
+2025-09-12 13:20:16,172 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:16,176 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:20:16,196 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:16,196 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 13/13...
+2025-09-12 13:20:16,203 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:16,207 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:20:16,237 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:16,237 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 TABLE EXTRACTION COMPLETE!
+2025-09-12 13:20:16,237 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Successfully extracted 13 tables
+2025-09-12 13:20:16,237 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Total data points: 19
+2025-09-12 13:20:16,237 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    📊 Tables found: ['Hydraulische Daten', 'Motordaten', 'Einbaumaße', 'Werkstoffe', '', '', '', '', '', '', '', '', '']
+2025-09-12 13:20:16,240 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 PRODUCT DEBUG for Wilo-Atmos TERA-SCH:
+2025-09-12 13:20:16,241 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Real name from H1: Wilo-Atmos TERA-SCH
+2025-09-12 13:20:16,241 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Short desc length: 135 chars
+2025-09-12 13:20:16,241 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Advantages count: 9
+2025-09-12 13:20:16,241 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Product images: 5
+2025-09-12 13:20:16,241 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Technical tables: 13
+2025-09-12 13:20:16,241 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-12 13:20:16,241 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-12 13:20:16,241 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-12 13:20:24,226 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Current URL after navigation: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:20:24,244 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully returned to catalog page via direct navigation
+2025-09-12 13:20:24,245 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 46 product cards on catalog page
+2025-09-12 13:20:24,725 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_0_success.png
+2025-09-12 13:20:24,725 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 Navigation back to catalog completed successfully!
+2025-09-12 13:20:24,779 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted: Wilo-Atmos TERA-SCH
+2025-09-12 13:20:24,779 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before processing next card...
+2025-09-12 13:20:27,783 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 2 ===
+2025-09-12 13:20:27,787 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:20:27,787 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-12 13:20:27,794 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 46 cards with selector 1
+2025-09-12 13:20:27,794 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 2 is available in the list
+2025-09-12 13:20:27,795 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 2 for processing
+2025-09-12 13:20:27,827 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 2
+2025-09-12 13:20:27,828 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:20:27,858 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 2
+2025-09-12 13:20:33,030 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_1_page.png
+2025-09-12 13:20:33,065 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-SCP
+2025-09-12 13:20:33,077 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 0 thumbnail tiles
+2025-09-12 13:20:33,077 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - No media via thumbnails; trying to capture a single main product image
+2025-09-12 13:20:33,089 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [single] Added main product image: https://cms.media.wilo.com/dcipicpfinder/wilo6778/1525883/wilo6778_3.png
+2025-09-12 13:20:33,089 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 1, Videos: 0
+2025-09-12 13:20:33,128 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 0 characters
+2025-09-12 13:20:33,164 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 5 advantages
+2025-09-12 13:20:33,179 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-12 13:20:33,179 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for Produktauswahl tab...
+2025-09-12 13:20:34,328 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked Produktauswahl tab
+2025-09-12 13:20:37,454 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/produktauswahl_table_page.png
+2025-09-12 13:20:37,455 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for product table...
+2025-09-12 13:20:37,485 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found first product in table: SCP 50/180HA-1,1/4/50
+2025-09-12 13:20:38,557 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked on first product: SCP 50/180HA-1,1/4/50
+2025-09-12 13:20:43,694 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/product_detail_tables_page.png
+2025-09-12 13:20:43,695 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Starting table data extraction from product detail page...
+2025-09-12 13:20:43,701 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 12 tables on the page
+2025-09-12 13:20:43,701 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 1/12...
+2025-09-12 13:20:43,731 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Hydraulische Daten'
+2025-09-12 13:20:43,737 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 5 rows in table
+2025-09-12 13:20:43,803 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 5 data rows from table: 'Hydraulische Daten'
+2025-09-12 13:20:43,803 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Maximaler Betriebsdruck PN', '16 bar'), ('Min. Medientemperatur Tmin', '-20 °C'), ('Max. Medientemperatur Tmax', '120 °C')]
+2025-09-12 13:20:43,803 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 2/12...
+2025-09-12 13:20:43,812 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Motordaten'
+2025-09-12 13:20:43,823 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:20:43,953 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 8 data rows from table: 'Motordaten'
+2025-09-12 13:20:43,953 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Netzanschluss', '3~400 V, 50 Hz'), ('Spannungstoleranz', '±10 %'), ('Motornennleistung P2', '1,1 kW')]
+2025-09-12 13:20:43,953 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 3/12...
+2025-09-12 13:20:43,962 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Einbaumaße'
+2025-09-12 13:20:43,966 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:20:43,988 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 2 data rows from table: 'Einbaumaße'
+2025-09-12 13:20:43,988 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Saugseitiger Rohranschluss DNs', 'DN 65'), ('Druckseitiger Rohranschluss DNd', 'DN 50')]
+2025-09-12 13:20:43,988 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 4/12...
+2025-09-12 13:20:43,995 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Werkstoffe'
+2025-09-12 13:20:43,999 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:20:44,032 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 3 data rows from table: 'Werkstoffe'
+2025-09-12 13:20:44,032 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Pumpengehäuse', 'Grauguss'), ('Laufrad', 'Edelstahl'), ('Welle', 'Edelstahl')]
+2025-09-12 13:20:44,032 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 5/12...
+2025-09-12 13:20:44,040 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:44,043 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 1 rows in table
+2025-09-12 13:20:44,053 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:44,053 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 6/12...
+2025-09-12 13:20:44,060 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:44,064 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:20:44,105 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:44,105 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 7/12...
+2025-09-12 13:20:44,111 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:44,115 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 1 rows in table
+2025-09-12 13:20:44,128 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:44,128 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 8/12...
+2025-09-12 13:20:44,136 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:44,140 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:20:44,181 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:44,181 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 9/12...
+2025-09-12 13:20:44,191 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:44,195 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:20:44,242 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:44,242 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 10/12...
+2025-09-12 13:20:44,249 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:44,254 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 11 rows in table
+2025-09-12 13:20:44,423 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:44,423 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 11/12...
+2025-09-12 13:20:44,431 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:44,436 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:20:44,462 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:44,462 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 12/12...
+2025-09-12 13:20:44,469 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:20:44,473 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:20:44,514 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:20:44,514 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 TABLE EXTRACTION COMPLETE!
+2025-09-12 13:20:44,514 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Successfully extracted 12 tables
+2025-09-12 13:20:44,514 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Total data points: 18
+2025-09-12 13:20:44,514 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    📊 Tables found: ['Hydraulische Daten', 'Motordaten', 'Einbaumaße', 'Werkstoffe', '', '', '', '', '', '', '', '']
+2025-09-12 13:20:44,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 PRODUCT DEBUG for Wilo-SCP:
+2025-09-12 13:20:44,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Real name from H1: Wilo-SCP
+2025-09-12 13:20:44,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Short desc length: 0 chars
+2025-09-12 13:20:44,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Advantages count: 5
+2025-09-12 13:20:44,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Product images: 1
+2025-09-12 13:20:44,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Technical tables: 12
+2025-09-12 13:20:44,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-12 13:20:44,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-12 13:20:44,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-12 13:20:50,704 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Current URL after navigation: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:20:50,726 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully returned to catalog page via direct navigation
+2025-09-12 13:20:50,726 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 46 product cards on catalog page
+2025-09-12 13:20:51,174 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_1_success.png
+2025-09-12 13:20:51,174 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 Navigation back to catalog completed successfully!
+2025-09-12 13:20:51,192 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted: Wilo-SCP
+2025-09-12 13:20:51,192 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === EXTRACTION COMPLETE ===
+2025-09-12 13:20:51,192 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Successfully processed 2 out of 2 cards
+2025-09-12 13:20:51,195 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Catalog scraping completed. Found 2 products
+2025-09-12 13:20:51,196 - wilo_scraper.scraper.browser_manager - INFO - Closing browser...
+2025-09-12 13:20:51,430 - wilo_scraper.scraper.browser_manager - INFO - ✅ Browser closed
+2025-09-12 13:23:34,146 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Starting scraping with max_products = 8
+2025-09-12 13:23:34,156 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Worker thread starting with max_products = 8
+2025-09-12 13:23:34,156 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Starting catalog scraping for max 8 products
+2025-09-12 13:23:34,180 - wilo_scraper.scraper.browser_manager - INFO - Setting up Chrome browser (simple mode)...
+2025-09-12 13:23:34,190 - wilo_scraper.scraper.browser_manager - INFO - Trying simple Chrome setup...
+2025-09-12 13:23:36,738 - wilo_scraper.scraper.browser_manager - INFO - ✅ Chrome opened successfully!
+2025-09-12 13:23:36,739 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Navigating to Wilo catalog page...
+2025-09-12 13:23:45,635 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_step1_initial_page.png
+2025-09-12 13:23:50,653 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 1 ===
+2025-09-12 13:23:50,674 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:23:50,675 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-12 13:23:50,707 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 46 cards with selector 1
+2025-09-12 13:23:50,707 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 1 is available in the list
+2025-09-12 13:23:50,707 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 1 for processing
+2025-09-12 13:23:50,738 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 1
+2025-09-12 13:23:50,739 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:23:50,777 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 1
+2025-09-12 13:23:55,927 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_0_page.png
+2025-09-12 13:23:55,967 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-Atmos TERA-SCH
+2025-09-12 13:23:55,986 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 7 thumbnail tiles
+2025-09-12 13:23:57,213 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 1] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo352932/9652775/wilo352932_3.png
+2025-09-12 13:23:57,369 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 2] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo317177/4092769/wilo317177_3.png
+2025-09-12 13:23:58,702 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 4] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo363687/9652787/wilo363687_3.png
+2025-09-12 13:23:59,379 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 5] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo363688/9652799/wilo363688_3.png
+2025-09-12 13:24:00,121 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 6] Added image: https://cms.media.wilo.com/dcianimpfinder/wilo520791/6327122/wilo520791_thumbnail.jpg
+2025-09-12 13:24:01,365 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 7] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo683555/9307367/video_config.json&autostart=false&defaultquality=0&mute=false&st=auto&tb=auto&loop={loop}
+2025-09-12 13:24:01,365 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 5, Videos: 1
+2025-09-12 13:24:01,423 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 135 characters
+2025-09-12 13:24:01,464 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 9 advantages
+2025-09-12 13:24:01,488 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-12 13:24:01,488 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for Produktauswahl tab...
+2025-09-12 13:24:02,597 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked Produktauswahl tab
+2025-09-12 13:24:05,712 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/produktauswahl_table_page.png
+2025-09-12 13:24:05,713 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for product table...
+2025-09-12 13:24:05,765 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found first product in table: Atmos TERA-SCH125/200-30/2
+2025-09-12 13:24:06,867 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked on first product: Atmos TERA-SCH125/200-30/2
+2025-09-12 13:24:11,999 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/product_detail_tables_page.png
+2025-09-12 13:24:12,000 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Starting table data extraction from product detail page...
+2025-09-12 13:24:12,014 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 13 tables on the page
+2025-09-12 13:24:12,015 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 1/13...
+2025-09-12 13:24:12,035 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Hydraulische Daten'
+2025-09-12 13:24:12,054 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 5 rows in table
+2025-09-12 13:24:12,158 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 5 data rows from table: 'Hydraulische Daten'
+2025-09-12 13:24:12,159 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Maximaler Betriebsdruck PN', '16 bar'), ('Min. Medientemperatur Tmin', '-10 °C'), ('Max. Medientemperatur Tmax', '100 °C')]
+2025-09-12 13:24:12,159 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 2/13...
+2025-09-12 13:24:12,167 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Motordaten'
+2025-09-12 13:24:12,171 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:24:12,263 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 8 data rows from table: 'Motordaten'
+2025-09-12 13:24:12,264 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Netzanschluss', '3~400 V, 50 Hz'), ('Spannungstoleranz', '±10 %'), ('Motornennleistung P2', '30 kW')]
+2025-09-12 13:24:12,264 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 3/13...
+2025-09-12 13:24:12,274 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Einbaumaße'
+2025-09-12 13:24:12,278 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:24:12,303 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 2 data rows from table: 'Einbaumaße'
+2025-09-12 13:24:12,303 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Saugseitiger Rohranschluss DNs', 'DN 150'), ('Druckseitiger Rohranschluss DNd', 'DN 125')]
+2025-09-12 13:24:12,303 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 4/13...
+2025-09-12 13:24:12,312 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Werkstoffe'
+2025-09-12 13:24:12,315 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:24:12,359 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 4 data rows from table: 'Werkstoffe'
+2025-09-12 13:24:12,359 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Pumpengehäuse', 'Grauguss'), ('Laufrad', 'Grauguss'), ('Welle', 'Edelstahl')]
+2025-09-12 13:24:12,359 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 5/13...
+2025-09-12 13:24:12,372 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:12,378 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 1 rows in table
+2025-09-12 13:24:12,390 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:12,390 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 6/13...
+2025-09-12 13:24:12,399 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:12,402 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 5 rows in table
+2025-09-12 13:24:12,452 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:12,452 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 7/13...
+2025-09-12 13:24:12,459 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:12,463 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:24:12,503 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:12,503 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 8/13...
+2025-09-12 13:24:12,511 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:12,515 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:24:12,535 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:12,535 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 9/13...
+2025-09-12 13:24:12,543 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:12,547 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:24:12,585 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:12,586 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 10/13...
+2025-09-12 13:24:12,593 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:12,597 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:24:12,658 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:12,658 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 11/13...
+2025-09-12 13:24:12,666 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:12,670 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 7 rows in table
+2025-09-12 13:24:12,741 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:12,741 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 12/13...
+2025-09-12 13:24:12,748 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:12,753 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:24:12,774 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:12,774 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 13/13...
+2025-09-12 13:24:12,782 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:12,785 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:24:12,820 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:12,821 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 TABLE EXTRACTION COMPLETE!
+2025-09-12 13:24:12,821 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Successfully extracted 13 tables
+2025-09-12 13:24:12,821 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Total data points: 19
+2025-09-12 13:24:12,822 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    📊 Tables found: ['Hydraulische Daten', 'Motordaten', 'Einbaumaße', 'Werkstoffe', '', '', '', '', '', '', '', '', '']
+2025-09-12 13:24:12,829 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 PRODUCT DEBUG for Wilo-Atmos TERA-SCH:
+2025-09-12 13:24:12,830 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Real name from H1: Wilo-Atmos TERA-SCH
+2025-09-12 13:24:12,830 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Short desc length: 135 chars
+2025-09-12 13:24:12,830 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Advantages count: 9
+2025-09-12 13:24:12,830 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Product images: 5
+2025-09-12 13:24:12,830 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Technical tables: 13
+2025-09-12 13:24:12,830 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-12 13:24:12,830 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-12 13:24:12,830 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-12 13:24:19,066 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Current URL after navigation: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:24:19,097 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully returned to catalog page via direct navigation
+2025-09-12 13:24:19,098 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 46 product cards on catalog page
+2025-09-12 13:24:19,555 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_0_success.png
+2025-09-12 13:24:19,555 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 Navigation back to catalog completed successfully!
+2025-09-12 13:24:19,585 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted: Wilo-Atmos TERA-SCH
+2025-09-12 13:24:19,585 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before processing next card...
+2025-09-12 13:24:22,590 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 2 ===
+2025-09-12 13:24:22,596 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:24:22,596 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-12 13:24:22,621 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 46 cards with selector 1
+2025-09-12 13:24:22,621 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 2 is available in the list
+2025-09-12 13:24:22,621 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 2 for processing
+2025-09-12 13:24:22,651 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 2
+2025-09-12 13:24:22,656 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:24:22,704 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 2
+2025-09-12 13:24:27,892 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_1_page.png
+2025-09-12 13:24:27,919 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-SCP
+2025-09-12 13:24:27,930 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 0 thumbnail tiles
+2025-09-12 13:24:27,931 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - No media via thumbnails; trying to capture a single main product image
+2025-09-12 13:24:27,949 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [single] Added main product image: https://cms.media.wilo.com/dcipicpfinder/wilo6778/1525883/wilo6778_3.png
+2025-09-12 13:24:27,949 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 1, Videos: 0
+2025-09-12 13:24:27,980 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 0 characters
+2025-09-12 13:24:28,019 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 5 advantages
+2025-09-12 13:24:28,032 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-12 13:24:28,033 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for Produktauswahl tab...
+2025-09-12 13:24:29,172 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked Produktauswahl tab
+2025-09-12 13:24:32,289 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/produktauswahl_table_page.png
+2025-09-12 13:24:32,289 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for product table...
+2025-09-12 13:24:32,324 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found first product in table: SCP 50/180HA-1,1/4/50
+2025-09-12 13:24:33,407 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked on first product: SCP 50/180HA-1,1/4/50
+2025-09-12 13:24:38,535 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/product_detail_tables_page.png
+2025-09-12 13:24:38,535 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Starting table data extraction from product detail page...
+2025-09-12 13:24:38,541 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 12 tables on the page
+2025-09-12 13:24:38,541 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 1/12...
+2025-09-12 13:24:38,560 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Hydraulische Daten'
+2025-09-12 13:24:38,564 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 5 rows in table
+2025-09-12 13:24:38,632 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 5 data rows from table: 'Hydraulische Daten'
+2025-09-12 13:24:38,632 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Maximaler Betriebsdruck PN', '16 bar'), ('Min. Medientemperatur Tmin', '-20 °C'), ('Max. Medientemperatur Tmax', '120 °C')]
+2025-09-12 13:24:38,632 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 2/12...
+2025-09-12 13:24:38,641 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Motordaten'
+2025-09-12 13:24:38,646 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:24:38,739 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 8 data rows from table: 'Motordaten'
+2025-09-12 13:24:38,739 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Netzanschluss', '3~400 V, 50 Hz'), ('Spannungstoleranz', '±10 %'), ('Motornennleistung P2', '1,1 kW')]
+2025-09-12 13:24:38,739 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 3/12...
+2025-09-12 13:24:38,747 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Einbaumaße'
+2025-09-12 13:24:38,750 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:24:38,770 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 2 data rows from table: 'Einbaumaße'
+2025-09-12 13:24:38,770 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Saugseitiger Rohranschluss DNs', 'DN 65'), ('Druckseitiger Rohranschluss DNd', 'DN 50')]
+2025-09-12 13:24:38,770 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 4/12...
+2025-09-12 13:24:38,778 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Werkstoffe'
+2025-09-12 13:24:38,781 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:24:38,813 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 3 data rows from table: 'Werkstoffe'
+2025-09-12 13:24:38,813 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Pumpengehäuse', 'Grauguss'), ('Laufrad', 'Edelstahl'), ('Welle', 'Edelstahl')]
+2025-09-12 13:24:38,813 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 5/12...
+2025-09-12 13:24:38,829 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:38,833 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 1 rows in table
+2025-09-12 13:24:38,845 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:38,845 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 6/12...
+2025-09-12 13:24:38,852 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:38,856 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:24:38,902 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:38,902 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 7/12...
+2025-09-12 13:24:38,911 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:38,919 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 1 rows in table
+2025-09-12 13:24:38,930 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:38,930 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 8/12...
+2025-09-12 13:24:38,936 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:38,940 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:24:38,970 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:38,970 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 9/12...
+2025-09-12 13:24:38,978 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:38,981 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:24:39,026 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:39,026 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 10/12...
+2025-09-12 13:24:39,033 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:39,038 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 11 rows in table
+2025-09-12 13:24:39,215 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:39,215 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 11/12...
+2025-09-12 13:24:39,224 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:39,228 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:24:39,252 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:39,252 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 12/12...
+2025-09-12 13:24:39,261 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:24:39,265 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:24:39,314 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:24:39,314 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 TABLE EXTRACTION COMPLETE!
+2025-09-12 13:24:39,314 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Successfully extracted 12 tables
+2025-09-12 13:24:39,314 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Total data points: 18
+2025-09-12 13:24:39,314 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    📊 Tables found: ['Hydraulische Daten', 'Motordaten', 'Einbaumaße', 'Werkstoffe', '', '', '', '', '', '', '', '']
+2025-09-12 13:24:39,316 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 PRODUCT DEBUG for Wilo-SCP:
+2025-09-12 13:24:39,316 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Real name from H1: Wilo-SCP
+2025-09-12 13:24:39,316 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Short desc length: 0 chars
+2025-09-12 13:24:39,316 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Advantages count: 5
+2025-09-12 13:24:39,316 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Product images: 1
+2025-09-12 13:24:39,316 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Technical tables: 12
+2025-09-12 13:24:39,316 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-12 13:24:39,316 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-12 13:24:39,316 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-12 13:24:45,577 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Current URL after navigation: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:24:45,587 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully returned to catalog page via direct navigation
+2025-09-12 13:24:45,587 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 46 product cards on catalog page
+2025-09-12 13:24:45,760 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_1_success.png
+2025-09-12 13:24:45,760 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 Navigation back to catalog completed successfully!
+2025-09-12 13:24:45,792 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted: Wilo-SCP
+2025-09-12 13:24:45,792 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before processing next card...
+2025-09-12 13:24:48,804 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 3 ===
+2025-09-12 13:24:48,830 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:24:48,831 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-12 13:24:48,846 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 46 cards with selector 1
+2025-09-12 13:24:48,846 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 3 is available in the list
+2025-09-12 13:24:48,846 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 3 for processing
+2025-09-12 13:24:48,865 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 3
+2025-09-12 13:24:48,869 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:24:48,905 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 3
+2025-09-12 13:24:54,040 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_2_page.png
+2025-09-12 13:24:54,069 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-Stratos PICO plus
+2025-09-12 13:24:54,081 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 5 thumbnail tiles
+2025-09-12 13:24:55,344 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 1] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo432697/4721597/wilo432697_3.png
+2025-09-12 13:24:56,108 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 2] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo430340/4721579/wilo430340_3.png
+2025-09-12 13:24:57,458 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 4] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo600430/8032077/wilo600430_3.png
+2025-09-12 13:24:58,139 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 5] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo587299/9652617/wilo587299_3.png
+2025-09-12 13:24:58,139 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 4, Videos: 0
+2025-09-12 13:24:58,210 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 45 characters
+2025-09-12 13:24:58,245 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 6 advantages
+2025-09-12 13:24:58,268 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-12 13:24:58,271 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for Produktauswahl tab...
+2025-09-12 13:24:59,375 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked Produktauswahl tab
+2025-09-12 13:25:02,482 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/produktauswahl_table_page.png
+2025-09-12 13:25:02,482 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for product table...
+2025-09-12 13:25:02,506 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found first product in table: Stratos PICO plus 15/0,5-4
+2025-09-12 13:25:03,570 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked on first product: Stratos PICO plus 15/0,5-4
+2025-09-12 13:25:08,912 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/product_detail_tables_page.png
+2025-09-12 13:25:08,913 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Starting table data extraction from product detail page...
+2025-09-12 13:25:08,933 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 16 tables on the page
+2025-09-12 13:25:08,938 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 1/16...
+2025-09-12 13:25:08,993 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Hydraulische Daten'
+2025-09-12 13:25:09,006 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 12 rows in table
+2025-09-12 13:25:09,187 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 12 data rows from table: 'Hydraulische Daten'
+2025-09-12 13:25:09,187 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Maximaler Betriebsdruck PN', '10 bar'), ('Förderhöhe max H max', '4,2 m'), ('Volumenstrom max Q max', '2,9 m³/h')]
+2025-09-12 13:25:09,187 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 2/16...
+2025-09-12 13:25:09,198 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Motordaten'
+2025-09-12 13:25:09,203 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 13 rows in table
+2025-09-12 13:25:09,367 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 13 data rows from table: 'Motordaten'
+2025-09-12 13:25:09,368 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Energieeffizienzindex (EEI) *', '≤0,16'), ('Netzanschluss', '1~230 V ±10%, 50/60 Hz'), ('Motornennleistung P2', '15 W')]
+2025-09-12 13:25:09,368 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 3/16...
+2025-09-12 13:25:09,376 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Werkstoffe'
+2025-09-12 13:25:09,380 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:25:09,429 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 4 data rows from table: 'Werkstoffe'
+2025-09-12 13:25:09,429 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Pumpengehäuse', 'Grauguss'), ('Laufrad', 'PP-GF40'), ('Welle', 'Edelstahl')]
+2025-09-12 13:25:09,429 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 4/16...
+2025-09-12 13:25:09,437 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Einbaumaße'
+2025-09-12 13:25:09,441 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:25:09,553 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 3 data rows from table: 'Einbaumaße'
+2025-09-12 13:25:09,554 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Druckseitiger Rohranschluss DNd', 'G 1'), ('Saugseitiger Rohranschluss DNs', 'G 1'), ('Baulänge L0', '130 mm')]
+2025-09-12 13:25:09,554 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 5/16...
+2025-09-12 13:25:09,587 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:09,591 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:25:09,640 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:09,640 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 6/16...
+2025-09-12 13:25:09,649 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:09,652 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 10 rows in table
+2025-09-12 13:25:09,761 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:09,761 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 7/16...
+2025-09-12 13:25:09,768 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:09,773 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 6 rows in table
+2025-09-12 13:25:09,861 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:09,862 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 8/16...
+2025-09-12 13:25:09,871 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:09,874 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:25:09,897 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:09,897 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 9/16...
+2025-09-12 13:25:09,905 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:09,909 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 9 rows in table
+2025-09-12 13:25:10,006 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:10,006 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 10/16...
+2025-09-12 13:25:10,014 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:10,019 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:25:10,061 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:10,061 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 11/16...
+2025-09-12 13:25:10,070 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:10,074 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:25:10,165 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:10,165 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 12/16...
+2025-09-12 13:25:10,172 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:10,177 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:25:10,267 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:10,267 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 13/16...
+2025-09-12 13:25:10,278 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:10,282 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 13 rows in table
+2025-09-12 13:25:10,456 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:10,457 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 14/16...
+2025-09-12 13:25:10,465 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:10,471 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:25:10,514 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:10,514 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 15/16...
+2025-09-12 13:25:10,522 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:10,527 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:25:10,566 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:10,566 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 16/16...
+2025-09-12 13:25:10,574 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:10,578 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:25:10,623 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:10,623 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 TABLE EXTRACTION COMPLETE!
+2025-09-12 13:25:10,623 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Successfully extracted 16 tables
+2025-09-12 13:25:10,623 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Total data points: 32
+2025-09-12 13:25:10,623 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    📊 Tables found: ['Hydraulische Daten', 'Motordaten', 'Werkstoffe', 'Einbaumaße', '', '', '', '', '', '', '', '', '', '', '', '']
+2025-09-12 13:25:10,626 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 PRODUCT DEBUG for Wilo-Stratos PICO plus:
+2025-09-12 13:25:10,626 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Real name from H1: Wilo-Stratos PICO plus
+2025-09-12 13:25:10,626 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Short desc length: 45 chars
+2025-09-12 13:25:10,626 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Advantages count: 6
+2025-09-12 13:25:10,626 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Product images: 4
+2025-09-12 13:25:10,626 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Technical tables: 16
+2025-09-12 13:25:10,626 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-12 13:25:10,626 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-12 13:25:10,626 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-12 13:25:17,221 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Current URL after navigation: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:25:17,233 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully returned to catalog page via direct navigation
+2025-09-12 13:25:17,234 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 46 product cards on catalog page
+2025-09-12 13:25:17,387 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_2_success.png
+2025-09-12 13:25:17,387 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 Navigation back to catalog completed successfully!
+2025-09-12 13:25:17,412 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted: Wilo-Stratos PICO plus
+2025-09-12 13:25:17,413 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before processing next card...
+2025-09-12 13:25:20,435 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 4 ===
+2025-09-12 13:25:20,441 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:25:20,441 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-12 13:25:20,478 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 46 cards with selector 1
+2025-09-12 13:25:20,478 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 4 is available in the list
+2025-09-12 13:25:20,478 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 4 for processing
+2025-09-12 13:25:20,506 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 4
+2025-09-12 13:25:20,509 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:25:20,575 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 4
+2025-09-12 13:25:25,715 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_3_page.png
+2025-09-12 13:25:25,739 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-Yonos PICO plus
+2025-09-12 13:25:25,744 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 3 thumbnail tiles
+2025-09-12 13:25:27,138 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 1] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo431862/4721553/wilo431862_3.png
+2025-09-12 13:25:27,286 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 2] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo428006/5245693/wilo428006_3.png
+2025-09-12 13:25:27,951 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 2, Videos: 0
+2025-09-12 13:25:28,017 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 792 characters
+2025-09-12 13:25:28,039 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 5 advantages
+2025-09-12 13:25:28,053 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-12 13:25:28,053 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for Produktauswahl tab...
+2025-09-12 13:25:29,105 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked Produktauswahl tab
+2025-09-12 13:25:32,245 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/produktauswahl_table_page.png
+2025-09-12 13:25:32,246 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for product table...
+2025-09-12 13:25:32,303 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found first product in table: Yonos PICO plus 15/1-4
+2025-09-12 13:25:33,377 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked on first product: Yonos PICO plus 15/1-4
+2025-09-12 13:25:38,515 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/product_detail_tables_page.png
+2025-09-12 13:25:38,515 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Starting table data extraction from product detail page...
+2025-09-12 13:25:38,535 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 15 tables on the page
+2025-09-12 13:25:38,535 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 1/15...
+2025-09-12 13:25:38,554 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Hydraulische Daten'
+2025-09-12 13:25:38,565 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 12 rows in table
+2025-09-12 13:25:38,732 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 12 data rows from table: 'Hydraulische Daten'
+2025-09-12 13:25:38,732 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Maximaler Betriebsdruck PN', '10 bar'), ('Förderhöhe max H max', '4,3 m'), ('Volumenstrom max Q max', '2,7 m³/h')]
+2025-09-12 13:25:38,732 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 2/15...
+2025-09-12 13:25:38,741 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Motordaten'
+2025-09-12 13:25:38,745 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 13 rows in table
+2025-09-12 13:25:38,929 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 13 data rows from table: 'Motordaten'
+2025-09-12 13:25:38,929 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Energieeffizienzindex (EEI) *', '≤0,18'), ('Netzanschluss', '1~230 V ±10%, 50/60 Hz'), ('Motornennleistung P2', '15 W')]
+2025-09-12 13:25:38,930 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 3/15...
+2025-09-12 13:25:38,938 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Werkstoffe'
+2025-09-12 13:25:38,943 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:25:38,987 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 4 data rows from table: 'Werkstoffe'
+2025-09-12 13:25:38,987 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Pumpengehäuse', 'Grauguss'), ('Laufrad', 'PP-GF40'), ('Welle', 'Edelstahl')]
+2025-09-12 13:25:38,987 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 4/15...
+2025-09-12 13:25:38,995 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Einbaumaße'
+2025-09-12 13:25:38,999 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:25:39,039 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 3 data rows from table: 'Einbaumaße'
+2025-09-12 13:25:39,039 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Druckseitiger Rohranschluss DNd', 'G 1'), ('Saugseitiger Rohranschluss DNs', 'G 1'), ('Baulänge L0', '130 mm')]
+2025-09-12 13:25:39,039 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 5/15...
+2025-09-12 13:25:39,047 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:39,051 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:25:39,084 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:39,085 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 6/15...
+2025-09-12 13:25:39,092 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:39,097 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 9 rows in table
+2025-09-12 13:25:39,194 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:39,194 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 7/15...
+2025-09-12 13:25:39,203 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:39,206 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:25:39,226 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:39,227 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 8/15...
+2025-09-12 13:25:39,234 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:39,238 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 9 rows in table
+2025-09-12 13:25:39,353 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:39,353 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 9/15...
+2025-09-12 13:25:39,361 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:39,365 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:25:39,413 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:39,413 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 10/15...
+2025-09-12 13:25:39,420 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:39,424 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:25:39,512 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:39,512 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 11/15...
+2025-09-12 13:25:39,520 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:39,524 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:25:39,613 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:39,613 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 12/15...
+2025-09-12 13:25:39,622 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:39,626 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 13 rows in table
+2025-09-12 13:25:39,758 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:39,758 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 13/15...
+2025-09-12 13:25:39,766 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:39,770 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:25:39,812 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:39,812 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 14/15...
+2025-09-12 13:25:39,831 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:39,836 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:25:39,877 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:39,877 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 15/15...
+2025-09-12 13:25:39,889 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:25:39,899 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:25:39,945 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:25:39,946 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 TABLE EXTRACTION COMPLETE!
+2025-09-12 13:25:39,946 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Successfully extracted 15 tables
+2025-09-12 13:25:39,946 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Total data points: 32
+2025-09-12 13:25:39,946 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    📊 Tables found: ['Hydraulische Daten', 'Motordaten', 'Werkstoffe', 'Einbaumaße', '', '', '', '', '', '', '', '', '', '', '']
+2025-09-12 13:25:39,948 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 PRODUCT DEBUG for Wilo-Yonos PICO plus:
+2025-09-12 13:25:39,948 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Real name from H1: Wilo-Yonos PICO plus
+2025-09-12 13:25:39,948 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Short desc length: 792 chars
+2025-09-12 13:25:39,948 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Advantages count: 5
+2025-09-12 13:25:39,949 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Product images: 2
+2025-09-12 13:25:39,949 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Technical tables: 15
+2025-09-12 13:25:39,949 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-12 13:25:39,949 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-12 13:25:39,949 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-12 13:25:47,712 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Current URL after navigation: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:25:47,732 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully returned to catalog page via direct navigation
+2025-09-12 13:25:47,733 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 46 product cards on catalog page
+2025-09-12 13:25:48,172 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_3_success.png
+2025-09-12 13:25:48,173 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 Navigation back to catalog completed successfully!
+2025-09-12 13:25:48,212 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted: Wilo-Yonos PICO plus
+2025-09-12 13:25:48,212 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before processing next card...
+2025-09-12 13:25:51,221 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 5 ===
+2025-09-12 13:25:51,225 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:25:51,225 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-12 13:25:51,233 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 46 cards with selector 1
+2025-09-12 13:25:51,233 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 5 is available in the list
+2025-09-12 13:25:51,233 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 5 for processing
+2025-09-12 13:25:51,247 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 5
+2025-09-12 13:25:51,255 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:25:51,284 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 5
+2025-09-12 13:25:56,412 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_4_page.png
+2025-09-12 13:25:56,436 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-Stratos MAXO
+2025-09-12 13:25:56,444 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 8 thumbnail tiles
+2025-09-12 13:25:57,906 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 1] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo57669/1169320/wilo57669_3.png
+2025-09-12 13:26:02,755 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 2] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo107760/1169374/wilo107760_3.png
+2025-09-12 13:26:08,104 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 3] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo529835/9652847/wilo529835_3.png
+2025-09-12 13:26:12,952 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 4] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo451124/5592731/video_config.json&autostart=false&defaultquality=0&mute=false&st={st}
+2025-09-12 13:26:18,107 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 5] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo443298/5592779/video_config.json&autostart=false&defaultquality=0&mute=false&st=en&tb=auto&loop={loop}
+2025-09-12 13:26:23,114 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 6] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo443297/5692300/video_config.json&autostart=false&defaultquality=0&mute=false&st=auto&tb=de
+2025-09-12 13:26:28,180 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 7] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo589446/7262692/video_config.json&autostart=false&defaultquality=0&mute=false&st=de&tb=auto
+2025-09-12 13:26:32,699 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 8] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo56735/1169356/wilo56735_3.png
+2025-09-12 13:26:32,699 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 4, Videos: 4
+2025-09-12 13:26:32,772 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 59 characters
+2025-09-12 13:26:32,804 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 6 advantages
+2025-09-12 13:26:32,858 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-12 13:26:32,860 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for Produktauswahl tab...
+2025-09-12 13:26:34,003 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked Produktauswahl tab
+2025-09-12 13:26:37,162 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/produktauswahl_table_page.png
+2025-09-12 13:26:37,162 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for product table...
+2025-09-12 13:26:37,209 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found first product in table: Stratos MAXO 25/0,5-4 PN 10
+2025-09-12 13:26:38,307 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked on first product: Stratos MAXO 25/0,5-4 PN 10
+2025-09-12 13:26:43,447 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/product_detail_tables_page.png
+2025-09-12 13:26:43,448 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Starting table data extraction from product detail page...
+2025-09-12 13:26:43,473 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 16 tables on the page
+2025-09-12 13:26:43,473 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 1/16...
+2025-09-12 13:26:43,488 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Hydraulische Daten'
+2025-09-12 13:26:43,501 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 10 rows in table
+2025-09-12 13:26:43,638 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 10 data rows from table: 'Hydraulische Daten'
+2025-09-12 13:26:43,638 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Maximaler Betriebsdruck PN', '10 bar'), ('Förderhöhe max H max', '4,2 m'), ('Volumenstrom max Q max', '8,1 m³/h')]
+2025-09-12 13:26:43,638 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 2/16...
+2025-09-12 13:26:43,646 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Motordaten'
+2025-09-12 13:26:43,652 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 14 rows in table
+2025-09-12 13:26:43,838 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 14 data rows from table: 'Motordaten'
+2025-09-12 13:26:43,839 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Energieeffizienzindex (EEI) *', '≤0,18'), ('Netzanschluss', '1~230 V ±10%, 50/60 Hz'), ('Strom (min) Imin', '0,11 A')]
+2025-09-12 13:26:43,839 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 3/16...
+2025-09-12 13:26:43,850 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Einbaumaße'
+2025-09-12 13:26:43,857 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:26:43,912 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 3 data rows from table: 'Einbaumaße'
+2025-09-12 13:26:43,913 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Saugseitiger Rohranschluss DNs', 'G 1½'), ('Druckseitiger Rohranschluss DNd', 'G 1½'), ('Baulänge L0', '180 mm')]
+2025-09-12 13:26:43,913 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 4/16...
+2025-09-12 13:26:43,924 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Werkstoffe'
+2025-09-12 13:26:43,932 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:26:43,981 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 4 data rows from table: 'Werkstoffe'
+2025-09-12 13:26:43,981 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Pumpengehäuse', 'Grauguss'), ('Laufrad', 'PPS-GF40'), ('Welle', 'Edelstahl')]
+2025-09-12 13:26:43,981 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 5/16...
+2025-09-12 13:26:43,989 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:26:43,994 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 7 rows in table
+2025-09-12 13:26:44,085 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:26:44,085 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 6/16...
+2025-09-12 13:26:44,094 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:26:44,098 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 10 rows in table
+2025-09-12 13:26:44,207 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:26:44,207 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 7/16...
+2025-09-12 13:26:44,215 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:26:44,220 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 7 rows in table
+2025-09-12 13:26:44,304 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:26:44,304 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 8/16...
+2025-09-12 13:26:44,321 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:26:44,326 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:26:44,361 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:26:44,361 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 9/16...
+2025-09-12 13:26:44,370 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:26:44,375 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 9 rows in table
+2025-09-12 13:26:44,526 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:26:44,526 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 10/16...
+2025-09-12 13:26:44,540 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:26:44,546 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:26:44,627 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:26:44,627 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 11/16...
+2025-09-12 13:26:44,641 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:26:44,649 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:26:44,777 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:26:44,777 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 12/16...
+2025-09-12 13:26:44,790 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:26:44,803 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:26:45,082 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:26:45,082 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 13/16...
+2025-09-12 13:26:45,111 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:26:45,124 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 14 rows in table
+2025-09-12 13:26:45,324 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:26:45,324 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 14/16...
+2025-09-12 13:26:45,332 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:26:45,338 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:26:45,392 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:26:45,392 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 15/16...
+2025-09-12 13:26:45,400 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:26:45,404 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:26:45,439 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:26:45,440 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 16/16...
+2025-09-12 13:26:45,449 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:26:45,454 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:26:45,507 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:26:45,507 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 TABLE EXTRACTION COMPLETE!
+2025-09-12 13:26:45,507 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Successfully extracted 16 tables
+2025-09-12 13:26:45,507 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Total data points: 31
+2025-09-12 13:26:45,507 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    📊 Tables found: ['Hydraulische Daten', 'Motordaten', 'Einbaumaße', 'Werkstoffe', '', '', '', '', '', '', '', '', '', '', '', '']
+2025-09-12 13:26:45,510 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 PRODUCT DEBUG for Wilo-Stratos MAXO:
+2025-09-12 13:26:45,510 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Real name from H1: Wilo-Stratos MAXO
+2025-09-12 13:26:45,510 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Short desc length: 59 chars
+2025-09-12 13:26:45,510 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Advantages count: 6
+2025-09-12 13:26:45,510 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Product images: 4
+2025-09-12 13:26:45,510 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Technical tables: 16
+2025-09-12 13:26:45,510 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-12 13:26:45,510 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-12 13:26:45,510 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-12 13:26:51,999 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Current URL after navigation: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:26:52,028 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully returned to catalog page via direct navigation
+2025-09-12 13:26:52,028 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 46 product cards on catalog page
+2025-09-12 13:26:52,503 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_4_success.png
+2025-09-12 13:26:52,503 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 Navigation back to catalog completed successfully!
+2025-09-12 13:26:52,526 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted: Wilo-Stratos MAXO
+2025-09-12 13:26:52,527 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before processing next card...
+2025-09-12 13:26:55,532 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 6 ===
+2025-09-12 13:26:55,538 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:26:55,538 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-12 13:26:55,582 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 46 cards with selector 1
+2025-09-12 13:26:55,582 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 6 is available in the list
+2025-09-12 13:26:55,582 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 6 for processing
+2025-09-12 13:26:55,631 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 6
+2025-09-12 13:26:55,633 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:26:55,698 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 6
+2025-09-12 13:27:00,868 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_5_page.png
+2025-09-12 13:27:00,917 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-Stratos MAXO-D
+2025-09-12 13:27:00,928 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 7 thumbnail tiles
+2025-09-12 13:27:01,929 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 1] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo107758/1169266/wilo107758_3.png
+2025-09-12 13:27:02,599 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 2] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo57001/1169248/wilo57001_3.png
+2025-09-12 13:27:03,931 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 4] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo496772/5794643/wilo496772_3.png
+2025-09-12 13:27:04,608 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 5] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo496775/5794661/wilo496775_3.png
+2025-09-12 13:27:05,846 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 6] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo443298/5592779/video_config.json&autostart=false&defaultquality=0&mute=false&st=en&tb=auto&loop={loop}
+2025-09-12 13:27:07,070 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 7] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo443297/5692300/video_config.json&autostart=false&defaultquality=0&mute=false&st=auto&tb=de
+2025-09-12 13:27:07,071 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 4, Videos: 2
+2025-09-12 13:27:07,117 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 319 characters
+2025-09-12 13:27:07,176 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 5 advantages
+2025-09-12 13:27:07,193 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-12 13:27:07,193 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for Produktauswahl tab...
+2025-09-12 13:27:08,314 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked Produktauswahl tab
+2025-09-12 13:27:11,446 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/produktauswahl_table_page.png
+2025-09-12 13:27:11,446 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for product table...
+2025-09-12 13:27:11,474 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found first product in table: Stratos MAXO-D 30/0,5-6 PN 10
+2025-09-12 13:27:12,611 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked on first product: Stratos MAXO-D 30/0,5-6 PN 10
+2025-09-12 13:27:17,749 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/product_detail_tables_page.png
+2025-09-12 13:27:17,749 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Starting table data extraction from product detail page...
+2025-09-12 13:27:17,758 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 16 tables on the page
+2025-09-12 13:27:17,761 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 1/16...
+2025-09-12 13:27:17,777 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Hydraulische Daten'
+2025-09-12 13:27:17,783 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 12 rows in table
+2025-09-12 13:27:18,165 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 12 data rows from table: 'Hydraulische Daten'
+2025-09-12 13:27:18,170 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Energieeffizienzindex (EEI) *', '≤0,19'), ('Maximaler Betriebsdruck PN', '10 bar'), ('Förderhöhe max H max', '6,0 m')]
+2025-09-12 13:27:18,170 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 2/16...
+2025-09-12 13:27:18,187 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Motordaten'
+2025-09-12 13:27:18,197 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 12 rows in table
+2025-09-12 13:27:18,434 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 12 data rows from table: 'Motordaten'
+2025-09-12 13:27:18,434 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Netzanschluss', '1~230 V ±10%, 50/60 Hz'), ('Strom (min) Imin', '0,11 A'), ('Strom (max) Imax', '0,95 A')]
+2025-09-12 13:27:18,434 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 3/16...
+2025-09-12 13:27:18,446 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Werkstoffe'
+2025-09-12 13:27:18,453 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:27:18,514 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 4 data rows from table: 'Werkstoffe'
+2025-09-12 13:27:18,514 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Pumpengehäuse', 'Grauguss'), ('Laufrad', 'PPS-GF40'), ('Welle', 'Edelstahl')]
+2025-09-12 13:27:18,514 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 4/16...
+2025-09-12 13:27:18,527 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Einbaumaße'
+2025-09-12 13:27:18,559 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:27:18,615 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 3 data rows from table: 'Einbaumaße'
+2025-09-12 13:27:18,615 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Druckseitiger Rohranschluss DNd', 'G 2'), ('Saugseitiger Rohranschluss DNs', 'G 2'), ('Baulänge L0', '180 mm')]
+2025-09-12 13:27:18,615 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 5/16...
+2025-09-12 13:27:18,627 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:18,639 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 7 rows in table
+2025-09-12 13:27:18,761 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:18,761 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 6/16...
+2025-09-12 13:27:18,773 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:18,779 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 10 rows in table
+2025-09-12 13:27:19,152 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:19,153 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 7/16...
+2025-09-12 13:27:19,163 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:19,175 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 7 rows in table
+2025-09-12 13:27:19,287 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:19,287 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 8/16...
+2025-09-12 13:27:19,296 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:19,302 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:27:19,331 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:19,331 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 9/16...
+2025-09-12 13:27:19,340 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:19,345 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 7 rows in table
+2025-09-12 13:27:19,445 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:19,445 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 10/16...
+2025-09-12 13:27:19,454 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:19,459 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:27:19,506 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:19,506 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 11/16...
+2025-09-12 13:27:19,516 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:19,521 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:27:19,623 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:19,623 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 12/16...
+2025-09-12 13:27:19,632 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:19,637 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:27:19,740 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:19,740 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 13/16...
+2025-09-12 13:27:19,750 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:19,756 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 14 rows in table
+2025-09-12 13:27:20,001 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:20,001 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 14/16...
+2025-09-12 13:27:20,012 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:20,017 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:27:20,068 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:20,068 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 15/16...
+2025-09-12 13:27:20,077 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:20,082 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:27:20,128 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:20,128 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 16/16...
+2025-09-12 13:27:20,138 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:20,143 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:27:20,193 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:20,193 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 TABLE EXTRACTION COMPLETE!
+2025-09-12 13:27:20,193 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Successfully extracted 16 tables
+2025-09-12 13:27:20,193 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Total data points: 31
+2025-09-12 13:27:20,193 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    📊 Tables found: ['Hydraulische Daten', 'Motordaten', 'Werkstoffe', 'Einbaumaße', '', '', '', '', '', '', '', '', '', '', '', '']
+2025-09-12 13:27:20,196 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 PRODUCT DEBUG for Wilo-Stratos MAXO-D:
+2025-09-12 13:27:20,196 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Real name from H1: Wilo-Stratos MAXO-D
+2025-09-12 13:27:20,196 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Short desc length: 319 chars
+2025-09-12 13:27:20,196 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Advantages count: 5
+2025-09-12 13:27:20,196 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Product images: 4
+2025-09-12 13:27:20,196 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Technical tables: 16
+2025-09-12 13:27:20,196 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-12 13:27:20,196 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-12 13:27:20,196 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-12 13:27:27,310 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Current URL after navigation: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:27:27,316 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully returned to catalog page via direct navigation
+2025-09-12 13:27:27,316 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 46 product cards on catalog page
+2025-09-12 13:27:27,769 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_5_success.png
+2025-09-12 13:27:27,770 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 Navigation back to catalog completed successfully!
+2025-09-12 13:27:27,774 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted: Wilo-Stratos MAXO-D
+2025-09-12 13:27:27,774 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before processing next card...
+2025-09-12 13:27:30,780 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 7 ===
+2025-09-12 13:27:30,784 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:27:30,784 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-12 13:27:30,792 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 46 cards with selector 1
+2025-09-12 13:27:30,792 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 7 is available in the list
+2025-09-12 13:27:30,792 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 7 for processing
+2025-09-12 13:27:30,806 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 7
+2025-09-12 13:27:30,808 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:27:30,899 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 7
+2025-09-12 13:27:36,042 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_6_page.png
+2025-09-12 13:27:36,076 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-Yonos MAXO plus
+2025-09-12 13:27:36,089 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 5 thumbnail tiles
+2025-09-12 13:27:37,428 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 1] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo356899/4143110/wilo356899_3.png
+2025-09-12 13:27:37,574 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 2] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo246406/3886976/wilo246406_3.png
+2025-09-12 13:27:38,991 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 4] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo529834/9652629/wilo529834_3.png
+2025-09-12 13:27:40,191 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 5] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo443297/5692300/video_config.json&autostart=false&defaultquality=0&mute=false&st=auto&tb=de
+2025-09-12 13:27:40,191 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 3, Videos: 1
+2025-09-12 13:27:40,231 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 46 characters
+2025-09-12 13:27:40,258 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 6 advantages
+2025-09-12 13:27:40,271 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-12 13:27:40,272 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for Produktauswahl tab...
+2025-09-12 13:27:41,345 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked Produktauswahl tab
+2025-09-12 13:27:44,454 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/produktauswahl_table_page.png
+2025-09-12 13:27:44,454 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for product table...
+2025-09-12 13:27:44,486 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found first product in table: Yonos MAXO plus 25/0,5-7 PN10
+2025-09-12 13:27:45,570 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked on first product: Yonos MAXO plus 25/0,5-7 PN10
+2025-09-12 13:27:50,708 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/product_detail_tables_page.png
+2025-09-12 13:27:50,708 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Starting table data extraction from product detail page...
+2025-09-12 13:27:50,725 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 16 tables on the page
+2025-09-12 13:27:50,725 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 1/16...
+2025-09-12 13:27:50,742 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Hydraulische Daten'
+2025-09-12 13:27:50,750 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 10 rows in table
+2025-09-12 13:27:50,904 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 10 data rows from table: 'Hydraulische Daten'
+2025-09-12 13:27:50,905 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Maximaler Betriebsdruck PN', '10 bar'), ('Förderhöhe max H max', '7,5 m'), ('Volumenstrom max Q max', '8,1 m³/h')]
+2025-09-12 13:27:50,905 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 2/16...
+2025-09-12 13:27:50,913 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Motordaten'
+2025-09-12 13:27:50,917 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 14 rows in table
+2025-09-12 13:27:51,102 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 14 data rows from table: 'Motordaten'
+2025-09-12 13:27:51,102 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Energieeffizienzindex (EEI) *', '≤0,20'), ('Netzanschluss', '1~230 V ±10%, 50/60 Hz'), ('Strom (min) Imin', '0,08 A')]
+2025-09-12 13:27:51,102 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 3/16...
+2025-09-12 13:27:51,111 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Werkstoffe'
+2025-09-12 13:27:51,116 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:27:51,171 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 4 data rows from table: 'Werkstoffe'
+2025-09-12 13:27:51,171 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Pumpengehäuse', 'Grauguss'), ('Laufrad', 'PPS-GF40'), ('Welle', 'Edelstahl')]
+2025-09-12 13:27:51,171 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 4/16...
+2025-09-12 13:27:51,180 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Einbaumaße'
+2025-09-12 13:27:51,184 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:27:51,221 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 3 data rows from table: 'Einbaumaße'
+2025-09-12 13:27:51,221 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Druckseitiger Rohranschluss DNd', 'G 1½'), ('Saugseitiger Rohranschluss DNs', 'G 1½'), ('Baulänge L0', '180 mm')]
+2025-09-12 13:27:51,221 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 5/16...
+2025-09-12 13:27:51,229 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:51,234 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:27:51,277 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:51,277 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 6/16...
+2025-09-12 13:27:51,286 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:51,290 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:27:51,383 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:51,383 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 7/16...
+2025-09-12 13:27:51,392 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:51,397 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:27:51,419 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:51,419 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 8/16...
+2025-09-12 13:27:51,427 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:51,431 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:27:51,454 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:51,454 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 9/16...
+2025-09-12 13:27:51,473 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:51,482 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 7 rows in table
+2025-09-12 13:27:51,570 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:51,570 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 10/16...
+2025-09-12 13:27:51,578 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:51,583 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:27:51,638 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:51,638 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 11/16...
+2025-09-12 13:27:51,648 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:51,658 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:27:51,781 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:51,781 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 12/16...
+2025-09-12 13:27:51,795 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:51,802 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:27:51,955 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:51,955 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 13/16...
+2025-09-12 13:27:51,972 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:51,978 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 14 rows in table
+2025-09-12 13:27:52,168 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:52,168 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 14/16...
+2025-09-12 13:27:52,176 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:52,181 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:27:52,242 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:52,242 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 15/16...
+2025-09-12 13:27:52,251 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:52,255 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:27:52,291 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:52,291 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 16/16...
+2025-09-12 13:27:52,299 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:27:52,304 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:27:52,369 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:27:52,370 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 TABLE EXTRACTION COMPLETE!
+2025-09-12 13:27:52,370 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Successfully extracted 16 tables
+2025-09-12 13:27:52,370 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Total data points: 31
+2025-09-12 13:27:52,370 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    📊 Tables found: ['Hydraulische Daten', 'Motordaten', 'Werkstoffe', 'Einbaumaße', '', '', '', '', '', '', '', '', '', '', '', '']
+2025-09-12 13:27:52,380 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 PRODUCT DEBUG for Wilo-Yonos MAXO plus:
+2025-09-12 13:27:52,380 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Real name from H1: Wilo-Yonos MAXO plus
+2025-09-12 13:27:52,380 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Short desc length: 46 chars
+2025-09-12 13:27:52,380 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Advantages count: 6
+2025-09-12 13:27:52,380 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Product images: 3
+2025-09-12 13:27:52,380 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Technical tables: 16
+2025-09-12 13:27:52,380 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-12 13:27:52,380 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-12 13:27:52,380 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-12 13:27:58,711 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Current URL after navigation: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:27:58,733 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully returned to catalog page via direct navigation
+2025-09-12 13:27:58,733 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 46 product cards on catalog page
+2025-09-12 13:27:59,181 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_6_success.png
+2025-09-12 13:27:59,181 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 Navigation back to catalog completed successfully!
+2025-09-12 13:27:59,182 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted: Wilo-Yonos MAXO plus
+2025-09-12 13:27:59,182 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ⏳ Waiting before processing next card...
+2025-09-12 13:28:02,202 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === PROCESSING CARD 8 ===
+2025-09-12 13:28:02,209 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Current URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:28:02,209 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Trying selector 1: //div[contains(@class, 'card cl-overview h-100 rebrush')]
+2025-09-12 13:28:02,233 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found 46 cards with selector 1
+2025-09-12 13:28:02,233 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Card 8 is available in the list
+2025-09-12 13:28:02,233 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎯 Selected card 8 for processing
+2025-09-12 13:28:02,252 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted card data for position 8
+2025-09-12 13:28:02,255 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Stored catalog URL: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:28:02,310 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Clicked via link for card 8
+2025-09-12 13:28:07,445 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_product_7_page.png
+2025-09-12 13:28:07,472 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted real name from H1: Wilo-Stratos GIGA2.0-I
+2025-09-12 13:28:07,479 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Found 7 thumbnail tiles
+2025-09-12 13:28:08,874 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 1] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo444329/5023901/wilo444329_3.png
+2025-09-12 13:28:09,548 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 2] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo444547/5023883/wilo444547_3.png
+2025-09-12 13:28:10,378 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 4] Added image: https://cms.media.wilo.com/dcipicpfinder/wilo529828/9652823/wilo529828_3.png
+2025-09-12 13:28:11,053 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 5] Added image: https://cms.media.wilo.com/dcianimpfinder/wilo461751/5742221/wilo461751_thumbnail.jpg
+2025-09-12 13:28:12,249 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 6] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo444693/5592745/video_config.json&autostart=false&defaultquality=0&mute=false&st=en&tb=en
+2025-09-12 13:28:13,458 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - [thumb 7] Added video: https://cms.media.wilo.com/resources/video7/video_embed.html?url=/dcividpfinder/wilo589446/7262692/video_config.json&autostart=false&defaultquality=0&mute=false&st=de&tb=auto
+2025-09-12 13:28:13,458 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Media extraction complete - Images: 4, Videos: 2
+2025-09-12 13:28:13,523 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean short description: 91 characters
+2025-09-12 13:28:13,555 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted 7 advantages
+2025-09-12 13:28:13,569 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Extracted clean long description: 0 characters
+2025-09-12 13:28:13,569 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for Produktauswahl tab...
+2025-09-12 13:28:14,706 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked Produktauswahl tab
+2025-09-12 13:28:17,980 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/produktauswahl_table_page.png
+2025-09-12 13:28:17,981 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Looking for product table...
+2025-09-12 13:28:18,064 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Found first product in table: Stratos GIGA2.0-I 32/1-9/M-0,37
+2025-09-12 13:28:19,221 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully clicked on first product: Stratos GIGA2.0-I 32/1-9/M-0,37
+2025-09-12 13:28:24,358 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/product_detail_tables_page.png
+2025-09-12 13:28:24,358 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Starting table data extraction from product detail page...
+2025-09-12 13:28:24,374 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 14 tables on the page
+2025-09-12 13:28:24,375 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 1/14...
+2025-09-12 13:28:24,387 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Hydraulische Daten'
+2025-09-12 13:28:24,392 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 6 rows in table
+2025-09-12 13:28:24,486 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 6 data rows from table: 'Hydraulische Daten'
+2025-09-12 13:28:24,486 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Mindesteffizienzindex (MEI)', '≥0,7'), ('Maximaler Betriebsdruck PN', '16 bar'), ('Min. Medientemperatur Tmin', '-20 °C')]
+2025-09-12 13:28:24,486 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 2/14...
+2025-09-12 13:28:24,496 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Antrieb'
+2025-09-12 13:28:24,500 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 10 rows in table
+2025-09-12 13:28:24,642 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 10 data rows from table: 'Antrieb'
+2025-09-12 13:28:24,642 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Netzanschluss', '1~230 V, 50/60 Hz'), ('Motor-Effizienzklasse', 'IE5'), ('Leistungsaufnahme P1 max', '0,50 kW')]
+2025-09-12 13:28:24,642 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 3/14...
+2025-09-12 13:28:24,652 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Werkstoffe'
+2025-09-12 13:28:24,657 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 5 rows in table
+2025-09-12 13:28:24,720 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 5 data rows from table: 'Werkstoffe'
+2025-09-12 13:28:24,720 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Pumpengehäuse', 'Grauguss'), ('Laufrad', 'PPS-GF40'), ('Welle', 'Edelstahl')]
+2025-09-12 13:28:24,720 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 4/14...
+2025-09-12 13:28:24,728 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Zugelassene Flüssigkeiten (andere Flüssigkeiten auf Anfrage)'
+2025-09-12 13:28:24,733 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:28:24,789 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 4 data rows from table: 'Zugelassene Flüssigkeiten (andere Flüssigkeiten auf Anfrage)'
+2025-09-12 13:28:24,789 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Heizungswasser (gemäß VDI 2035)', 'ja'), ('Wärmeträgeröl', 'Sonderausführung gegen Mehrpreis'), ('Kühl- und Kaltwasser', 'ja')]
+2025-09-12 13:28:24,789 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 5/14...
+2025-09-12 13:28:24,798 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: 'Einbaumaße'
+2025-09-12 13:28:24,802 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:28:24,887 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 3 data rows from table: 'Einbaumaße'
+2025-09-12 13:28:24,887 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Sample data: [('Einbaulänge L0', '260 mm'), ('Saugseitiger Rohranschluss DNs', 'DN 32'), ('Druckseitiger Rohranschluss DNd', 'DN 32')]
+2025-09-12 13:28:24,887 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 6/14...
+2025-09-12 13:28:24,896 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:28:24,901 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 2 rows in table
+2025-09-12 13:28:24,923 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:28:24,923 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 7/14...
+2025-09-12 13:28:24,931 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:28:24,937 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 7 rows in table
+2025-09-12 13:28:25,021 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:28:25,021 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 8/14...
+2025-09-12 13:28:25,029 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:28:25,033 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:28:25,096 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:28:25,096 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 9/14...
+2025-09-12 13:28:25,105 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:28:25,110 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 8 rows in table
+2025-09-12 13:28:25,210 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:28:25,211 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 10/14...
+2025-09-12 13:28:25,218 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:28:25,223 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 6 rows in table
+2025-09-12 13:28:25,301 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:28:25,301 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 11/14...
+2025-09-12 13:28:25,312 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:28:25,317 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 11 rows in table
+2025-09-12 13:28:25,537 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:28:25,537 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 12/14...
+2025-09-12 13:28:25,545 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:28:25,550 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 5 rows in table
+2025-09-12 13:28:25,608 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:28:25,608 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 13/14...
+2025-09-12 13:28:25,617 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:28:25,621 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 3 rows in table
+2025-09-12 13:28:25,656 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:28:25,656 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 Processing table 14/14...
+2025-09-12 13:28:25,665 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📋 Table title: ''
+2025-09-12 13:28:25,669 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📝 Found 4 rows in table
+2025-09-12 13:28:25,719 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted 0 data rows from table: ''
+2025-09-12 13:28:25,719 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 TABLE EXTRACTION COMPLETE!
+2025-09-12 13:28:25,720 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Successfully extracted 14 tables
+2025-09-12 13:28:25,720 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    ✅ Total data points: 28
+2025-09-12 13:28:25,720 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    📊 Tables found: ['Hydraulische Daten', 'Antrieb', 'Werkstoffe', 'Zugelassene Flüssigkeiten (andere Flüssigkeiten auf Anfrage)', 'Einbaumaße', '', '', '', '', '', '', '', '', '']
+2025-09-12 13:28:25,722 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔍 PRODUCT DEBUG for Wilo-Stratos GIGA2.0-I:
+2025-09-12 13:28:25,722 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Real name from H1: Wilo-Stratos GIGA2.0-I
+2025-09-12 13:28:25,722 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Short desc length: 91 chars
+2025-09-12 13:28:25,722 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Advantages count: 7
+2025-09-12 13:28:25,722 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Product images: 4
+2025-09-12 13:28:25,722 - wilo_scraper.scraper.wilo_catalog_scraper - INFO -    Technical tables: 14
+2025-09-12 13:28:25,722 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🔄 Starting navigation back to catalog page for next product...
+2025-09-12 13:28:25,722 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Navigation attempt 1/3
+2025-09-12 13:28:25,722 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🌐 Using direct navigation to original catalog URL...
+2025-09-12 13:28:33,006 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📍 Current URL after navigation: https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung
+2025-09-12 13:28:33,013 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully returned to catalog page via direct navigation
+2025-09-12 13:28:33,017 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 📊 Found 46 product cards on catalog page
+2025-09-12 13:28:33,472 - wilo_scraper.scraper.browser_manager - INFO - Screenshot: logs/screenshots/catalog_back_navigation_7_success.png
+2025-09-12 13:28:33,473 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - 🎉 Navigation back to catalog completed successfully!
+2025-09-12 13:28:33,489 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - ✅ Successfully extracted: Wilo-Stratos GIGA2.0-I
+2025-09-12 13:28:33,490 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - === EXTRACTION COMPLETE ===
+2025-09-12 13:28:33,490 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Successfully processed 8 out of 8 cards
+2025-09-12 13:28:33,492 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Catalog scraping completed. Found 8 products
+2025-09-12 13:28:33,492 - wilo_scraper.scraper.browser_manager - INFO - Closing browser...
+2025-09-12 13:28:34,019 - wilo_scraper.scraper.browser_manager - INFO - ✅ Browser closed
