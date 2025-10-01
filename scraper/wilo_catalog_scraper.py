@@ -1,6 +1,14 @@
+# scraper/wilo_catalog_scraper.py
+
 """
 Enhanced Wilo Catalog Scraper with Produktauswahl navigation, table extraction,
 listing-page filter, and per-version (variant) scraping including weight.
+
+DB PATCH (2025-10-01):
+- Persistent SQLite DB (default: data/wilo_scraper.db) to remember scraped variants across runs.
+- Skips a variant row BEFORE clicking if its canonical link is already recorded.
+- Records: variant_url (unique), product_h1, version_title, article_number, sku, scraped_at, uploaded flag, shopify_product_id.
+- Helper methods: db_is_scraped(), db_mark_scraped(), db_mark_uploaded_by_sku().
 
 CHANGES (2025-09-17):
 - Artikelnummer is extracted ONLY if a <th> with "Artikelnummer" exists in the versions table.
@@ -11,29 +19,37 @@ CHANGES (2025-09-17):
 ADDITIONAL FIXES (2025-09-17, set B):
 - Deterministic ordering: we add (card_index, variant_index) to each variant and sort the final list
   so all variants of one product appear together, in-table order.
-- De-duplication: skip a variant if its (family H1, variant URL without query) was already scraped.
+- De-duplication: skip a variant if its (family H1, variant URL without query) was already scraped (in-memory).
 - Robust version title: fall back to <a aria-label|title>, then cell text, then variant H1 if empty.
 - Disable card-level resume temporarily (cards can reorder after filter/navigation), to prevent
   A→B→A→B duplication across runs. Variant-level checkpoints remain within a session.
 - Reset per-run sets (_sku_seen, _variant_seen) at the start of start_scraping().
+
+Unlimited mode (2025-10-01):
+- extract_products_from_cards accepts max_products=None or <=0 to process until no more cards are found.
 """
 
 import time
 import re
+import os
+import json
+import sqlite3
+from urllib.parse import urlparse, urlunparse
+
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, NoSuchElementException
+from selenium.common.exceptions import WebDriverException
+
 from scraper.browser_manager import BrowserManager
 from utils.logger import get_logger
-from selenium.common.exceptions import WebDriverException
-import json
-import os
 
 
 class WiloCatalogScraper:
-    """Enhanced catalog scraper for Wilo products"""
+    """Enhanced catalog scraper for Wilo products, with persistent DB tracking."""
 
+    # ----------------------------- Init -----------------------------
     def __init__(self, settings):
         self.settings = settings
         self.browser_manager = BrowserManager(settings)
@@ -54,6 +70,12 @@ class WiloCatalogScraper:
         # ---- Variant de-dup across a run (family_h1_lower, variant_url_wo_query) ----
         self._variant_seen = set()
 
+        # -------------------- DB config --------------------
+        self.db_path = getattr(settings, "scraper_db_path", "data/wilo_scraper.db")
+        self._db_conn = None
+        self._db_init()
+
+    # ----------------------------- Public hooks -----------------------------
     def set_progress_callback(self, callback):
         """Set callback for progress updates"""
         self.progress_callback = callback
@@ -66,7 +88,104 @@ class WiloCatalogScraper:
         """Optionally set/override the listing page filter label (e.g., 'Wasserversorgungspumpe')."""
         self.filter_text = (text or "").strip()
 
-    # -------------------- crash / resume utilities --------------------
+    # ----------------------------- DB helpers -----------------------------
+    def _db_connect(self):
+        if self._db_conn is None:
+            os.makedirs(os.path.dirname(self.db_path) or ".", exist_ok=True)
+            self._db_conn = sqlite3.connect(self.db_path, timeout=30)
+            self._db_conn.row_factory = sqlite3.Row
+        return self._db_conn
+
+    def _db_init(self):
+        try:
+            conn = self._db_connect()
+            cur = conn.cursor()
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS scraped_variants (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    variant_url TEXT UNIQUE,
+                    product_h1 TEXT,
+                    version_title TEXT,
+                    article_number TEXT,
+                    sku TEXT,
+                    scraped_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                    uploaded INTEGER DEFAULT 0,
+                    shopify_product_id TEXT
+                );
+                """
+            )
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_scraped_variants_sku ON scraped_variants(sku);")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_scraped_variants_article ON scraped_variants(article_number);")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_scraped_variants_uploaded ON scraped_variants(uploaded);")
+            conn.commit()
+        except Exception as e:
+            self.logger.error(f"DB init failed: {e}")
+
+    def db_is_scraped(self, variant_url: str) -> bool:
+        """Return True if this canonical variant URL is already recorded."""
+        try:
+            url = self._canonical_url(variant_url)
+            conn = self._db_connect()
+            cur = conn.cursor()
+            cur.execute("SELECT 1 FROM scraped_variants WHERE variant_url = ? LIMIT 1;", (url,))
+            return cur.fetchone() is not None
+        except Exception as e:
+            self.logger.warning(f"db_is_scraped error: {e}")
+            return False
+
+    def db_mark_scraped(self, *, variant_url: str, product_h1: str, version_title: str,
+                        article_number: str | None, sku: str | None):
+        """Upsert a record that this variant was scraped."""
+        try:
+            url = self._canonical_url(variant_url)
+            conn = self._db_connect()
+            cur = conn.cursor()
+            # Try update first (preserve uploaded if set)
+            cur.execute(
+                """
+                UPDATE scraped_variants
+                   SET product_h1 = COALESCE(?, product_h1),
+                       version_title = COALESCE(?, version_title),
+                       article_number = COALESCE(?, article_number),
+                       sku = COALESCE(?, sku),
+                       scraped_at = CURRENT_TIMESTAMP
+                 WHERE variant_url = ?;
+                """,
+                (product_h1 or None, version_title or None, article_number or None, sku or None, url),
+            )
+            if cur.rowcount == 0:
+                cur.execute(
+                    """
+                    INSERT OR IGNORE INTO scraped_variants
+                        (variant_url, product_h1, version_title, article_number, sku)
+                    VALUES (?, ?, ?, ?, ?);
+                    """,
+                    (url, product_h1 or None, version_title or None, article_number or None, sku or None),
+                )
+            conn.commit()
+        except Exception as e:
+            self.logger.warning(f"db_mark_scraped error: {e}")
+
+    def db_mark_uploaded_by_sku(self, sku: str, shopify_product_id: str | None = None):
+        """Mark all rows with this SKU as uploaded (can be called by the uploader)."""
+        try:
+            if not sku:
+                return
+            conn = self._db_connect()
+            cur = conn.cursor()
+            if shopify_product_id:
+                cur.execute(
+                    "UPDATE scraped_variants SET uploaded=1, shopify_product_id=? WHERE sku=?;",
+                    (str(shopify_product_id), sku),
+                )
+            else:
+                cur.execute("UPDATE scraped_variants SET uploaded=1 WHERE sku=?;", (sku,))
+            conn.commit()
+        except Exception as e:
+            self.logger.warning(f"db_mark_uploaded_by_sku error: {e}")
+
+    # ----------------------------- Crash / resume utilities -----------------------------
     def _is_fatal_driver_error(self, err: Exception) -> bool:
         msg = (str(err) or "").lower()
         needles = [
@@ -83,7 +202,7 @@ class WiloCatalogScraper:
             "ts": time.time(),
         }
         try:
-            os.makedirs(os.path.dirname(self.resume_path), exist_ok=True)
+            os.makedirs(os.path.dirname(self.resume_path) or ".", exist_ok=True)
             with open(self.resume_path, "w", encoding="utf-8") as f:
                 json.dump(state, f, ensure_ascii=False, indent=2)
             self._resume_state = state
@@ -124,7 +243,7 @@ class WiloCatalogScraper:
             except Exception as e:
                 self.logger.warning(f"Filter after recover failed: {e}")
 
-    # -------------------- versions table helpers --------------------
+    # ----------------------------- Versions table helpers -----------------------------
     def _header_index_map(self):
         """
         (Legacy) Return {normalized_header_text: zero_based_index} for the active versions table.
@@ -211,8 +330,13 @@ class WiloCatalogScraper:
         self._sku_seen.add(sku)
         return sku
 
+    # ----------------------------- Start scraping -----------------------------
     def start_scraping(self, max_products=2):
-        """Start catalog scraping process"""
+        """
+        Start catalog scraping process.
+
+        Pass max_products=None or <=0 for 'unlimited' (keep going until we can't find more cards).
+        """
         try:
             self.is_running = True
             self.logger.info(f"Starting catalog scraping for max {max_products} products")
@@ -285,8 +409,13 @@ class WiloCatalogScraper:
         finally:
             self.browser_manager.quit()
 
+    # ----------------------------- Cards -> products -----------------------------
     def extract_products_from_cards(self, max_products, start_card_index=0):
-        """Extract products from card elements"""
+        """
+        Extract products from card elements.
+
+        If max_products is None or <= 0, keep processing sequential cards until no more are found.
+        """
         try:
             driver = self.browser_manager.get_driver()
             wait = WebDriverWait(driver, 15)
@@ -299,12 +428,19 @@ class WiloCatalogScraper:
             ]
 
             all_products = []
-            for i in range(start_card_index, start_card_index + max_products):
+            i = int(start_card_index)
+            processed = 0
+            unlimited = (max_products is None) or (int(max_products) <= 0)
+
+            while True:
                 if not self.is_running:
                     break
+                if (not unlimited) and (processed >= int(max_products)):
+                    break
 
+                total_needed = "∞" if unlimited else str(int(max_products))
                 if self.progress_callback:
-                    self.progress_callback(f"Processing product card {i+1}/{max_products}")
+                    self.progress_callback(f"Processing product card {i+1}/{total_needed}")
 
                 try:
                     self.logger.info(f"=== PROCESSING CARD {i+1} ===")
@@ -382,6 +518,9 @@ class WiloCatalogScraper:
                             self.logger.warning(f"Scroll attempt failed: {scroll_e}")
 
                         if len(cards) <= i:
+                            # Unlimited mode: if we can't load more cards, we're done
+                            if unlimited:
+                                self.logger.info("No more cards can be loaded; finishing unlimited run.")
                             break
 
                     card = cards[i]
@@ -424,8 +563,11 @@ class WiloCatalogScraper:
                     else:
                         self.logger.warning(f"❌ Failed to extract card data for card {i+1}")
 
+                    processed += 1
+                    i += 1
+
                     # Add extra wait between cards to ensure proper navigation
-                    if i < max_products - 1:  # Don't wait after the last card
+                    if unlimited or (processed < int(max_products)):
                         self.logger.info(f"⏳ Waiting before processing next card...")
                         time.sleep(3)
 
@@ -444,6 +586,9 @@ class WiloCatalogScraper:
                         self.logger.info("🔄 Returned to catalog page after error")
                     except Exception as nav_e:
                         self.logger.error(f"❌ Failed to return to catalog after error: {nav_e}")
+                    # Move to next hypothetical card to avoid infinite loop
+                    processed += 1
+                    i += 1
                     continue
 
             # --- Ensure variants are returned in deterministic order ---
@@ -453,7 +598,8 @@ class WiloCatalogScraper:
                 pass
 
             self.logger.info(f"=== EXTRACTION COMPLETE ===")
-            self.logger.info(f"Successfully processed {len(all_products)} items (including variants) from {max_products} cards")
+            self.logger.info(f"Successfully processed {len(all_products)} items (including variants) from "
+                             f"{'unlimited' if unlimited else int(max_products)} cards span")
 
             return all_products
 
@@ -461,6 +607,7 @@ class WiloCatalogScraper:
             self.logger.error(f"Failed to extract products from cards: {e}")
             return []
 
+    # ----------------------------- Card helpers -----------------------------
     def extract_card_data_safe(self, card, index):
         """Extract basic data from card"""
         try:
@@ -519,6 +666,7 @@ class WiloCatalogScraper:
                 'card_index': index,
             }
 
+    # ----------------------------- Page/variant extraction -----------------------------
     def get_product_details_safe(self, card, card_data, index):
         """Click on card and extract product details (per-variant)"""
         try:
@@ -648,7 +796,6 @@ class WiloCatalogScraper:
             return None
 
     # ----------------------------- Family/H1 helpers -----------------------------
-
     def _normalize(self, s: str) -> str:
         import unicodedata
         return unicodedata.normalize("NFKD", (s or "")).strip().lower()
@@ -682,6 +829,7 @@ class WiloCatalogScraper:
             # If unsure, don't block
             return True
 
+    # ----------------------------- Product page details -----------------------------
     def extract_product_page_details(self, card_data):
         """Per-variant extraction including 'Bestellinformation' weight and version-specific tables."""
         try:
@@ -719,6 +867,13 @@ class WiloCatalogScraper:
                 # No versions visible -> extract tables from current page and return single product
                 table_data = self._extract_technical_tables_from_current_page()
                 base_desc = self.build_full_description(short_description, advantages, long_description, table_data, real_product_name)
+
+                # For single-page products, record product page as a "variant" URL so we avoid re-scraping.
+                canonical_current = self._canonical_url(driver.current_url)
+                if not self.db_is_scraped(canonical_current):
+                    # Single page has no sku yet; mark after building payload
+                    pass
+
                 product = {
                     'id': f"catalog_{card_data['card_index']+1}_{int(time.time())}",
                     'name': real_product_name,
@@ -748,6 +903,15 @@ class WiloCatalogScraper:
                     'status': 'Catalog Product - Real Extraction',
                     'weight_kg': None,
                 }
+
+                # Mark in DB to avoid re-scraping this same product page
+                self.db_mark_scraped(
+                    variant_url=canonical_current,
+                    product_h1=product_h1,
+                    version_title=real_product_name,
+                    article_number=None,
+                    sku=None,
+                )
                 return product
 
             # Iterate all version rows (robust: re-open tab and refetch rows each time)
@@ -818,6 +982,22 @@ class WiloCatalogScraper:
                     except Exception:
                         self.logger.debug(f"[row {idx+1}] Artikelnummer extraction skipped/failed silently")
 
+                    # PRE-CLICK DB SKIP: use the row's link href canonicalized
+                    variant_href = None
+                    try:
+                        link_for_check = a_el or row.find_element(By.XPATH, ".//td[1]//a[@href]")
+                        href = (link_for_check.get_attribute("href") or "").strip()
+                        if href.startswith("/"):
+                            href = f"https://wilo.com{href}"
+                        variant_href = self._canonical_url(href) if href else None
+                    except Exception:
+                        variant_href = None
+
+                    if variant_href and self.db_is_scraped(variant_href):
+                        self.logger.info(f"🟡 Already scraped (DB): {variant_href} — skipping row {idx+1}")
+                        # still maintain deterministic ordering indices, but skip scrape
+                        continue
+
                     # Open the variant detail page
                     try:
                         link = a_el or row.find_element(By.XPATH, ".//td[1]//a[@href]")
@@ -847,14 +1027,16 @@ class WiloCatalogScraper:
                     if not version_title:
                         version_title = h1_now or "Variant"
 
-                    # ---- Variant de-dup by URL (family + canonical URL without query) ----
+                    # ---- Variant canonical URL (current page, no query) ----
                     try:
-                        variant_url = driver.current_url.split('?', 1)[0]
+                        variant_url = self._canonical_url(driver.current_url)
                     except Exception:
                         variant_url = driver.current_url
+
+                    # ---- In-run de-dup by (family + url) ----
                     dedupe_key = (self._normalize(product_h1), variant_url)
                     if dedupe_key in self._variant_seen:
-                        self.logger.info(f"🔁 Duplicate variant detected, skipping: {variant_url}")
+                        self.logger.info(f"🔁 Duplicate variant (in-run) detected, skipping: {variant_url}")
                         self._return_to_versions_tab(base_product_url, product_h1)
                         continue
                     self._variant_seen.add(dedupe_key)
@@ -912,6 +1094,15 @@ class WiloCatalogScraper:
                     variant_product['sku'] = sku
                     variant_product['shopify'] = {'sku': sku}
 
+                    # Persist in DB so we never re-scrape this variant
+                    self.db_mark_scraped(
+                        variant_url=variant_url,
+                        product_h1=product_h1,
+                        version_title=version_title,
+                        article_number=article_number,
+                        sku=sku,
+                    )
+
                     variant_products.append(variant_product)
                     self.logger.info(
                         f"✅ Version extracted: {product_name} | weight_kg={weight_kg} | artikelnummer={article_number}"
@@ -952,8 +1143,31 @@ class WiloCatalogScraper:
             self.logger.error(f"Failed to extract product details: {e}")
             return None
 
-    # ----------------------------- Listing Filter -----------------------------
+    # ----------------------------- URL helpers -----------------------------
+    def _canonical_url(self, url: str) -> str:
+        """
+        Return a canonical form of a Wilo URL:
+        - ensure scheme/host when given a path
+        - strip query string and fragment
+        """
+        if not url:
+            return url
+        u = url.strip()
+        if u.startswith("//"):
+            u = "https:" + u
+        elif u.startswith("/"):
+            u = "https://wilo.com" + u
+        parsed = urlparse(u)
+        # Normalize host casing; strip query + fragment
+        canon = parsed._replace(query="", fragment="")
+        # In rare cases wilo.de vs wilo.com may appear; keep whichever is present.
+        # Lowercase scheme/host for consistency
+        scheme = (canon.scheme or "https").lower()
+        netloc = (canon.netloc or "wilo.com").lower()
+        canon = canon._replace(scheme=scheme, netloc=netloc)
+        return urlunparse(canon)
 
+    # ----------------------------- Listing Filter -----------------------------
     def _apply_filter_on_listing(self, filter_text: str, attempts: int = 2):
         """
         Expand filters if needed and click the checkbox whose label span contains the given text.
@@ -1014,7 +1228,6 @@ class WiloCatalogScraper:
         time.sleep(1.5)
 
     # ----------------------------- Produktauswahl helpers -----------------------------
-
     def _open_produktauswahl_tab(self):
         """Click the tab that reveals the versions list (robust)."""
         self._open_any_tab_that_reveals_versions()
@@ -1110,8 +1323,6 @@ class WiloCatalogScraper:
         except Exception:
             pass
 
-        raise Exception("Could not open a tab that reveals the versions list (tbody) on this product page.")
-
     def _wait_for_produktlist_body(self):
         """
         Wait until any plausible versions tbody is present and attached to the DOM.
@@ -1179,6 +1390,7 @@ class WiloCatalogScraper:
             self.logger.warning(f"Could not open Produktauswahl or collect rows: {e}")
             return []
 
+    # ----------------------------- Data extractors -----------------------------
     def _extract_technical_tables_from_current_page(self):
         """Extracts technical tables from the current page."""
         driver = self.browser_manager.get_driver()
@@ -1281,7 +1493,6 @@ class WiloCatalogScraper:
         return None
 
     # ----------------------------- Page navigation helpers -----------------------------
-
     def _wait_for_h1_text(self, expected_h1: str):
         driver = self.browser_manager.get_driver()
         wait = WebDriverWait(driver, 15)  # a touch longer is fine here
@@ -1342,7 +1553,6 @@ class WiloCatalogScraper:
         self._wait_for_versions_table()
 
     # ----------------------------- Media & Text Extractors -----------------------------
-
     def extract_all_media(self):
         """Extract images/videos by clicking thumbnails; if none, capture a single product image."""
         try:
@@ -1832,7 +2042,6 @@ class WiloCatalogScraper:
             return short_desc or "Wilo Produkt"
 
     # ----------------------------- Diagnostics / Control -----------------------------
-
     def test_navigation(self):
         """Test navigation to catalog page"""
         try:

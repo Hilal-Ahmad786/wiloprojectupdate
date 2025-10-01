@@ -1,13 +1,87 @@
+# gui/widgets/enhanced_scraper_controller.py
 """
-Enhanced scraper controller widget - ENGLISH VERSION with fixed product limit
-+ Listing Filter controls (checkbox label on catalog page)
+Enhanced scraper controller widget - ENGLISH VERSION
+- Left pane is scrollable (no cut-off on small screens)
+- Scope: "All" (unlimited) or "Limit first N" with any positive integer
+- Listing Filter (apply/clear) wired to settings
+- Browser settings via BrowserSettings widget
+- Extra flags: run in background (no focus), force re-scrape
+- Leaner vertical spacing + collapsible info to show more options up-front
 """
 
 import tkinter as tk
 from tkinter import ttk, messagebox
 import threading
+
 from scraper.wilo_catalog_scraper import WiloCatalogScraper
 from gui.widgets.browser_settings import BrowserSettings
+
+
+# ---- Scrollable container (compact, cross-platform wheel) -------------------
+class ScrollableFrame(ttk.Frame):
+    """A simple scrollable region that hosts a single inner frame."""
+
+    def __init__(self, parent, *args, **kwargs):
+        super().__init__(parent, *args, **kwargs)
+
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(0, weight=1)
+
+        self._canvas = tk.Canvas(self, highlightthickness=0, bd=0)
+        self._vbar = ttk.Scrollbar(self, orient="vertical", command=self._canvas.yview)
+        self._canvas.configure(yscrollcommand=self._vbar.set)
+
+        self._canvas.grid(row=0, column=0, sticky="nsew")
+        self._vbar.grid(row=0, column=1, sticky="ns")
+
+        # The real content lives in this inner frame
+        self.inner = ttk.Frame(self._canvas)
+        self._win = self._canvas.create_window((0, 0), window=self.inner, anchor="nw")
+
+        # Keep canvas region in sync with inner's requested size
+        self.inner.bind("<Configure>", self._on_inner_configure)
+        self.bind("<Configure>", self._on_outer_configure)
+
+        # Mouse wheel bindings (Windows/macOS) and Linux buttons
+        self._canvas.bind("<Enter>", lambda _e: self._bind_mousewheel(True))
+        self._canvas.bind("<Leave>", lambda _e: self._bind_mousewheel(False))
+
+    # ---- mousewheel helpers
+    def _bind_mousewheel(self, on: bool):
+        fn = self._on_mousewheel
+        fn_lin = self._on_mousewheel_linux
+        target = self._canvas
+        if on:
+            target.bind_all("<MouseWheel>", fn, add="+")     # Windows/macOS
+            target.bind_all("<Button-4>", fn_lin, add="+")   # Linux
+            target.bind_all("<Button-5>", fn_lin, add="+")
+        else:
+            target.unbind_all("<MouseWheel>")
+            target.unbind_all("<Button-4>")
+            target.unbind_all("<Button-5>")
+
+    def _on_mousewheel(self, event):
+        # macOS uses small deltas; normalize to "units"
+        delta = -1 if event.delta > 0 else 1
+        # On Windows event.delta is +/-120 * n; normalize:
+        if abs(event.delta) >= 120:
+            delta = int(-event.delta / 120)
+        self._canvas.yview_scroll(delta, "units")
+
+    def _on_mousewheel_linux(self, event):
+        if event.num == 4:
+            self._canvas.yview_scroll(-1, "units")
+        elif event.num == 5:
+            self._canvas.yview_scroll(1, "units")
+
+    # ---- geometry sync
+    def _on_inner_configure(self, _event=None):
+        # Update scrollregion and force inner width == canvas width
+        self._canvas.configure(scrollregion=self._canvas.bbox("all"))
+        self._canvas.itemconfigure(self._win, width=self._canvas.winfo_width())
+
+    def _on_outer_configure(self, _event=None):
+        self._canvas.itemconfigure(self._win, width=self._canvas.winfo_width())
 
 
 class EnhancedScraperController(ttk.LabelFrame):
@@ -20,276 +94,302 @@ class EnhancedScraperController(ttk.LabelFrame):
         self.settings = settings
         self.scraped_products = []
 
-        # Scraper instance
         self.catalog_scraper = None
         self.is_scraping = False
 
-        # Callbacks
         self.progress_callback = None
         self.products_callback = None
 
-        # Listing filter text (checkbox label on listing page)
-        # Persisted on Apply; used every time before scraping starts
+        # UI state variables
         self.filter_var = tk.StringVar(value=getattr(self.settings, "catalog_filter_text", ""))
-
-        self._create_widgets()
-
-    def _create_widgets(self):
-        """Create control widgets"""
-
-        # Info Section
-        info_frame = ttk.LabelFrame(self, text="Scraper Information", padding="5")
-        info_frame.pack(fill='x', pady=5)
-
-        info_text = (
-            "🆕 Catalog Scraper (wilo.com/katalog)\n"
-            "✅ Extracts real product names from H1 elements\n"
-            "✅ Gets actual descriptions and advantages\n"
-            "✅ Handles multiple images per product\n"
-            "✅ Extracts technical specifications from tables\n"
-            "✅ Works with all product cards\n"
-            "🧩 NEW: Listing Filter — type a checkbox label (e.g., 'Wasserversorgungspumpe')"
+        self.scope_var = tk.StringVar(value="limit")
+        self.limit_var = tk.StringVar(value=str(getattr(self.settings, "scrape_limit", 10) or 10))
+        self.background_var = tk.BooleanVar(
+            value=bool(getattr(self.settings, "no_focus", False) or getattr(self.settings, "background", False))
         )
-        ttk.Label(info_frame, text=info_text, justify='left').pack(anchor='w')
+        self.force_var = tk.BooleanVar(value=bool(getattr(self.settings, "force_rescrape", False)))
 
-        # Product Limit Control
-        limit_frame = ttk.LabelFrame(self, text="Product Extraction Settings", padding="5")
-        limit_frame.pack(fill='x', pady=5)
+        self._build_ui()
 
-        # Catalog scraper limit
-        catalog_limit_frame = ttk.Frame(limit_frame)
-        catalog_limit_frame.pack(fill='x', pady=2)
+    # ---------------- UI ---------------- #
+    def _build_ui(self):
+        # Whole controller scrollable so nothing is cut off
+        self.rowconfigure(0, weight=1)
+        self.columnconfigure(0, weight=1)
 
-        ttk.Label(catalog_limit_frame, text="Products to Extract:").pack(side='left')
-        self.catalog_limit_var = tk.StringVar(value="2")
-        catalog_spinbox = ttk.Spinbox(
-            catalog_limit_frame,
-            from_=1,
-            to=20,
-            textvariable=self.catalog_limit_var,
-            width=5
+        scroller = ScrollableFrame(self)
+        scroller.grid(row=0, column=0, sticky="nsew")
+        body = scroller.inner
+
+        # Let top-level grids stretch
+        body.grid_columnconfigure(0, weight=1)
+
+        # Shared paddings
+        pady_section = (2, 8)
+        pady_dense = (1, 4)
+
+        # --- Scraper Info (collapsible to save space) ---
+        info = ttk.LabelFrame(body, text="Scraper Information", padding=6)
+        info.grid(row=0, column=0, sticky="ew", pady=pady_section)
+        info.grid_columnconfigure(0, weight=1)
+
+        top_row = ttk.Frame(info)
+        top_row.grid(row=0, column=0, sticky="ew")
+        top_row.grid_columnconfigure(0, weight=1)
+
+        brief = ttk.Label(
+            top_row,
+            text="✅ H1 names • ✅ real descriptions • ✅ multiple images • ✅ tables • ✅ works on all cards",
+            justify="left",
+            wraplength=700,
         )
-        catalog_spinbox.pack(side='left', padx=5)
-        ttk.Label(catalog_limit_frame, text="(1-20 products)").pack(side='left', padx=5)
+        brief.grid(row=0, column=0, sticky="w")
 
-        # Listing Filter Control
-        filter_frame = ttk.LabelFrame(self, text="Listing Filter (optional)", padding=5)
-        filter_frame.pack(fill="x", pady=6)
+        self._info_open = tk.BooleanVar(value=False)
+        toggle = ttk.Button(
+            top_row,
+            text="Details ▾",
+            width=10,
+            command=lambda: self._toggle_info(details, toggle),
+        )
+        toggle.grid(row=0, column=1, sticky="e", padx=(8, 0))
+
+        details = ttk.Label(
+            info,
+            text=("🆕 Catalog Scraper (wilo.com/katalog)\n"
+                  "🧩 NEW: Listing Filter — type a checkbox label (e.g., 'Wasserversorgungspumpe')"),
+            justify="left",
+        )
+        # start collapsed
+        details.grid_remove()
+
+        # --- Product Scope / Limit ---
+        limit_frame = ttk.LabelFrame(body, text="Product Extraction Settings", padding=6)
+        limit_frame.grid(row=1, column=0, sticky="ew", pady=pady_dense)
+        limit_frame.grid_columnconfigure(0, weight=1)
+
+        row1 = ttk.Frame(limit_frame)
+        row1.grid(row=0, column=0, sticky="w")
+        ttk.Label(row1, text="Scope:").pack(side="left")
+        ttk.Radiobutton(row1, text="Limit first N cards", variable=self.scope_var, value="limit").pack(side="left", padx=6)
+        ttk.Radiobutton(row1, text="All cards (until page ends)", variable=self.scope_var, value="all").pack(side="left", padx=6)
+
+        row2 = ttk.Frame(limit_frame)
+        row2.grid(row=1, column=0, sticky="w", pady=(2, 0))
+        ttk.Label(row2, text="N:").pack(side="left")
+        ent_limit = ttk.Entry(row2, textvariable=self.limit_var, width=8)
+        ent_limit.pack(side="left", padx=6)
+        ttk.Label(row2, text="(any positive number)").pack(side="left")
+
+        # Enter on the limit box should start immediately (nice UX)
+        ent_limit.bind("<Return>", lambda _e: self.start_scraping())
+
+        # --- Listing Filter ---
+        filter_frame = ttk.LabelFrame(body, text="Listing Filter (optional)", padding=6)
+        filter_frame.grid(row=2, column=0, sticky="ew", pady=pady_dense)
+        filter_frame.grid_columnconfigure(1, weight=1)
 
         ttk.Label(filter_frame, text="Checkbox label to select:").grid(row=0, column=0, sticky="w")
-        filter_entry = ttk.Entry(filter_frame, textvariable=self.filter_var, width=40)
-        filter_entry.grid(row=0, column=1, sticky="w", padx=6)
-
-        apply_btn = ttk.Button(filter_frame, text="Apply to Scraper", command=self._apply_filter_text)
-        apply_btn.grid(row=0, column=2, padx=6)
-
-        clear_btn = ttk.Button(filter_frame, text="Clear", command=self._clear_filter_text)
-        clear_btn.grid(row=0, column=3)
-
+        ent_filter = ttk.Entry(filter_frame, textvariable=self.filter_var)
+        ent_filter.grid(row=0, column=1, sticky="ew", padx=6)
+        ttk.Button(filter_frame, text="Apply to Scraper", command=self._apply_filter_text).grid(row=0, column=2, padx=6)
+        ttk.Button(filter_frame, text="Clear", command=self._clear_filter_text).grid(row=0, column=3)
         ttk.Label(filter_frame, text="Example: Wasserversorgungspumpe").grid(
-            row=1, column=0, columnspan=4, sticky="w", pady=(4, 0)
+            row=1, column=0, columnspan=4, sticky="w", pady=(3, 0)
         )
 
-        # Browser Settings
-        self.browser_settings = BrowserSettings(self, self.settings)
-        self.browser_settings.pack(fill='x', pady=5)
+        # --- Browser Settings (headless / delay / timeout) ---
+        bs_holder = ttk.LabelFrame(body, text="Browser Settings", padding=6)
+        bs_holder.grid(row=3, column=0, sticky="ew", pady=pady_dense)
+        bs_holder.grid_columnconfigure(0, weight=1)
 
-        # Control Buttons
-        button_frame = ttk.Frame(self)
-        button_frame.pack(fill='x', pady=10)
+        self.browser_settings = BrowserSettings(bs_holder, self.settings)
+        self.browser_settings.grid(row=0, column=0, sticky="ew")
 
-        self.start_button = ttk.Button(
-            button_frame,
-            text="🚀 Start Catalog Scraping",
-            command=self.start_scraping
-        )
-        self.start_button.pack(side='left', padx=5)
+        # --- Extra flags ---
+        flags = ttk.LabelFrame(body, text="Additional Options", padding=6)
+        flags.grid(row=4, column=0, sticky="ew", pady=pady_dense)
+        ttk.Checkbutton(
+            flags, text="Run in background (don’t steal focus)", variable=self.background_var
+        ).grid(row=0, column=0, sticky="w")
+        ttk.Checkbutton(
+            flags, text="Force re-scrape (ignore DB cache)", variable=self.force_var
+        ).grid(row=0, column=1, sticky="w", padx=(10, 0))
 
-        self.stop_button = ttk.Button(
-            button_frame,
-            text="⏹ Stop Scraping",
-            command=self.stop_scraping,
-            state='disabled'
-        )
-        self.stop_button.pack(side='left', padx=5)
+        # --- Control Buttons (single row) ---
+        buttons = ttk.Frame(body)
+        buttons.grid(row=5, column=0, sticky="ew", pady=(6, 8))
+        buttons.grid_columnconfigure(0, weight=1)
+        self.start_button = ttk.Button(buttons, text="🚀 Start Catalog Scraping", command=self.start_scraping)
+        self.start_button.grid(row=0, column=0, sticky="w")
+        self.stop_button = ttk.Button(buttons, text="⏹ Stop Scraping", command=self.stop_scraping, state="disabled")
+        self.stop_button.grid(row=0, column=1, sticky="w", padx=(6, 0))
+        ttk.Button(buttons, text="🧪 Test Navigation", command=self.test_navigation).grid(row=0, column=2, sticky="w", padx=(6, 0))
 
-        self.test_button = ttk.Button(
-            button_frame,
-            text="🧪 Test Navigation",
-            command=self.test_navigation
-        )
-        self.test_button.pack(side='left', padx=5)
+        # --- Quick actions ---
+        quick = ttk.Frame(body)
+        quick.grid(row=6, column=0, sticky="w", pady=(0, 6))
+        ttk.Button(quick, text="📊 View Results", command=self.show_results).pack(side="left", padx=(0, 6))
+        ttk.Button(quick, text="🔄 Clear All", command=self.clear_results).pack(side="left")
 
-        # Quick Actions
-        quick_frame = ttk.Frame(self)
-        quick_frame.pack(fill='x', pady=5)
-
-        ttk.Button(
-            quick_frame,
-            text="📊 Show Results",
-            command=self.show_results
-        ).pack(side='left', padx=5)
-
-        ttk.Button(
-            quick_frame,
-            text="🔄 Clear Results",
-            command=self.clear_results
-        ).pack(side='left', padx=5)
-
-        # Status and Progress
-        status_frame = ttk.LabelFrame(self, text="Status", padding="5")
-        status_frame.pack(fill='x', pady=5)
-
+        # --- Status + progress (compact) ---
+        status = ttk.LabelFrame(body, text="Status", padding=6)
+        status.grid(row=7, column=0, sticky="ew", pady=(0, 8))
+        status.grid_columnconfigure(0, weight=1)
         self.status_var = tk.StringVar(value="Ready to start catalog scraping")
-        ttk.Label(status_frame, textvariable=self.status_var).pack(anchor='w')
+        ttk.Label(status, textvariable=self.status_var).grid(row=0, column=0, sticky="w")
+        self.progress_bar = ttk.Progressbar(status, mode="indeterminate")
+        self.progress_bar.grid(row=1, column=0, sticky="ew", pady=(4, 0))
 
-        self.progress_bar = ttk.Progressbar(status_frame, mode='indeterminate')
-        self.progress_bar.pack(fill='x', pady=2)
-
-        # Product Count
-        count_frame = ttk.Frame(status_frame)
-        count_frame.pack(fill='x', pady=2)
-
-        ttk.Label(count_frame, text="Extracted Products:").pack(side='left')
+        count = ttk.Frame(status)
+        count.grid(row=2, column=0, sticky="w", pady=(4, 0))
+        ttk.Label(count, text="Extracted Products:").pack(side="left")
         self.product_count_var = tk.StringVar(value="0")
-        ttk.Label(count_frame, textvariable=self.product_count_var, font=('Arial', 12, 'bold')).pack(side='left', padx=5)
+        ttk.Label(count, textvariable=self.product_count_var, font=("Arial", 11, "bold")).pack(side="left", padx=5)
 
+    def _toggle_info(self, details_label: ttk.Label, btn: ttk.Button):
+        self._info_open.set(not self._info_open.get())
+        if self._info_open.get():
+            details_label.grid()  # show
+            btn.configure(text="Details ▴")
+        else:
+            details_label.grid_remove()  # hide
+            btn.configure(text="Details ▾")
+
+    # ---------------- callbacks hooks ---------------- #
     def set_progress_callback(self, callback):
-        """Set progress callback"""
         self.progress_callback = callback
 
     def set_products_callback(self, callback):
-        """Set products callback"""
         self.products_callback = callback
 
+    # ---------------- actions ---------------- #
     def start_scraping(self):
-        """Start catalog scraper"""
         if self.is_scraping:
             return
-
         try:
-            # FIXED: Get the actual value from the GUI
-            max_products = int(self.catalog_limit_var.get())
-            self.logger.info(f"Starting scraping with max_products = {max_products}")
+            # Pull browser settings
+            bs = self.browser_settings.get_settings()
+            self.settings.headless_mode = bs.get('headless_mode', getattr(self.settings, "headless_mode", False))
+            self.settings.browser_timeout = bs.get('browser_timeout', getattr(self.settings, "browser_timeout", 30))
+            self.settings.page_load_delay = bs.get('page_load_delay', getattr(self.settings, "page_load_delay", 2))
 
-            # Update browser settings
-            browser_settings = self.browser_settings.get_settings()
-            self.settings.headless_mode = browser_settings['headless_mode']
-            self.settings.browser_timeout = browser_settings['browser_timeout']
-            self.settings.page_load_delay = browser_settings['page_load_delay']
+            # Flags
+            self.settings.no_focus = bool(self.background_var.get())
+            self.settings.background = bool(self.background_var.get())
+            self.settings.force_rescrape = bool(self.force_var.get())
 
-            # Update UI
+            # Scope
+            if self.scope_var.get() == "all":
+                max_products = None  # unlimited
+                self.settings.scrape_limit = None
+            else:
+                max_products = self._read_limit()
+                self.settings.scrape_limit = max_products
+
+            # UI state
             self.is_scraping = True
-            self.start_button.config(state='disabled')
-            self.stop_button.config(state='normal')
-            self.progress_bar.start()
+            self.start_button.configure(state="disabled")
+            self.stop_button.configure(state="normal")
+            self.progress_bar.start(10)
 
-            # Start catalog scraping
+            # Scraper
             self.catalog_scraper = WiloCatalogScraper(self.settings)
             self.catalog_scraper.set_progress_callback(self._update_progress)
             self.catalog_scraper.set_products_callback(self._add_product)
 
-            # Push the current filter text into the scraper before starting
             current_filter = (self.filter_var.get() or "").strip()
             self.catalog_scraper.set_filter_text(current_filter)
+            setattr(self.settings, "catalog_filter_text", current_filter)
 
+            scope_text = "ALL cards" if max_products is None else f"first {max_products} cards"
             self.status_var.set(
-                f"Starting catalog scraping (max {max_products} products)"
+                f"Starting catalog scraping ({scope_text})"
                 + (f" with filter: '{current_filter}'..." if current_filter else "...")
             )
 
-            # Start in separate thread with CORRECT max_products value
-            thread = threading.Thread(target=self._catalog_scraping_worker, args=(max_products,))
-            thread.daemon = True
-            thread.start()
+            threading.Thread(target=self._catalog_scraping_worker, args=(max_products,), daemon=True).start()
 
         except Exception as e:
             messagebox.showerror("Error", f"Failed to start scraping: {e}")
             self._reset_ui()
 
     def _catalog_scraping_worker(self, max_products):
-        """Worker thread for catalog scraping"""
         try:
-            # FIXED: Pass the correct max_products value
-            self.logger.info(f"Worker thread starting with max_products = {max_products}")
             products = self.catalog_scraper.start_scraping(max_products)
             self.scraped_products.extend(products)
-
-            # Update UI on main thread
             self.after(0, self._on_scraping_completed, len(products), "catalog")
-
         except Exception as e:
             self.after(0, self._on_scraping_failed, str(e))
 
     def _update_progress(self, message, start_progress=False, stop_progress=False):
-        """Update progress display"""
         self.status_var.set(message)
-
+        if start_progress:
+            try:
+                self.progress_bar.start(10)
+            except Exception:
+                pass
+        if stop_progress:
+            try:
+                self.progress_bar.stop()
+            except Exception:
+                pass
         if self.progress_callback:
             self.progress_callback(message, start_progress, stop_progress)
 
     def _add_product(self, product_data):
-        """Add product to results"""
         self.scraped_products.append(product_data)
         self.product_count_var.set(str(len(self.scraped_products)))
-
         if self.products_callback:
             self.products_callback(product_data)
 
-    def _on_scraping_completed(self, product_count, scraper_type):
-        """Handle scraping completion"""
+    def _on_scraping_completed(self, product_count, _scraper_type):
         self._reset_ui()
-
         self.status_var.set(f"Catalog scraping completed! Found {product_count} products")
-
-        message = f"✅ Catalog scraping completed!\n\n"
-        message += f"Found {product_count} new products\n"
-        message += f"Total products: {len(self.scraped_products)}"
-
+        message = (
+            "✅ Catalog scraping completed!\n\n"
+            f"Found {product_count} new products\n"
+            f"Total products: {len(self.scraped_products)}"
+        )
         messagebox.showinfo("Scraping Complete", message)
 
     def _on_scraping_failed(self, error_message):
-        """Handle scraping failure"""
         self._reset_ui()
         self.status_var.set("Scraping failed")
         messagebox.showerror("Error", f"❌ Scraping failed: {error_message}")
 
     def _reset_ui(self):
-        """Reset UI after scraping"""
         self.is_scraping = False
-        self.start_button.config(state='normal')
-        self.stop_button.config(state='disabled')
+        self.start_button.configure(state="normal")
+        self.stop_button.configure(state="disabled")
         self.progress_bar.stop()
 
     def stop_scraping(self):
-        """Stop current scraping"""
         if self.catalog_scraper:
-            self.catalog_scraper.stop()
-
+            try:
+                self.catalog_scraper.stop()
+            except Exception:
+                pass
         self.status_var.set("Stopping scraping...")
         self._reset_ui()
 
     def test_navigation(self):
-        """Test navigation for catalog scraper"""
         try:
             self.status_var.set("Testing navigation...")
+            self.settings.no_focus = bool(self.background_var.get())
+            self.settings.background = bool(self.background_var.get())
+            self.settings.force_rescrape = bool(self.force_var.get())
+            setattr(self.settings, "catalog_filter_text", (self.filter_var.get() or "").strip())
 
             test_scraper = WiloCatalogScraper(self.settings)
             test_scraper.set_progress_callback(self._update_progress)
-
-            # Also push current filter for a realistic test
             test_scraper.set_filter_text((self.filter_var.get() or "").strip())
 
-            # Run test in separate thread
-            thread = threading.Thread(target=self._test_navigation_worker, args=(test_scraper,))
-            thread.daemon = True
-            thread.start()
-
+            threading.Thread(target=self._test_navigation_worker, args=(test_scraper,), daemon=True).start()
         except Exception as e:
             messagebox.showerror("Error", f"Navigation test failed: {e}")
 
     def _test_navigation_worker(self, test_scraper):
-        """Worker for navigation test"""
         try:
             success = test_scraper.test_navigation()
             self.after(0, self._on_navigation_test_completed, success)
@@ -297,7 +397,6 @@ class EnhancedScraperController(ttk.LabelFrame):
             self.after(0, self._on_navigation_test_failed, str(e))
 
     def _on_navigation_test_completed(self, success):
-        """Handle navigation test completion"""
         if success:
             self.status_var.set("Navigation test successful!")
             messagebox.showinfo("Success", "✅ Navigation test successful!")
@@ -306,92 +405,73 @@ class EnhancedScraperController(ttk.LabelFrame):
             messagebox.showerror("Error", "❌ Navigation test failed")
 
     def _on_navigation_test_failed(self, error_message):
-        """Handle navigation test failure"""
         self.status_var.set("Navigation test failed")
         messagebox.showerror("Error", f"❌ Navigation test failed: {error_message}")
 
     def show_results(self):
-        """Show current results"""
         if not self.scraped_products:
             messagebox.showinfo("No Results", "No products have been scraped yet.")
             return
+        win = tk.Toplevel(self)
+        win.title("Scraping Results")
+        win.geometry("800x600")
 
-        # Create results window
-        results_window = tk.Toplevel(self)
-        results_window.title("Scraping Results")
-        results_window.geometry("800x600")
+        # Scrollable text
+        frame = ttk.Frame(win)
+        frame.pack(fill="both", expand=True, padx=10, pady=10)
+        txt = tk.Text(frame, wrap="word")
+        sb = ttk.Scrollbar(frame, orient="vertical", command=txt.yview)
+        txt.configure(yscrollcommand=sb.set)
+        txt.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
 
-        # Results text
-        text_frame = ttk.Frame(results_window)
-        text_frame.pack(fill='both', expand=True, padx=10, pady=10)
-
-        results_text = tk.Text(text_frame, wrap='word')
-        scrollbar = ttk.Scrollbar(text_frame, orient='vertical', command=results_text.yview)
-        results_text.configure(yscrollcommand=scrollbar.set)
-
-        results_text.pack(side='left', fill='both', expand=True)
-        scrollbar.pack(side='right', fill='y')
-
-        # Display results
         header = f"=== CATALOG SCRAPING RESULTS ({len(self.scraped_products)} products) ===\n\n"
-        results_text.insert('1.0', header)
-
+        txt.insert("1.0", header)
         for i, product in enumerate(self.scraped_products, 1):
-            results_text.insert('end', f"{i}. {product.get('name', 'Unknown')}\n")
-            results_text.insert('end', f"   Source: {product.get('source', 'catalog')}\n")
-            results_text.insert('end', f"   Category: {product.get('category', 'Unknown')}\n")
-            results_text.insert('end', f"   Images: {len(product.get('product_images', []))} product + {1 if product.get('card_image_url') else 0} card\n")
+            txt.insert("end", f"{i}. {product.get('name', 'Unknown')}\n")
+            txt.insert("end", f"   Source: {product.get('source', 'catalog')}\n")
+            txt.insert("end", f"   Category: {product.get('category', 'Unknown')}\n")
+            txt.insert("end", f"   Images: {len(product.get('product_images', []))} product + {1 if product.get('card_image_url') else 0} card\n")
             if product.get('short_description'):
                 desc = product['short_description'][:100] + "..." if len(product['short_description']) > 100 else product['short_description']
-                results_text.insert('end', f"   Description: {desc}\n")
+                txt.insert("end", f"   Description: {desc}\n")
             if product.get('advantages'):
-                results_text.insert('end', f"   Advantages: {len(product['advantages'])} items\n")
+                txt.insert("end", f"   Advantages: {len(product['advantages'])} items\n")
             if product.get('technical_specifications'):
-                results_text.insert('end', f"   Technical Tables: {len(product['technical_specifications'])} tables\n")
+                txt.insert("end", f"   Technical Tables: {len(product['technical_specifications'])} tables\n")
             if product.get('weight_kg') is not None:
-                results_text.insert('end', f"   Weight: {product.get('weight_kg')} kg\n")
-            results_text.insert('end', "\n")
-
-        results_text.config(state='disabled')
+                txt.insert("end", f"   Weight: {product.get('weight_kg')} kg\n")
+            txt.insert("end", "\n")
+        txt.config(state="disabled")
 
     def get_scraped_products(self):
-        """Get all scraped products"""
         return self.scraped_products
 
     def clear_results(self):
-        """Clear all scraped products"""
         if not self.scraped_products:
             messagebox.showinfo("No Results", "No products to clear.")
             return
-
-        result = messagebox.askyesno("Clear Results", f"Clear all {len(self.scraped_products)} scraped products?")
-        if result:
+        if messagebox.askyesno("Clear Results", f"Clear all {len(self.scraped_products)} scraped products?"):
             self.scraped_products.clear()
             self.product_count_var.set("0")
             self.status_var.set("Results cleared")
 
     def _apply_filter_text(self):
-        """Save filter text to settings and push into current scraper instance if available."""
         txt = (self.filter_var.get() or "").strip()
-        # Persist to settings if possible
         try:
             setattr(self.settings, "catalog_filter_text", txt)
             if hasattr(self.settings, "save"):
                 self.settings.save()
         except Exception:
             pass
-
-        # If there is a live scraper, update it immediately
         try:
             if self.catalog_scraper:
                 self.catalog_scraper.set_filter_text(txt)
         except Exception:
             pass
-
         messagebox.showinfo("Filter", f"Filter set to: {txt or '(empty)'}")
 
     def _clear_filter_text(self):
-        """Clear the filter text and persist."""
         self.filter_var.set("")
         try:
             setattr(self.settings, "catalog_filter_text", "")
@@ -400,8 +480,18 @@ class EnhancedScraperController(ttk.LabelFrame):
         except Exception:
             pass
 
+    def _read_limit(self) -> int:
+        try:
+            v = int(str(self.limit_var.get()).strip())
+            if v <= 0:
+                raise ValueError
+            # allow very large values; soft cap to avoid silly mistakes
+            return min(v, 1_000_000)
+        except Exception:
+            self.limit_var.set("10")
+            return 10
+
     @property
     def logger(self):
-        """Get logger instance"""
         from utils.logger import get_logger
         return get_logger(__name__)
