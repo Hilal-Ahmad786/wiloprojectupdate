@@ -15,6 +15,7 @@ import threading
 
 from scraper.wilo_catalog_scraper import WiloCatalogScraper
 from gui.widgets.browser_settings import BrowserSettings
+from gui.widgets.catalog_url_manager import CatalogURLManager
 
 
 # ---- Scrollable container (compact, cross-platform wheel) -------------------
@@ -120,6 +121,9 @@ class EnhancedScraperController(ttk.LabelFrame):
         scroller = ScrollableFrame(self)
         scroller.grid(row=0, column=0, sticky="nsew")
         body = scroller.inner
+        # --- Catalog URL Manager (NEW) ---
+        self.catalog_manager = CatalogURLManager(body, self.settings)
+        self.catalog_manager.grid(row=0, column=0, sticky="ew", pady=(0, 8))
 
         # Let top-level grids stretch
         body.grid_columnconfigure(0, weight=1)
@@ -130,7 +134,7 @@ class EnhancedScraperController(ttk.LabelFrame):
 
         # --- Scraper Info (collapsible to save space) ---
         info = ttk.LabelFrame(body, text="Scraper Information", padding=6)
-        info.grid(row=0, column=0, sticky="ew", pady=pady_section)
+        info.grid(row=1, column=0, sticky="ew", pady=pady_section)
         info.grid_columnconfigure(0, weight=1)
 
         top_row = ttk.Frame(info)
@@ -165,7 +169,7 @@ class EnhancedScraperController(ttk.LabelFrame):
 
         # --- Product Scope / Limit ---
         limit_frame = ttk.LabelFrame(body, text="Product Extraction Settings", padding=6)
-        limit_frame.grid(row=1, column=0, sticky="ew", pady=pady_dense)
+        limit_frame.grid(row=2, column=0, sticky="ew", pady=pady_dense)
         limit_frame.grid_columnconfigure(0, weight=1)
 
         row1 = ttk.Frame(limit_frame)
@@ -186,7 +190,7 @@ class EnhancedScraperController(ttk.LabelFrame):
 
         # --- Listing Filter ---
         filter_frame = ttk.LabelFrame(body, text="Listing Filter (optional)", padding=6)
-        filter_frame.grid(row=2, column=0, sticky="ew", pady=pady_dense)
+        filter_frame.grid(row=3, column=0, sticky="ew", pady=pady_dense)
         filter_frame.grid_columnconfigure(1, weight=1)
 
         ttk.Label(filter_frame, text="Checkbox label to select:").grid(row=0, column=0, sticky="w")
@@ -200,7 +204,7 @@ class EnhancedScraperController(ttk.LabelFrame):
 
         # --- Browser Settings (headless / delay / timeout) ---
         bs_holder = ttk.LabelFrame(body, text="Browser Settings", padding=6)
-        bs_holder.grid(row=3, column=0, sticky="ew", pady=pady_dense)
+        bs_holder.grid(row=4, column=0, sticky="ew", pady=pady_dense)
         bs_holder.grid_columnconfigure(0, weight=1)
 
         self.browser_settings = BrowserSettings(bs_holder, self.settings)
@@ -208,7 +212,7 @@ class EnhancedScraperController(ttk.LabelFrame):
 
         # --- Extra flags ---
         flags = ttk.LabelFrame(body, text="Additional Options", padding=6)
-        flags.grid(row=4, column=0, sticky="ew", pady=pady_dense)
+        flags.grid(row=5, column=0, sticky="ew", pady=pady_dense)
         ttk.Checkbutton(
             flags, text="Run in background (don’t steal focus)", variable=self.background_var
         ).grid(row=0, column=0, sticky="w")
@@ -218,23 +222,25 @@ class EnhancedScraperController(ttk.LabelFrame):
 
         # --- Control Buttons (single row) ---
         buttons = ttk.Frame(body)
-        buttons.grid(row=5, column=0, sticky="ew", pady=(6, 8))
+        buttons.grid(row=6, column=0, sticky="ew", pady=(6, 8))
         buttons.grid_columnconfigure(0, weight=1)
         self.start_button = ttk.Button(buttons, text="🚀 Start Catalog Scraping", command=self.start_scraping)
         self.start_button.grid(row=0, column=0, sticky="w")
         self.stop_button = ttk.Button(buttons, text="⏹ Stop Scraping", command=self.stop_scraping, state="disabled")
         self.stop_button.grid(row=0, column=1, sticky="w", padx=(6, 0))
+        self.pause_button = ttk.Button(buttons, text="⏸️ Pause", command=self.toggle_pause, state="disabled")
+        self.pause_button.grid(row=0, column=2, sticky="w", padx=(6, 0))
         ttk.Button(buttons, text="🧪 Test Navigation", command=self.test_navigation).grid(row=0, column=2, sticky="w", padx=(6, 0))
 
         # --- Quick actions ---
         quick = ttk.Frame(body)
-        quick.grid(row=6, column=0, sticky="w", pady=(0, 6))
+        quick.grid(row=7, column=0, sticky="w", pady=(0, 6))
         ttk.Button(quick, text="📊 View Results", command=self.show_results).pack(side="left", padx=(0, 6))
         ttk.Button(quick, text="🔄 Clear All", command=self.clear_results).pack(side="left")
 
         # --- Status + progress (compact) ---
         status = ttk.LabelFrame(body, text="Status", padding=6)
-        status.grid(row=7, column=0, sticky="ew", pady=(0, 8))
+        status.grid(row=8, column=0, sticky="ew", pady=(0, 8))
         status.grid_columnconfigure(0, weight=1)
         self.status_var = tk.StringVar(value="Ready to start catalog scraping")
         ttk.Label(status, textvariable=self.status_var).grid(row=0, column=0, sticky="w")
@@ -291,21 +297,38 @@ class EnhancedScraperController(ttk.LabelFrame):
             self.is_scraping = True
             self.start_button.configure(state="disabled")
             self.stop_button.configure(state="normal")
+            self.pause_button.configure(state="normal")
+
+
             self.progress_bar.start(10)
 
+            # Get catalog list from manager
+            catalog_list = self.catalog_manager.get_catalog_list()
+            
+            if not catalog_list:
+                messagebox.showerror("Error", "No catalog URLs configured!\n\nPlease add at least one catalog URL.")
+                self._reset_ui()
+                return
+            
             # Scraper
             self.catalog_scraper = WiloCatalogScraper(self.settings)
             self.catalog_scraper.set_progress_callback(self._update_progress)
             self.catalog_scraper.set_products_callback(self._add_product)
+            
+            # Set catalog list (multiple URLs with filters)
+            self.catalog_scraper.set_catalog_list(catalog_list)
 
-            current_filter = (self.filter_var.get() or "").strip()
-            self.catalog_scraper.set_filter_text(current_filter)
+
+
+
             setattr(self.settings, "catalog_filter_text", current_filter)
 
             scope_text = "ALL cards" if max_products is None else f"first {max_products} cards"
+            catalog_count = len(catalog_list)
+            total_filters = sum(len(cat['stichworts']) for cat in catalog_list)
+            
             self.status_var.set(
-                f"Starting catalog scraping ({scope_text})"
-                + (f" with filter: '{current_filter}'..." if current_filter else "...")
+                f"Starting scraping {catalog_count} catalog(s) with {total_filters} filter(s) ({scope_text})..."
             )
 
             threading.Thread(target=self._catalog_scraping_worker, args=(max_products,), daemon=True).start()
@@ -363,6 +386,7 @@ class EnhancedScraperController(ttk.LabelFrame):
         self.start_button.configure(state="normal")
         self.stop_button.configure(state="disabled")
         self.progress_bar.stop()
+        self.pause_button.configure(state="disabled", text="⏸️ Pause")
 
     def stop_scraping(self):
         if self.catalog_scraper:
@@ -479,6 +503,44 @@ class EnhancedScraperController(ttk.LabelFrame):
                 self.settings.save()
         except Exception:
             pass
+
+
+
+
+
+
+
+    def toggle_pause(self):
+        """Toggle pause/resume state"""
+        try:
+            if not self.catalog_scraper:
+                return
+            
+            # Check if scraper has pause support
+            if not hasattr(self.catalog_scraper, 'is_paused_state'):
+                messagebox.showwarning("Not Supported", "Pause/resume requires scraper update")
+                return
+            
+            if self.catalog_scraper.is_paused_state():
+                # Currently paused, so resume
+                self.catalog_scraper.resume()
+                self.pause_button.configure(text="⏸️ Pause")
+                self.status_var.set("▶️ Resumed scraping...")
+            else:
+                # Currently running, so pause
+                self.catalog_scraper.pause()
+                self.pause_button.configure(text="▶️ Resume")
+                self.status_var.set("⏸️ Paused - Click Resume to continue")
+                
+        except Exception as e:
+            messagebox.showerror("Error", f"Pause/resume failed: {e}")
+
+
+
+
+
+     
+            
 
     def _read_limit(self) -> int:
         try:

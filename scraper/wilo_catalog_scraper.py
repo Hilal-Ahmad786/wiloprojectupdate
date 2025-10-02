@@ -34,6 +34,7 @@ import re
 import os
 import json
 import sqlite3
+import threading
 from urllib.parse import urlparse, urlunparse
 
 from selenium.webdriver.common.by import By
@@ -44,6 +45,7 @@ from selenium.common.exceptions import WebDriverException
 
 from scraper.browser_manager import BrowserManager
 from utils.logger import get_logger
+from scraper.scraper_pause_mixin import PauseResumeMixin
 
 
 class WiloCatalogScraper:
@@ -51,13 +53,24 @@ class WiloCatalogScraper:
 
     # ----------------------------- Init -----------------------------
     def __init__(self, settings):
+
+        super().__init__()  # Initialize mixin FIRST
         self.settings = settings
-        self.browser_manager = BrowserManager(settings)
+        self.browser_manager = BrowserManager(settings)        
         self.logger = get_logger(__name__)
         self.is_running = False
+        # Pause/Resume support
+        self._paused = False
+        self._pause_lock = threading.Lock()
+        self._pause_event = threading.Event()
+        self._pause_event.set()  # Initially not paused
+
         self.progress_callback = None
         self.products_callback = None
-        self.catalog_url = "https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung"
+        # Support for multiple catalogs with multiple filters
+        self.catalog_list = []  # Will be set via set_catalog_list()
+        self.current_catalog_url = "https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung"
+
 
         # Optional listing-page filter text set via GUI (e.g., "Wasserversorgungspumpe")
         self.filter_text = getattr(settings, "catalog_filter_text", "").strip() or ""
@@ -87,6 +100,68 @@ class WiloCatalogScraper:
     def set_filter_text(self, text: str):
         """Optionally set/override the listing page filter label (e.g., 'Wasserversorgungspumpe')."""
         self.filter_text = (text or "").strip()
+
+        def set_catalog_list(self, catalog_list):
+            """
+            Set list of catalogs to scrape.
+            
+            catalog_list format:
+            [
+                {
+                    'url': 'https://wilo.com/...',
+                    'stichworts': ['Filter1', 'Filter2', ...]
+                },
+                ...
+            ]
+            """
+            self.catalog_list = catalog_list or []
+            if self.catalog_list:
+                self.current_catalog_url = self.catalog_list[0]['url']
+
+    # ADD these methods to your WiloCatalogScraper class:
+
+    def pause(self):
+        """Pause the scraping operation"""
+        with self._pause_lock:
+            if not self._paused:
+                self._paused = True
+                self._pause_event.clear()
+                self.logger.info("⏸️ Scraper paused")
+                if self.progress_callback:
+                    self.progress_callback("⏸️ Paused - waiting to resume...")
+    
+    def resume(self):
+        """Resume the scraping operation"""
+        with self._pause_lock:
+            if self._paused:
+                self._paused = False
+                self._pause_event.set()
+                self.logger.info("▶️ Scraper resumed")
+                if self.progress_callback:
+                    self.progress_callback("▶️ Resumed scraping...")
+    
+    def check_pause(self):
+        """Check if paused and wait until resumed. Call this in loops."""
+        if self._paused:
+            if self.progress_callback:
+                self.progress_callback("⏸️ Paused - click Resume to continue")
+            self._pause_event.wait()  # Block until resume() is called
+    
+    def is_paused_state(self):
+        """Check if currently paused"""
+        return self._paused
+
+
+
+
+
+
+
+
+
+
+
+
 
     # ----------------------------- DB helpers -----------------------------
     def _db_connect(self):
@@ -331,76 +406,24 @@ class WiloCatalogScraper:
         return sku
 
     # ----------------------------- Start scraping -----------------------------
+
     def start_scraping(self, max_products=2):
         """
         Start catalog scraping process.
-
-        Pass max_products=None or <=0 for 'unlimited' (keep going until we can't find more cards).
+        Supports multiple catalogs with multiple filters per catalog.
         """
         try:
             self.is_running = True
-            self.logger.info(f"Starting catalog scraping for max {max_products} products")
-
-            # Reset per-run de-dup state
-            self._sku_seen.clear()
-            self._variant_seen.clear()
-
-            if self.progress_callback:
-                self.progress_callback("Initializing browser for catalog scraping...", start_progress=True)
-
-            if not self.browser_manager.setup_driver():
-                raise Exception("Failed to setup browser")
-
-            driver = self.browser_manager.get_driver()
-
-            if self.progress_callback:
-                self.progress_callback("Navigating to Wilo catalog page...")
-
-            self.logger.info("Navigating to Wilo catalog page...")
-            self.logger.info(f"Catalog listing filter text: '{self.filter_text}'")
-
-            # --- TEMP: disable card-level resume to avoid duplicate families on fresh runs ---
-            resume_card = 0
-            self._clear_resume_state()
-
-            driver.get(self.catalog_url)
-            time.sleep(5)
-
-            # Apply checkbox filter if provided
-            if self.filter_text:
-                if self.progress_callback:
-                    self.progress_callback(f"Applying filter: {self.filter_text} ...")
-                try:
-                    self._apply_filter_on_listing(self.filter_text)
-                    self.browser_manager.take_screenshot("catalog_step1_filter_applied.png")
-                except Exception as e:
-                    self.logger.warning(f"Could not apply filter '{self.filter_text}': {e}")
-                    self.browser_manager.take_screenshot("catalog_step1_filter_failed.png")
-
-            self.browser_manager.take_screenshot("catalog_step1_initial_page.png")
-
-            if self.progress_callback:
-                self.progress_callback("Finding product cards...")
-
-            # >>> pass resume_card to the extractor (always 0 while card-resume is disabled) <<<
-            all_products = self.extract_products_from_cards(
-                max_products,
-                start_card_index=resume_card
-            )
-
-            if self.progress_callback:
-                self.progress_callback(
-                    f"Catalog scraping completed! Found {len(all_products)} products",
-                    stop_progress=True
-                )
-
-            self.logger.info(f"Catalog scraping completed. Found {len(all_products)} products")
-
-            # clear resume ONLY on graceful finish
-            self._clear_resume_state()
-
-            return all_products
-
+            
+            # Determine if we're doing multi-catalog or single catalog
+            if self.catalog_list:
+                self.logger.info(f"Starting MULTI-CATALOG scraping: {len(self.catalog_list)} catalogs")
+                return self._scrape_multiple_catalogs(max_products)
+            else:
+                # Fallback to single catalog (backward compatibility)
+                self.logger.info(f"Starting single catalog scraping")
+                return self._scrape_single_catalog(max_products)
+                
         except Exception as e:
             self.logger.error(f"Catalog scraping failed: {e}")
             if self.progress_callback:
@@ -408,6 +431,172 @@ class WiloCatalogScraper:
             return []
         finally:
             self.browser_manager.quit()
+    
+    
+        def _scrape_multiple_catalogs(self, max_products_per_filter):
+            """Scrape multiple catalogs with multiple filters"""
+            
+            all_products = []
+            
+            for catalog_idx, catalog in enumerate(self.catalog_list, 1):
+                if not self.is_running:
+                    break
+                
+                catalog_url = catalog['url']
+                stichworts = catalog.get('stichworts', [])
+                
+                self.logger.info(f"=" * 80)
+                self.logger.info(f"CATALOG {catalog_idx}/{len(self.catalog_list)}: {catalog_url}")
+                self.logger.info(f"Filters to apply: {len(stichworts)}")
+                
+                if self.progress_callback:
+                    self.progress_callback(
+                        f"📂 Catalog {catalog_idx}/{len(self.catalog_list)}: Processing {len(stichworts)} filter(s)..."
+                    )
+                
+                # If no filters specified, scrape without filter
+                if not stichworts:
+                    products = self._scrape_catalog_with_filter(
+                        catalog_url, 
+                        filter_text="", 
+                        max_products=max_products_per_filter,
+                        catalog_idx=catalog_idx,
+                        filter_idx=0,
+                        total_filters=1
+                    )
+                    all_products.extend(products)
+                else:
+                    # Apply each filter and scrape
+                    for filter_idx, stichwort in enumerate(stichworts, 1):
+                        if not self.is_running:
+                            break
+                        
+                        self.logger.info(f"--- Filter {filter_idx}/{len(stichworts)}: {stichwort} ---")
+                        
+                        products = self._scrape_catalog_with_filter(
+                            catalog_url,
+                            filter_text=stichwort,
+                            max_products=max_products_per_filter,
+                            catalog_idx=catalog_idx,
+                            filter_idx=filter_idx,
+                            total_filters=len(stichworts)
+                        )
+                        
+                        all_products.extend(products)
+                        
+                        self.logger.info(f"Filter '{stichwort}' complete: {len(products)} products")
+            
+            self.logger.info(f"=" * 80)
+            self.logger.info(f"MULTI-CATALOG SCRAPING COMPLETE")
+            self.logger.info(f"Total products scraped: {len(all_products)}")
+            
+            if self.progress_callback:
+                self.progress_callback(
+                    f"✅ Multi-catalog scraping completed! Total: {len(all_products)} products",
+                    stop_progress=True
+                )
+            
+            return all_products
+
+
+
+
+    def _scrape_catalog_with_filter(self, catalog_url, filter_text, max_products, 
+                                        catalog_idx=1, filter_idx=1, total_filters=1):
+            """Scrape a single catalog URL with a specific filter"""
+            
+            try:
+                if self.progress_callback:
+                    self.progress_callback(
+                        f"📋 Catalog {catalog_idx} | Filter {filter_idx}/{total_filters}: '{filter_text or 'No filter'}'"
+                    )
+                
+                if not self.browser_manager.setup_driver():
+                    raise Exception("Failed to setup browser")
+                
+                driver = self.browser_manager.get_driver()
+                
+                # Navigate to catalog URL
+                self.logger.info(f"Navigating to: {catalog_url}")
+                driver.get(catalog_url)
+                time.sleep(5)
+                
+                # Apply filter if specified
+                if filter_text:
+                    self.logger.info(f"Applying filter: {filter_text}")
+                    try:
+                        self._apply_filter_on_listing(filter_text)
+                        self.browser_manager.take_screenshot(f"catalog{catalog_idx}_filter{filter_idx}_applied.png")
+                    except Exception as e:
+                        self.logger.warning(f"Could not apply filter '{filter_text}': {e}")
+                        self.browser_manager.take_screenshot(f"catalog{catalog_idx}_filter{filter_idx}_failed.png")
+                
+                self.browser_manager.take_screenshot(f"catalog{catalog_idx}_filter{filter_idx}_ready.png")
+                
+                # Extract products
+                products = self.extract_products_from_cards(
+                    max_products,
+                    start_card_index=0
+                )
+                
+                # Tag products with filter info
+                for product in products:
+                    product['catalog_url'] = catalog_url
+                    product['applied_filter'] = filter_text
+                    product['catalog_index'] = catalog_idx
+                    product['filter_index'] = filter_idx
+                
+                return products
+                
+            except Exception as e:
+                self.logger.error(f"Failed to scrape catalog with filter '{filter_text}': {e}")
+                return []
+
+
+    def _scrape_single_catalog(self, max_products):
+        """Scrape single catalog (backward compatibility)"""
+        
+        if not self.browser_manager.setup_driver():
+            raise Exception("Failed to setup browser")
+        
+        driver = self.browser_manager.get_driver()
+        
+        if self.progress_callback:
+            self.progress_callback("Navigating to Wilo catalog page...")
+        
+        self.logger.info("Navigating to Wilo catalog page...")
+        self.logger.info(f"Catalog listing filter text: '{self.filter_text}'")
+        
+        driver.get(self.current_catalog_url)
+        time.sleep(5)
+        
+        # Apply filter if set
+        if self.filter_text:
+            if self.progress_callback:
+                self.progress_callback(f"Applying filter: {self.filter_text} ...")
+            try:
+                self._apply_filter_on_listing(self.filter_text)
+                self.browser_manager.take_screenshot("catalog_filter_applied.png")
+            except Exception as e:
+                self.logger.warning(f"Could not apply filter '{self.filter_text}': {e}")
+                self.browser_manager.take_screenshot("catalog_filter_failed.png")
+        
+        self.browser_manager.take_screenshot("catalog_initial_page.png")
+        
+        if self.progress_callback:
+            self.progress_callback("Finding product cards...")
+        
+        all_products = self.extract_products_from_cards(max_products, start_card_index=0)
+        
+        if self.progress_callback:
+            self.progress_callback(
+                f"Catalog scraping completed! Found {len(all_products)} products",
+                stop_progress=True
+            )
+        
+        return all_products
+
+
 
     # ----------------------------- Cards -> products -----------------------------
     def extract_products_from_cards(self, max_products, start_card_index=0):
@@ -433,6 +622,7 @@ class WiloCatalogScraper:
             unlimited = (max_products is None) or (int(max_products) <= 0)
 
             while True:
+                self.check_pause()
                 if not self.is_running:
                     break
                 if (not unlimited) and (processed >= int(max_products)):
@@ -863,6 +1053,24 @@ class WiloCatalogScraper:
 
             # Open Produktauswahl and collect version rows
             version_rows = self._open_produktauswahl_and_collect_rows()
+            # Track extraction success
+            total_rows = len(version_rows)
+            successfully_extracted = 0
+            failed_extractions = []
+            
+            self.logger.info(f"📊 Starting extraction: {total_rows} variants to process")
+            # Track extraction success
+            total_rows = len(version_rows)
+            successfully_extracted = 0
+            failed_extractions = []
+            
+            self.logger.info(f"📊 Starting extraction: {total_rows} variants to process")
+            # Track extraction success
+            total_rows = len(version_rows)
+            successfully_extracted = 0
+            failed_extractions = []
+            
+            self.logger.info(f"📊 Starting extraction: {total_rows} variants to process")
             if not version_rows:
                 # No versions visible -> extract tables from current page and return single product
                 table_data = self._extract_technical_tables_from_current_page()
@@ -930,6 +1138,7 @@ class WiloCatalogScraper:
             for idx in range(start_row, total_rows):
                 try:
                     # checkpoint at variant level
+                    self.check_pause()
                     self._save_resume_state(
                         phase="variant",
                         card_index=int(card_data['card_index']),
@@ -1104,6 +1313,9 @@ class WiloCatalogScraper:
                     )
 
                     variant_products.append(variant_product)
+                    successfully_extracted += 1
+                    successfully_extracted += 1
+                    successfully_extracted += 1
                     self.logger.info(
                         f"✅ Version extracted: {product_name} | weight_kg={weight_kg} | artikelnummer={article_number}"
                     )
@@ -1125,7 +1337,8 @@ class WiloCatalogScraper:
                         except Exception:
                             pass
                         continue
-                    self.logger.warning(f"Error on version {idx+1}/{total_rows}: {e}")
+                    failed_extractions.append({'index': idx + 1, 'error': str(e)})
+                    self.logger.error(f"❌ Variant {idx+1}/{total_rows} extraction failed: {e}")
                     # Hard recover to the right page & tab, then continue
                     try:
                         self._ensure_on_product_page(base_product_url, product_h1)
@@ -1137,6 +1350,75 @@ class WiloCatalogScraper:
 
             # finished this product; clear variant checkpoint to card-level (kept for dev)
             self._save_resume_state(phase="card", card_index=int(card_data['card_index']))
+
+            # Final validation
+            self.logger.info("="*70)
+            self.logger.info("VARIANT EXTRACTION COMPLETE:")
+            self.logger.info(f"  Total variants in table: {total_rows}")
+            self.logger.info(f"  Successfully extracted: {successfully_extracted}")
+            self.logger.info(f"  Failed extractions: {len(failed_extractions)}")
+            
+            if failed_extractions:
+                self.logger.warning("⚠️  Some variants failed:")
+                for fail in failed_extractions[:5]:
+                    self.logger.warning(f"    Variant {fail['index']}: {fail['error']}")
+            
+            success_rate = (successfully_extracted / total_rows * 100) if total_rows > 0 else 0
+            
+            if success_rate >= 95:
+                self.logger.info(f"✅ Excellent: {success_rate:.1f}% success rate")
+            elif success_rate >= 80:
+                self.logger.warning(f"⚠️  Good: {success_rate:.1f}% success rate")
+            else:
+                self.logger.error(f"❌ Low: {success_rate:.1f}% success rate - investigate!")
+            
+            self.logger.info("="*70)
+
+            # Final validation
+            self.logger.info("="*70)
+            self.logger.info("VARIANT EXTRACTION COMPLETE:")
+            self.logger.info(f"  Total variants in table: {total_rows}")
+            self.logger.info(f"  Successfully extracted: {successfully_extracted}")
+            self.logger.info(f"  Failed extractions: {len(failed_extractions)}")
+            
+            if failed_extractions:
+                self.logger.warning("⚠️  Some variants failed:")
+                for fail in failed_extractions[:5]:
+                    self.logger.warning(f"    Variant {fail['index']}: {fail['error']}")
+            
+            success_rate = (successfully_extracted / total_rows * 100) if total_rows > 0 else 0
+            
+            if success_rate >= 95:
+                self.logger.info(f"✅ Excellent: {success_rate:.1f}% success rate")
+            elif success_rate >= 80:
+                self.logger.warning(f"⚠️  Good: {success_rate:.1f}% success rate")
+            else:
+                self.logger.error(f"❌ Low: {success_rate:.1f}% success rate - investigate!")
+            
+            self.logger.info("="*70)
+
+            # Final validation
+            self.logger.info("="*70)
+            self.logger.info("VARIANT EXTRACTION COMPLETE:")
+            self.logger.info(f"  Total variants in table: {total_rows}")
+            self.logger.info(f"  Successfully extracted: {successfully_extracted}")
+            self.logger.info(f"  Failed extractions: {len(failed_extractions)}")
+            
+            if failed_extractions:
+                self.logger.warning("⚠️  Some variants failed:")
+                for fail in failed_extractions[:5]:
+                    self.logger.warning(f"    Variant {fail['index']}: {fail['error']}")
+            
+            success_rate = (successfully_extracted / total_rows * 100) if total_rows > 0 else 0
+            
+            if success_rate >= 95:
+                self.logger.info(f"✅ Excellent: {success_rate:.1f}% success rate")
+            elif success_rate >= 80:
+                self.logger.warning(f"⚠️  Good: {success_rate:.1f}% success rate")
+            else:
+                self.logger.error(f"❌ Low: {success_rate:.1f}% success rate - investigate!")
+            
+            self.logger.info("="*70)
             return variant_products
 
         except Exception as e:
@@ -1344,53 +1626,153 @@ class WiloCatalogScraper:
         row_xpath = "(" + body_candidates + ")//tr[.//td[1]//a[@href] or @role='button']"
         WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.XPATH, row_xpath)))
 
-    def _collect_version_rows(self):
-        """
-        Collect version <tr> rows under plausible tbody nodes.
-        A row qualifies if its first cell contains a link to the variant page.
-        """
-        driver = self.browser_manager.get_driver()
-        try:
-            tbodies = driver.find_elements(
-                By.XPATH,
-                # align with waiter candidates
-                "//th[contains(translate(normalize-space(.),"
-                " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'produktbezeichnung')]"
-                "/ancestor::table[1]//tbody | "
-                "//table[contains(@class,'cl-table-collapse')]//tbody | "
-                "//div[contains(@class,'tab-pane') and contains(@class,'active')]//table//tbody"
-            )
-            rows = []
-            for tb in tbodies:
-                rows.extend(tb.find_elements(By.XPATH, "./tr[.//td[1]//a[@href]]"))
-            return rows
-        except Exception:
-            return []
+        def _collect_version_rows(self):
+            """
+            Collect version <tr> rows with comprehensive detection and validation.
+            Returns: list of row elements
+            """
+            driver = self.browser_manager.get_driver()
+            
+            try:
+                # Find all plausible tbody containers
+                tbodies = driver.find_elements(
+                    By.XPATH,
+                    "//th[contains(translate(normalize-space(.),"
+                    " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'produktbezeichnung')]"
+                    "/ancestor::table[1]//tbody | "
+                    "//table[contains(@class,'cl-table-collapse')]//tbody | "
+                    "//div[contains(@class,'tab-pane') and contains(@class,'active')]//table//tbody"
+                )
+                
+                if not tbodies:
+                    self.logger.warning("No tbody elements found")
+                    return []
+                
+                all_rows = []
+                stats = {
+                    'total_trs': 0,
+                    'rows_with_links': 0,
+                    'rows_without_links': 0,
+                    'skipped_rows': []
+                }
+                
+                for tb_idx, tb in enumerate(tbodies):
+                    # Get ALL <tr> rows in this tbody
+                    all_trs = tb.find_elements(By.XPATH, "./tr")
+                    stats['total_trs'] += len(all_trs)
+                    
+                    self.logger.info(f"Tbody #{tb_idx+1}: Found {len(all_trs)} total <tr> rows")
+                    
+                    for row_idx, row in enumerate(all_trs):
+                        try:
+                            # Strategy 1: Check if first cell has a link
+                            first_cell_link = None
+                            try:
+                                first_cell_link = row.find_element(By.XPATH, ".//td[1]//a[@href]")
+                            except:
+                                pass
+                            
+                            # Strategy 2: Check if ANY cell has a link with variant-like characteristics
+                            if not first_cell_link:
+                                try:
+                                    # Look for links anywhere in the row
+                                    all_links = row.find_elements(By.XPATH, ".//a[@href]")
+                                    
+                                    for link in all_links:
+                                        href = link.get_attribute('href') or ''
+                                        # Check if link looks like a product/variant link
+                                        if any(keyword in href.lower() for keyword in ['/produkt', '/product', 'wilo']):
+                                            first_cell_link = link
+                                            self.logger.info(f"  Row {row_idx+1}: Found link in alternate cell")
+                                            break
+                                except:
+                                    pass
+                            
+                            # Strategy 3: Check if row is clickable itself
+                            if not first_cell_link:
+                                try:
+                                    # Some rows might be clickable via data attributes or onclick
+                                    onclick = row.get_attribute('onclick')
+                                    data_href = row.get_attribute('data-href')
+                                    
+                                    if onclick or data_href:
+                                        all_rows.append(row)
+                                        stats['rows_with_links'] += 1
+                                        self.logger.info(f"  Row {row_idx+1}: Clickable row (via attribute)")
+                                        continue
+                                except:
+                                    pass
+                            
+                            # If we found a link, add the row
+                            if first_cell_link:
+                                all_rows.append(row)
+                                stats['rows_with_links'] += 1
+                                
+                                # Log the variant name for debugging
+                                try:
+                                    variant_name = first_cell_link.text.strip()
+                                    if variant_name:
+                                        self.logger.debug(f"  Row {row_idx+1}: {variant_name[:50]}")
+                                except:
+                                    pass
+                            else:
+                                # Row without link - might be header or separator
+                                row_text = row.text.strip()
+                                
+                                # Skip if it's clearly a header row (has <th> elements)
+                                th_count = len(row.find_elements(By.XPATH, ".//th"))
+                                if th_count > 0:
+                                    self.logger.debug(f"  Row {row_idx+1}: Skipped (header row)")
+                                    continue
+                                
+                                # Skip if empty
+                                if not row_text:
+                                    self.logger.debug(f"  Row {row_idx+1}: Skipped (empty)")
+                                    continue
+                                
+                                # Log rows we're skipping
+                                stats['rows_without_links'] += 1
+                                stats['skipped_rows'].append({
+                                    'index': row_idx + 1,
+                                    'text': row_text[:100]
+                                })
+                                self.logger.warning(f"  Row {row_idx+1}: NO LINK - Text: {row_text[:100]}")
+                                
+                        except Exception as e:
+                            self.logger.error(f"  Row {row_idx+1}: Error processing: {e}")
+                            continue
+                
+                # Log final statistics
+                self.logger.info("="*70)
+                self.logger.info("VARIANT ROW COLLECTION STATISTICS:")
+                self.logger.info(f"  Total <tr> rows found: {stats['total_trs']}")
+                self.logger.info(f"  Rows with links (collected): {stats['rows_with_links']}")
+                self.logger.info(f"  Rows without links (skipped): {stats['rows_without_links']}")
+                
+                if stats['skipped_rows']:
+                    self.logger.warning(f"⚠️  MISSING VARIANTS? {len(stats['skipped_rows'])} rows had no links:")
+                    for skipped in stats['skipped_rows'][:5]:  # Show first 5
+                        self.logger.warning(f"    Row {skipped['index']}: {skipped['text']}")
+                
+                # Validation check
+                if stats['rows_without_links'] > 0:
+                    coverage = (stats['rows_with_links'] / stats['total_trs'] * 100) if stats['total_trs'] > 0 else 0
+                    self.logger.warning(f"⚠️  Coverage: {coverage:.1f}% ({stats['rows_with_links']}/{stats['total_trs']} rows)")
+                    
+                    if coverage < 80:
+                        self.logger.error("❌ LOW COVERAGE! May be missing variants!")
+                else:
+                    self.logger.info(f"✅ 100% Coverage: All {stats['total_trs']} rows collected")
+                
+                self.logger.info("="*70)
+                
+                return all_rows
+                
+            except Exception as e:
+                self.logger.error(f"Failed to collect version rows: {e}")
+                return []
 
-    def _open_produktauswahl_and_collect_rows(self):
-        """Open tab and collect rows with a retry (handles lazy render)."""
-        try:
-            self._open_produktauswahl_tab()
-            time.sleep(0.8)
 
-            rows = self._collect_version_rows()
-            self.logger.info(f"Produktauswahl rows found: {len(rows)}")
-
-            if not rows:
-                # Scroll a bit to trigger lazy render and wait again
-                driver = self.browser_manager.get_driver()
-                driver.execute_script("window.scrollBy(0, 400);")
-                time.sleep(0.5)
-                self._wait_for_produktlist_body()
-                rows = self._collect_version_rows()
-                self.logger.info(f"Produktauswahl rows found after retry: {len(rows)}")
-
-            return rows
-        except Exception as e:
-            self.logger.warning(f"Could not open Produktauswahl or collect rows: {e}")
-            return []
-
-    # ----------------------------- Data extractors -----------------------------
     def _extract_technical_tables_from_current_page(self):
         """Extracts technical tables from the current page."""
         driver = self.browser_manager.get_driver()

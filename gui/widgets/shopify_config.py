@@ -19,7 +19,8 @@ import tkinter as tk
 from datetime import datetime
 from tkinter import ttk, messagebox, filedialog
 import requests
-
+import sqlite3
+from pathlib import Path
 
 # ----------------------------- Shopify Client -----------------------------
 
@@ -835,7 +836,45 @@ class ShopifyConfig(ttk.LabelFrame):
                 result = client.create_product(product, status=status, default_inventory=1000)
 
                 if result:
-                    successful.append({'product': product, 'shopify_id': result['id']})
+                    shopify_id = result['id']
+                    successful.append({'product': product, 'shopify_id': shopify_id})
+                    print(f"SUCCESS: {product.get('name')} (ID: {shopify_id})")
+                    
+                    # 🆕 Mark as uploaded in database
+                    self._mark_uploaded_in_db(product, shopify_id)
+
+                    
+                    sku = product.get('sku')
+                    if sku:
+                        try:
+                            import sqlite3
+                            db_path = self.settings.scraper_db_path
+                            conn = sqlite3.connect(db_path)
+                            cur = conn.cursor()
+                            cur.execute(
+                                "UPDATE scraped_variants SET uploaded=1, shopify_product_id=? WHERE sku=?",
+                                (str(result['id']), sku)
+                            )
+                            conn.commit()
+                            conn.close()
+                        except Exception as e:
+                            self.logger.warning(f"Could not mark SKU as uploaded: {e}")
+                    
+                    print(f"SUCCESS: {product.get('name')} (ID: {result['id']})")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                     print(f"SUCCESS: {product.get('name')} (ID: {result['id']})")
                 else:
                     failed.append({'product': product, 'error': 'Creation failed'})
@@ -919,3 +958,63 @@ class ShopifyConfig(ttk.LabelFrame):
             'shop_url': self.shop_url_var.get(),
             'access_token': self.access_token_var.get()
         }
+
+
+
+    def _mark_uploaded_in_db(self, product, shopify_product_id):
+        """Mark product as uploaded in the scraper database"""
+        try:
+            sku = product.get('sku')
+            article_number = product.get('article_number')
+            product_url = product.get('product_url', '')
+            
+            if not (sku or article_number or product_url):
+                return
+            
+            # Get database path from settings
+            db_path = getattr(self.settings, 'scraper_db_path', 'data/wilo_scraper.db')
+            
+            if not Path(db_path).exists():
+                print(f"⚠️ Database not found at {db_path}")
+                return
+            
+            conn = sqlite3.connect(db_path)
+            cur = conn.cursor()
+            
+            # Try to update by SKU first
+            if sku:
+                cur.execute(
+                    "UPDATE scraped_variants SET uploaded=1, shopify_product_id=? WHERE sku=?",
+                    (str(shopify_product_id), sku)
+                )
+                rows_updated = cur.rowcount
+                
+                if rows_updated > 0:
+                    print(f"✅ Marked SKU '{sku}' as uploaded (Shopify ID: {shopify_product_id})")
+            
+            # Fallback: try by article number
+            if article_number and (not sku or cur.rowcount == 0):
+                cur.execute(
+                    "UPDATE scraped_variants SET uploaded=1, shopify_product_id=? WHERE article_number=?",
+                    (str(shopify_product_id), article_number)
+                )
+                if cur.rowcount > 0:
+                    print(f"✅ Marked article '{article_number}' as uploaded")
+            
+            # Last resort: try by product URL
+            if product_url and cur.rowcount == 0:
+                # Canonicalize URL (remove query params)
+                clean_url = product_url.split('?')[0]
+                cur.execute(
+                    "UPDATE scraped_variants SET uploaded=1, shopify_product_id=? WHERE variant_url=?",
+                    (str(shopify_product_id), clean_url)
+                )
+                if cur.rowcount > 0:
+                    print(f"✅ Marked URL as uploaded")
+            
+            conn.commit()
+            conn.close()
+            
+        except Exception as e:
+            print(f"⚠️ Could not mark product as uploaded in DB: {e}")
+            # Don't fail the upload if DB update fails
