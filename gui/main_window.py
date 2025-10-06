@@ -88,9 +88,9 @@ class MainWindow:
     def _create_main_tab(self):
         """Create main scraping tab with enhanced controller"""
         
-        # Left panel for enhanced controls
+        # Left panel for enhanced controls (60% width)
         left_panel = ttk.Frame(self.main_frame)
-        left_panel.pack(side=tk.LEFT, fill=tk.Y, padx=5, pady=5)
+        left_panel.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5, pady=5)
         
         # Enhanced scraper controller
         self.scraper_controller = EnhancedScraperController(left_panel, self.settings)
@@ -131,9 +131,10 @@ class MainWindow:
         self.stats_text = tk.Text(stats_frame, height=6, state='disabled')
         self.stats_text.pack(fill=tk.X)
         
-        # Right panel for progress and logs
-        right_panel = ttk.Frame(self.main_frame)
-        right_panel.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=5, pady=5)
+        # Right panel for progress and logs (fixed 400px width)
+        right_panel = ttk.Frame(self.main_frame, width=400)
+        right_panel.pack(side=tk.RIGHT, fill=tk.BOTH, padx=5, pady=5)
+        right_panel.pack_propagate(False)
         
         # Progress tracker
         self.progress_tracker = ProgressTracker(right_panel, self.log_capture)

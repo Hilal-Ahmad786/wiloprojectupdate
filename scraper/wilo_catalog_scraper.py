@@ -53,12 +53,12 @@ class WiloCatalogScraper:
 
     # ----------------------------- Init -----------------------------
     def __init__(self, settings):
-
         super().__init__()  # Initialize mixin FIRST
         self.settings = settings
         self.browser_manager = BrowserManager(settings)        
         self.logger = get_logger(__name__)
         self.is_running = False
+        
         # Pause/Resume support
         self._paused = False
         self._pause_lock = threading.Lock()
@@ -67,13 +67,16 @@ class WiloCatalogScraper:
 
         self.progress_callback = None
         self.products_callback = None
+        
         # Support for multiple catalogs with multiple filters
         self.catalog_list = []  # Will be set via set_catalog_list()
         self.current_catalog_url = "https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung"
-
-
-        # Optional listing-page filter text set via GUI (e.g., "Wasserversorgungspumpe")
+        self.catalog_url = self.current_catalog_url  # Alias for compatibility
         self.filter_text = getattr(settings, "catalog_filter_text", "").strip() or ""
+
+        # Optional listing-page filter text (for single-catalog backward compatibility only)
+        self._current_filter = ""  # ADD THIS LINE
+
         # ---- resume / checkpointing ----
         self.resume_path = getattr(settings, "resume_path", "logs/.wilo_resume.json")
         self._resume_state = self._load_resume_state()
@@ -97,28 +100,30 @@ class WiloCatalogScraper:
         """Set callback for product updates"""
         self.products_callback = callback
 
-    def set_filter_text(self, text: str):
-        """Optionally set/override the listing page filter label (e.g., 'Wasserversorgungspumpe')."""
-        self.filter_text = (text or "").strip()
+    def set_catalog_list(self, catalog_list):
+        """
+        Set list of catalogs to scrape.
+        
+        catalog_list format:
+        [
+            {
+                'url': 'https://wilo.com/...',
+                'stichworts': ['Filter1', 'Filter2', ...]
+            },
+            ...
+        ]
+        """
+        self.catalog_list = catalog_list or []
+        if self.catalog_list:
+            self.current_catalog_url = self.catalog_list[0]['url']
 
-        def set_catalog_list(self, catalog_list):
-            """
-            Set list of catalogs to scrape.
-            
-            catalog_list format:
-            [
-                {
-                    'url': 'https://wilo.com/...',
-                    'stichworts': ['Filter1', 'Filter2', ...]
-                },
-                ...
-            ]
-            """
-            self.catalog_list = catalog_list or []
-            if self.catalog_list:
-                self.current_catalog_url = self.catalog_list[0]['url']
 
-    # ADD these methods to your WiloCatalogScraper class:
+
+    def _get_current_filter(self):
+        """Get the currently active filter (multi-catalog or single-catalog mode)"""
+        # Priority: _current_filter (multi-catalog) > filter_text (single-catalog) > empty
+        return getattr(self, '_current_filter', '') or self.filter_text or ''
+
 
     def pause(self):
         """Pause the scraping operation"""
@@ -150,18 +155,6 @@ class WiloCatalogScraper:
     def is_paused_state(self):
         """Check if currently paused"""
         return self._paused
-
-
-
-
-
-
-
-
-
-
-
-
 
     # ----------------------------- DB helpers -----------------------------
     def _db_connect(self):
@@ -271,7 +264,7 @@ class WiloCatalogScraper:
 
     def _save_resume_state(self, **kwargs):
         state = {
-            "catalog_url": self.catalog_url,
+            "catalog_url": self.current_catalog_url,
             "filter_text": self.filter_text,
             **kwargs,
             "ts": time.time(),
@@ -310,13 +303,8 @@ class WiloCatalogScraper:
         if not self.browser_manager.setup_driver():
             raise RuntimeError("Could not restart Chrome after crash")
         d = self.browser_manager.get_driver()
-        d.get(self.catalog_url)
+        d.get(self.current_catalog_url)
         time.sleep(5)
-        if self.filter_text:
-            try:
-                self._apply_filter_on_listing(self.filter_text)
-            except Exception as e:
-                self.logger.warning(f"Filter after recover failed: {e}")
 
     # ----------------------------- Versions table helpers -----------------------------
     def _header_index_map(self):
@@ -406,7 +394,6 @@ class WiloCatalogScraper:
         return sku
 
     # ----------------------------- Start scraping -----------------------------
-
     def start_scraping(self, max_products=2):
         """
         Start catalog scraping process.
@@ -432,12 +419,16 @@ class WiloCatalogScraper:
         finally:
             self.browser_manager.quit()
     
-    
-        def _scrape_multiple_catalogs(self, max_products_per_filter):
-            """Scrape multiple catalogs with multiple filters"""
-            
-            all_products = []
-            
+    def _scrape_multiple_catalogs(self, max_products_per_filter):
+        """Scrape multiple catalogs with multiple filters - FIXED VERSION"""
+        
+        # Setup browser ONCE at the start
+        if not self.browser_manager.setup_driver():
+            raise Exception("Failed to setup browser")
+        
+        all_products = []
+        
+        try:
             for catalog_idx, catalog in enumerate(self.catalog_list, 1):
                 if not self.is_running:
                     break
@@ -497,60 +488,67 @@ class WiloCatalogScraper:
                 )
             
             return all_products
+        
+        finally:
+            # Browser will be quit in start_scraping's finally block
+            pass
 
 
 
 
-    def _scrape_catalog_with_filter(self, catalog_url, filter_text, max_products, 
-                                        catalog_idx=1, filter_idx=1, total_filters=1):
-            """Scrape a single catalog URL with a specific filter"""
-            
-            try:
-                if self.progress_callback:
-                    self.progress_callback(
-                        f"📋 Catalog {catalog_idx} | Filter {filter_idx}/{total_filters}: '{filter_text or 'No filter'}'"
-                    )
-                
-                if not self.browser_manager.setup_driver():
-                    raise Exception("Failed to setup browser")
-                
-                driver = self.browser_manager.get_driver()
-                
-                # Navigate to catalog URL
-                self.logger.info(f"Navigating to: {catalog_url}")
-                driver.get(catalog_url)
-                time.sleep(5)
-                
-                # Apply filter if specified
-                if filter_text:
-                    self.logger.info(f"Applying filter: {filter_text}")
-                    try:
-                        self._apply_filter_on_listing(filter_text)
-                        self.browser_manager.take_screenshot(f"catalog{catalog_idx}_filter{filter_idx}_applied.png")
-                    except Exception as e:
-                        self.logger.warning(f"Could not apply filter '{filter_text}': {e}")
-                        self.browser_manager.take_screenshot(f"catalog{catalog_idx}_filter{filter_idx}_failed.png")
-                
-                self.browser_manager.take_screenshot(f"catalog{catalog_idx}_filter{filter_idx}_ready.png")
-                
-                # Extract products
-                products = self.extract_products_from_cards(
-                    max_products,
-                    start_card_index=0
+    def _scrape_catalog_with_filter(self, catalog_url, filter_text, max_products, catalog_idx=1, filter_idx=1, total_filters=1):
+        """Scrape a single catalog URL with a specific filter - FIXED VERSION"""
+        
+        try:
+            if self.progress_callback:
+                self.progress_callback(
+                    f"📋 Catalog {catalog_idx} | Filter {filter_idx}/{total_filters}: '{filter_text or 'No filter'}'"
                 )
-                
-                # Tag products with filter info
-                for product in products:
-                    product['catalog_url'] = catalog_url
-                    product['applied_filter'] = filter_text
-                    product['catalog_index'] = catalog_idx
-                    product['filter_index'] = filter_idx
-                
-                return products
-                
-            except Exception as e:
-                self.logger.error(f"Failed to scrape catalog with filter '{filter_text}': {e}")
-                return []
+            
+            # Use EXISTING browser session - don't create new one
+            driver = self.browser_manager.get_driver()
+            
+            # Navigate to catalog URL
+            self.logger.info(f"Navigating to: {catalog_url}")
+            driver.get(catalog_url)
+            time.sleep(5)
+            
+            # Apply filter if specified
+            if filter_text:
+                self.logger.info(f"Applying filter: {filter_text}")
+                try:
+                    self._apply_filter_on_listing(filter_text)
+                    time.sleep(2)  # Wait for filter to apply
+                    self.browser_manager.take_screenshot(f"catalog{catalog_idx}_filter{filter_idx}_applied.png")
+                except Exception as e:
+                    self.logger.warning(f"Could not apply filter '{filter_text}': {e}")
+                    self.browser_manager.take_screenshot(f"catalog{catalog_idx}_filter{filter_idx}_failed.png")
+            
+            self.browser_manager.take_screenshot(f"catalog{catalog_idx}_filter{filter_idx}_ready.png")
+            
+            # Extract products
+            self.logger.info(f"Starting product extraction for filter: {filter_text}")
+            products = self.extract_products_from_cards(
+                max_products,
+                start_card_index=0
+            )
+            
+            self.logger.info(f"Extracted {len(products)} products for filter: {filter_text}")
+            
+            # Tag products with filter info
+            for product in products:
+                product['catalog_url'] = catalog_url
+                product['applied_filter'] = filter_text
+                product['catalog_index'] = catalog_idx
+                product['filter_index'] = filter_idx
+            
+            return products
+            
+        except Exception as e:
+            self.logger.error(f"Failed to scrape catalog with filter '{filter_text}': {e}")
+            return []
+
+
 
 
     def _scrape_single_catalog(self, max_products):
@@ -565,13 +563,17 @@ class WiloCatalogScraper:
             self.progress_callback("Navigating to Wilo catalog page...")
         
         self.logger.info("Navigating to Wilo catalog page...")
-        self.logger.info(f"Catalog listing filter text: '{self.filter_text}'")
+        
+        # Only use self.filter_text in SINGLE catalog mode (backward compatibility)
+        if hasattr(self, "filter_text") and self.filter_text:
+            self.logger.info(f"Catalog listing filter text: '{self.filter_text}'")
         
         driver.get(self.current_catalog_url)
         time.sleep(5)
         
-        # Apply filter if set
-        if self.filter_text:
+        # Apply filter ONLY if self.filter_text is set (backward compatibility)
+        if hasattr(self, "filter_text") and self.filter_text:
+            self._current_filter = self.filter_text  # ADD THIS LINE
             if self.progress_callback:
                 self.progress_callback(f"Applying filter: {self.filter_text} ...")
             try:
@@ -580,7 +582,7 @@ class WiloCatalogScraper:
             except Exception as e:
                 self.logger.warning(f"Could not apply filter '{self.filter_text}': {e}")
                 self.browser_manager.take_screenshot("catalog_filter_failed.png")
-        
+        time.sleep(2)
         self.browser_manager.take_screenshot("catalog_initial_page.png")
         
         if self.progress_callback:
@@ -595,6 +597,8 @@ class WiloCatalogScraper:
             )
         
         return all_products
+
+    # [Continue with the rest of the file - extract_products_from_cards and all remaining methods stay the same as in your document]
 
 
 
@@ -643,10 +647,10 @@ class WiloCatalogScraper:
                     # Verify we're on the catalog page
                     if not ("katalog" in current_url.lower() and "industrie/heizung" in current_url.lower()):
                         self.logger.warning(f"⚠️  Not on catalog page, navigating...")
-                        driver.get(self.catalog_url)
+                        driver.get(self.current_catalog_url)
                         time.sleep(5)
                         # Re-apply filter if configured
-                        if self.filter_text:
+                        if hasattr(self, "filter_text") and self.filter_text:
                             try:
                                 self._apply_filter_on_listing(self.filter_text)
                             except Exception as e:
@@ -765,10 +769,10 @@ class WiloCatalogScraper:
                     self.logger.error(f"❌ Error processing card {i+1}: {e}")
                     # Try to return to catalog page before continuing
                     try:
-                        driver.get(self.catalog_url)
+                        driver.get(self.current_catalog_url)
                         time.sleep(5)
                         # Re-apply filter if needed
-                        if self.filter_text:
+                        if hasattr(self, "filter_text") and self.filter_text:
                             try:
                                 self._apply_filter_on_listing(self.filter_text)
                             except Exception as e2:
@@ -842,6 +846,7 @@ class WiloCatalogScraper:
                 'card_image_url': image_url,
                 'product_link': product_link,
                 'card_index': index,
+                'applied_filter': self._get_current_filter()
             }
 
             self.logger.info(f"Extracted card data for position {index+1}")
@@ -908,11 +913,11 @@ class WiloCatalogScraper:
                 try:
                     # Method 1: Direct navigation to original catalog URL (most reliable)
                     self.logger.info("🌐 Using direct navigation to original catalog URL...")
-                    driver.get(self.catalog_url)
+                    driver.get(self.current_catalog_url)
                     time.sleep(5)  # Give more time for page to load
 
                     # Re-apply filter if configured
-                    if self.filter_text:
+                    if hasattr(self, "filter_text") and self.filter_text:
                         try:
                             self._apply_filter_on_listing(self.filter_text)
                         except Exception as e:
@@ -972,10 +977,10 @@ class WiloCatalogScraper:
             try:
                 self.logger.info("🔄 Attempting navigation back after error...")
                 driver = self.browser_manager.get_driver()
-                driver.get(self.catalog_url)
+                driver.get(self.current_catalog_url)
                 time.sleep(5)
                 # Re-apply filter if configured
-                if self.filter_text:
+                if hasattr(self, "filter_text") and self.filter_text:
                     try:
                         self._apply_filter_on_listing(self.filter_text)
                     except Exception as e2:
@@ -1255,13 +1260,18 @@ class WiloCatalogScraper:
                     # b) Bestellinformation (weight)
                     weight_kg = self._extract_weight_from_bestellinformation()
 
+                    # Around line 1255 in extract_product_page_details method
                     base_desc = self.build_full_description(short_description, advantages, long_description, version_tables, real_product_name)
+
+                    # Get the applied filter from card_data or use empty string
+                    applied_filter = card_data.get('applied_filter', '') or ''  # ADD THIS LINE
+
                     prepend_line = (
-                        f"<p><strong>Wilo - ({self.filter_text}) - {version_title}</strong></p>"
-                        if self.filter_text else f"<p><strong>Wilo - {version_title}</strong></p>"
+                        f"<p><strong>Wilo - ({applied_filter}) - {version_title}</strong></p>"
+                        if applied_filter else f"<p><strong>Wilo - {version_title}</strong></p>"
                     )
                     full_desc = f"{prepend_line}\n{base_desc}"
-                    product_name = f"Wilo - ({self.filter_text}) - {version_title}" if self.filter_text else f"Wilo - {version_title}"
+                    product_name = f"Wilo - ({applied_filter}) - {version_title}" if applied_filter else f"Wilo - {version_title}"
 
                     variant_index = idx + 1
                     variant_product = {
@@ -2436,7 +2446,7 @@ class WiloCatalogScraper:
                 return False
 
             driver = self.browser_manager.get_driver()
-            driver.get(self.catalog_url)
+            driver.get(self.current_catalog_url)
 
             time.sleep(5)
             self.browser_manager.take_screenshot("catalog_navigation_test.png")

@@ -188,19 +188,6 @@ class EnhancedScraperController(ttk.LabelFrame):
         # Enter on the limit box should start immediately (nice UX)
         ent_limit.bind("<Return>", lambda _e: self.start_scraping())
 
-        # --- Listing Filter ---
-        filter_frame = ttk.LabelFrame(body, text="Listing Filter (optional)", padding=6)
-        filter_frame.grid(row=3, column=0, sticky="ew", pady=pady_dense)
-        filter_frame.grid_columnconfigure(1, weight=1)
-
-        ttk.Label(filter_frame, text="Checkbox label to select:").grid(row=0, column=0, sticky="w")
-        ent_filter = ttk.Entry(filter_frame, textvariable=self.filter_var)
-        ent_filter.grid(row=0, column=1, sticky="ew", padx=6)
-        ttk.Button(filter_frame, text="Apply to Scraper", command=self._apply_filter_text).grid(row=0, column=2, padx=6)
-        ttk.Button(filter_frame, text="Clear", command=self._clear_filter_text).grid(row=0, column=3)
-        ttk.Label(filter_frame, text="Example: Wasserversorgungspumpe").grid(
-            row=1, column=0, columnspan=4, sticky="w", pady=(3, 0)
-        )
 
         # --- Browser Settings (headless / delay / timeout) ---
         bs_holder = ttk.LabelFrame(body, text="Browser Settings", padding=6)
@@ -212,7 +199,7 @@ class EnhancedScraperController(ttk.LabelFrame):
 
         # --- Extra flags ---
         flags = ttk.LabelFrame(body, text="Additional Options", padding=6)
-        flags.grid(row=5, column=0, sticky="ew", pady=pady_dense)
+        flags.grid(row=4, column=0, sticky="ew", pady=pady_dense)
         ttk.Checkbutton(
             flags, text="Run in background (don’t steal focus)", variable=self.background_var
         ).grid(row=0, column=0, sticky="w")
@@ -222,7 +209,7 @@ class EnhancedScraperController(ttk.LabelFrame):
 
         # --- Control Buttons (single row) ---
         buttons = ttk.Frame(body)
-        buttons.grid(row=6, column=0, sticky="ew", pady=(6, 8))
+        buttons.grid(row=5, column=0, sticky="ew", pady=(6, 8))
         buttons.grid_columnconfigure(0, weight=1)
         self.start_button = ttk.Button(buttons, text="🚀 Start Catalog Scraping", command=self.start_scraping)
         self.start_button.grid(row=0, column=0, sticky="w")
@@ -234,13 +221,13 @@ class EnhancedScraperController(ttk.LabelFrame):
 
         # --- Quick actions ---
         quick = ttk.Frame(body)
-        quick.grid(row=7, column=0, sticky="w", pady=(0, 6))
+        quick.grid(row=6, column=0, sticky="w", pady=(0, 6))
         ttk.Button(quick, text="📊 View Results", command=self.show_results).pack(side="left", padx=(0, 6))
         ttk.Button(quick, text="🔄 Clear All", command=self.clear_results).pack(side="left")
 
         # --- Status + progress (compact) ---
         status = ttk.LabelFrame(body, text="Status", padding=6)
-        status.grid(row=8, column=0, sticky="ew", pady=(0, 8))
+        status.grid(row=7, column=0, sticky="ew", pady=(0, 8))
         status.grid_columnconfigure(0, weight=1)
         self.status_var = tk.StringVar(value="Ready to start catalog scraping")
         ttk.Label(status, textvariable=self.status_var).grid(row=0, column=0, sticky="w")
@@ -304,7 +291,7 @@ class EnhancedScraperController(ttk.LabelFrame):
 
             # Get catalog list from manager
             catalog_list = self.catalog_manager.get_catalog_list()
-            
+
             if not catalog_list:
                 messagebox.showerror("Error", "No catalog URLs configured!\n\nPlease add at least one catalog URL.")
                 self._reset_ui()
@@ -314,14 +301,13 @@ class EnhancedScraperController(ttk.LabelFrame):
             self.catalog_scraper = WiloCatalogScraper(self.settings)
             self.catalog_scraper.set_progress_callback(self._update_progress)
             self.catalog_scraper.set_products_callback(self._add_product)
-            
+
             # Set catalog list (multiple URLs with filters)
             self.catalog_scraper.set_catalog_list(catalog_list)
 
 
 
 
-            setattr(self.settings, "catalog_filter_text", current_filter)
 
             scope_text = "ALL cards" if max_products is None else f"first {max_products} cards"
             catalog_count = len(catalog_list)
@@ -479,35 +465,6 @@ class EnhancedScraperController(ttk.LabelFrame):
             self.scraped_products.clear()
             self.product_count_var.set("0")
             self.status_var.set("Results cleared")
-
-    def _apply_filter_text(self):
-        txt = (self.filter_var.get() or "").strip()
-        try:
-            setattr(self.settings, "catalog_filter_text", txt)
-            if hasattr(self.settings, "save"):
-                self.settings.save()
-        except Exception:
-            pass
-        try:
-            if self.catalog_scraper:
-                self.catalog_scraper.set_filter_text(txt)
-        except Exception:
-            pass
-        messagebox.showinfo("Filter", f"Filter set to: {txt or '(empty)'}")
-
-    def _clear_filter_text(self):
-        self.filter_var.set("")
-        try:
-            setattr(self.settings, "catalog_filter_text", "")
-            if hasattr(self.settings, "save"):
-                self.settings.save()
-        except Exception:
-            pass
-
-
-
-
-
 
 
     def toggle_pause(self):

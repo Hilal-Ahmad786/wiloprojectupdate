@@ -104,14 +104,17 @@ class CatalogURLManager(ttk.LabelFrame):
         # URL input
         ttk.Label(entry_frame, text="Catalog URL:").grid(row=1, column=0, sticky=tk.W, pady=2)
         url_var = tk.StringVar(value=url)
-        url_entry = ttk.Entry(entry_frame, textvariable=url_var, width=70)
-        url_entry.grid(row=1, column=1, sticky=tk.W, pady=2, padx=5)
-        
+        url_entry = ttk.Entry(entry_frame, textvariable=url_var)
+        url_entry.grid(row=1, column=1, sticky="ew", pady=2, padx=5)
+
         # Stichworts input
         ttk.Label(entry_frame, text="Stichwort filters:").grid(row=2, column=0, sticky=tk.W, pady=2)
         stichworts_var = tk.StringVar(value=stichworts)
-        stichworts_entry = ttk.Entry(entry_frame, textvariable=stichworts_var, width=70)
-        stichworts_entry.grid(row=2, column=1, sticky=tk.W, pady=2, padx=5)
+        stichworts_entry = ttk.Entry(entry_frame, textvariable=stichworts_var)
+        stichworts_entry.grid(row=2, column=1, sticky="ew", pady=2, padx=5)
+
+        # Make column 1 expand to fill available space
+        entry_frame.grid_columnconfigure(1, weight=1)
         
         ttk.Label(
             entry_frame,
