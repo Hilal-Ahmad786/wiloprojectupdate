@@ -121,9 +121,10 @@ class WiloCatalogScraper:
 
 
     def _get_current_filter(self):
-        """Get the currently active filter (multi-catalog or single-catalog mode)"""
+        """Get the currently active filter (multi-catalog or single-catalog mode)."""
         # Priority: _current_filter (multi-catalog) > filter_text (single-catalog) > empty
-        return getattr(self, '_current_filter', '') or self.filter_text or ''
+        current = getattr(self, '_current_filter', '') or getattr(self, 'filter_text', '') or ''
+        return current
 
 
     def pause(self):
@@ -269,10 +270,13 @@ class WiloCatalogScraper:
         ]
         return isinstance(err, WebDriverException) and any(n in msg for n in needles)
 
+
+
     def _save_resume_state(self, **kwargs):
+        """Save resume state with filter and catalog tracking."""
         state = {
             "catalog_url": self.current_catalog_url,
-            "filter_text": self.filter_text,
+            "applied_filter": self._get_current_filter(),  # Save current filter!
             **kwargs,
             "ts": time.time(),
         }
@@ -281,8 +285,12 @@ class WiloCatalogScraper:
             with open(self.resume_path, "w", encoding="utf-8") as f:
                 json.dump(state, f, ensure_ascii=False, indent=2)
             self._resume_state = state
+            self.logger.debug(f"📝 Resume state saved: phase={state.get('phase')}, filter={state.get('applied_filter')}")
         except Exception as e:
             self.logger.warning(f"Could not save resume state: {e}")
+
+
+
 
     def _load_resume_state(self):
         try:
@@ -303,13 +311,16 @@ class WiloCatalogScraper:
 
 
     def _hard_driver_recover(self):
-        """Fully restart Chrome and land on the right page (catalog)."""
+        """Fully restart Chrome and restore to the exact state before crash."""
         self.logger.info("🔄 Starting hard driver recovery...")
         
+        # Save current state before restart
+        resume_state = self._resume_state.copy() if self._resume_state else {}
+        
         try:
-            # Step 1: Quit existing browser completely
+            # Step 1: Quit existing browser
             self.browser_manager.quit()
-            time.sleep(2)  # Give OS time to release resources
+            time.sleep(2)
         except Exception as e:
             self.logger.warning(f"Error during quit: {e}")
         
@@ -317,24 +328,28 @@ class WiloCatalogScraper:
         if not self.browser_manager.setup_driver():
             raise RuntimeError("Could not restart Chrome after crash")
         
-        # Step 3: Get NEW driver instance (critical!)
+        # Step 3: Get NEW driver instance
         driver = self.browser_manager.get_driver()
         
-        # Step 4: Navigate to catalog and wait
-        self.logger.info(f"Navigating to catalog: {self.current_catalog_url}")
-        driver.get(self.current_catalog_url)
+        # Step 4: Restore to catalog
+        catalog_url = resume_state.get('catalog_url', self.current_catalog_url)
+        self.logger.info(f"Navigating to catalog: {catalog_url}")
+        driver.get(catalog_url)
         time.sleep(5)
         
-        # Step 5: Re-apply filter if needed
-        if hasattr(self, '_current_filter') and self._current_filter:
+        # Step 5: Re-apply the CORRECT filter from resume state
+        filter_to_apply = resume_state.get('applied_filter', '') or self._get_current_filter()
+        if filter_to_apply:
             try:
-                self._apply_filter_on_listing(self._current_filter)
-                self.logger.info(f"Re-applied filter: {self._current_filter}")
+                self.logger.info(f"🔄 Restoring filter: {filter_to_apply}")
+                self._apply_filter_on_listing(filter_to_apply)
+                time.sleep(2)
+                self.browser_manager.take_screenshot("recovery_filter_applied.png")
             except Exception as e:
-                self.logger.warning(f"Could not re-apply filter: {e}")
+                self.logger.error(f"Could not re-apply filter after recovery: {e}")
+                self.browser_manager.take_screenshot("recovery_filter_failed.png")
         
         self.logger.info("✅ Hard driver recovery complete")
-
 
 
     # ----------------------------- Versions table helpers -----------------------------
@@ -528,15 +543,18 @@ class WiloCatalogScraper:
 
 
     def _scrape_catalog_with_filter(self, catalog_url, filter_text, max_products, catalog_idx=1, filter_idx=1, total_filters=1):
-        """Scrape a single catalog URL with a specific filter - FIXED VERSION"""
+        """Scrape a single catalog URL with a specific filter."""
         
         try:
+            # SET THE CURRENT FILTER (CRITICAL!)
+            self._current_filter = filter_text  # ADD THIS LINE!
+            
             if self.progress_callback:
                 self.progress_callback(
                     f"📋 Catalog {catalog_idx} | Filter {filter_idx}/{total_filters}: '{filter_text or 'No filter'}'"
                 )
             
-            # Use EXISTING browser session - don't create new one
+            # Use EXISTING browser session
             driver = self.browser_manager.get_driver()
             
             # Navigate to catalog URL
@@ -549,13 +567,20 @@ class WiloCatalogScraper:
                 self.logger.info(f"Applying filter: {filter_text}")
                 try:
                     self._apply_filter_on_listing(filter_text)
-                    time.sleep(2)  # Wait for filter to apply
+                    time.sleep(2)
                     self.browser_manager.take_screenshot(f"catalog{catalog_idx}_filter{filter_idx}_applied.png")
                 except Exception as e:
                     self.logger.warning(f"Could not apply filter '{filter_text}': {e}")
                     self.browser_manager.take_screenshot(f"catalog{catalog_idx}_filter{filter_idx}_failed.png")
             
             self.browser_manager.take_screenshot(f"catalog{catalog_idx}_filter{filter_idx}_ready.png")
+            
+            # Save the filter in resume state
+            self._save_resume_state(
+                phase="catalog",
+                catalog_url=catalog_url,
+                applied_filter=filter_text
+            )
             
             # Extract products
             self.logger.info(f"Starting product extraction for filter: {filter_text}")
@@ -635,7 +660,10 @@ class WiloCatalogScraper:
 
     # ----------------------------- Cards -> products -----------------------------
     def extract_products_from_cards(self, max_products, start_card_index=0):
-        """Extract products from card elements."""
+        """
+        Extract products from card elements.
+        If max_products is None or <= 0, keep processing sequential cards until no more are found.
+        """
         try:
             driver = self.browser_manager.get_driver()
             wait = WebDriverWait(driver, 15)
@@ -651,6 +679,10 @@ class WiloCatalogScraper:
             i = int(start_card_index)
             processed = 0
             unlimited = (max_products is None) or (int(max_products) <= 0)
+            
+            # Track consecutive failures to detect when we're out of cards
+            consecutive_failures = 0
+            max_consecutive_failures = 3
 
             while True:
                 self.check_pause()
@@ -666,32 +698,73 @@ class WiloCatalogScraper:
                 try:
                     self.logger.info(f"=== PROCESSING CARD {i+1} ===")
 
-                    # [rest of your existing card processing code...]
-                    
-                    processed += 1
-                    i += 1
+                    # Enhanced card finding with better debugging
+                    cards = []
+                    current_url = driver.current_url
+                    self.logger.info(f"🌐 Current URL: {current_url}")
 
-                    # REMOVED: No periodic restart logic here
-                    # Just add wait between cards
-                    if unlimited or (processed < int(max_products)):
-                        self.logger.info(f"⏳ Waiting before processing next card...")
-                        time.sleep(3)
+                    # Verify we're on the catalog page
+                    if not ("katalog" in current_url.lower() and "industrie/heizung" in current_url.lower()):
+                        self.logger.warning(f"⚠️  Not on catalog page, navigating...")
+                        driver.get(self.current_catalog_url)
+                        time.sleep(5)
+                        # Re-apply filter if configured
+                        filter_to_apply = self._get_current_filter()
+                        if filter_to_apply:
+                            try:
+                                self._apply_filter_on_listing(filter_to_apply)
+                            except Exception as e:
+                                self.logger.warning(f"Re-apply filter failed: {e}")
+                        self.browser_manager.take_screenshot(f"catalog_navigation_fix_card_{i}.png")
 
-                except Exception as e:
-                    self.logger.error(f"❌ Error processing card {i+1}: {e}")
-                    # [rest of your error handling...]
-                    processed += 1
-                    i += 1
-                    continue
+                    # Try to find cards with enhanced error handling
+                    for selector_idx, selector in enumerate(card_selectors):
+                        try:
+                            self.logger.info(f"🔍 Trying selector {selector_idx + 1}: {selector}")
+                            found_cards = wait.until(EC.presence_of_all_elements_located((By.XPATH, selector)))
+                            if found_cards:
+                                cards = found_cards
+                                self.logger.info(f"✅ Found {len(cards)} cards with selector {selector_idx + 1}")
 
-                    # Final validation
+                                # Verify we have enough cards
+                                if len(cards) > i:
+                                    self.logger.info(f"✅ Card {i+1} is available in the list")
+                                    break
+                                else:
+                                    self.logger.warning(f"⚠️  Only {len(cards)} cards found, but need card {i+1}")
+
+                        except TimeoutException:
+                            self.logger.warning(f"⏰ Timeout with selector {selector_idx + 1}")
+                            continue
+                        except Exception as e:
+                            self.logger.error(f"❌ Error with selector {selector_idx + 1}: {e}")
+                            continue
+
+                    # CRITICAL CHECK: If no cards found at all
                     if not cards:
                         self.logger.error(f"❌ No cards found with any selector")
                         self.browser_manager.take_screenshot(f"no_cards_found_card_{i}.png")
-                        break
+                        consecutive_failures += 1
+                        
+                        if consecutive_failures >= max_consecutive_failures:
+                            self.logger.warning(f"⚠️  No cards found after {consecutive_failures} attempts. Ending scraping.")
+                            break
+                        
+                        # Try scrolling and refreshing
+                        try:
+                            self.logger.info("📜 Trying to scroll and refresh...")
+                            driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
+                            time.sleep(3)
+                            driver.execute_script("window.scrollTo(0, 0);")
+                            time.sleep(2)
+                        except Exception as scroll_e:
+                            self.logger.warning(f"Scroll attempt failed: {scroll_e}")
+                        
+                        continue
 
+                    # CRITICAL CHECK: If we don't have enough cards
                     if len(cards) <= i:
-                        self.logger.warning(f"❌ No card found at position {i+1} (found {len(cards)} total cards)")
+                        self.logger.warning(f"❌ Card {i+1} not available (found {len(cards)} total cards)")
                         self.browser_manager.take_screenshot(f"insufficient_cards_card_{i}.png")
 
                         # Try scrolling down to load more cards
@@ -718,12 +791,19 @@ class WiloCatalogScraper:
                         if len(cards) <= i:
                             # Unlimited mode: if we can't load more cards, we're done
                             if unlimited:
-                                self.logger.info("No more cards can be loaded; finishing unlimited run.")
+                                self.logger.info(f"✅ No more cards can be loaded; finishing unlimited run after {processed} products.")
+                            else:
+                                self.logger.warning(f"⚠️  Could not find card {i+1}, stopping.")
                             break
 
+                    # We have a valid card at position i
                     card = cards[i]
                     self.logger.info(f"🎯 Selected card {i+1} for processing")
-                    # checkpoint at card level (kept, but card-level resume is disabled on startup)
+                    
+                    # Reset failure counter since we found a card
+                    consecutive_failures = 0
+                    
+                    # Save checkpoint
                     self._save_resume_state(phase="card", card_index=i)
 
                     # Extract card data
@@ -738,7 +818,8 @@ class WiloCatalogScraper:
                                 self.logger.error("💥 Tab crashed while processing card; recovering...")
                                 self._save_resume_state(phase="card", card_index=i)
                                 self._hard_driver_recover()
-                                # continue loop to retry the same i after recovery
+                                # Get fresh driver and continue loop to retry the same i
+                                driver = self.browser_manager.get_driver()
                                 continue
                             else:
                                 raise
@@ -771,21 +852,28 @@ class WiloCatalogScraper:
 
                 except Exception as e:
                     self.logger.error(f"❌ Error processing card {i+1}: {e}")
+                    consecutive_failures += 1
+                    
+                    if consecutive_failures >= max_consecutive_failures:
+                        self.logger.error(f"❌ Too many consecutive failures ({consecutive_failures}). Stopping scraping.")
+                        break
+                    
                     # Try to return to catalog page before continuing
                     try:
                         driver.get(self.current_catalog_url)
                         time.sleep(5)
                         # Re-apply filter if needed
-                        if hasattr(self, "filter_text") and self.filter_text:
+                        filter_to_apply = self._get_current_filter()
+                        if filter_to_apply:
                             try:
-                                self._apply_filter_on_listing(self.filter_text)
+                                self._apply_filter_on_listing(filter_to_apply)
                             except Exception as e2:
                                 self.logger.warning(f"Re-apply filter failed after error: {e2}")
                         self.logger.info("🔄 Returned to catalog page after error")
                     except Exception as nav_e:
                         self.logger.error(f"❌ Failed to return to catalog after error: {nav_e}")
+                    
                     # Move to next hypothetical card to avoid infinite loop
-                    processed += 1
                     i += 1
                     continue
 
@@ -796,14 +884,15 @@ class WiloCatalogScraper:
                 pass
 
             self.logger.info(f"=== EXTRACTION COMPLETE ===")
-            self.logger.info(f"Successfully processed {len(all_products)} items (including variants) from "
-                             f"{'unlimited' if unlimited else int(max_products)} cards span")
+            self.logger.info(f"Successfully processed {len(all_products)} items (including variants) from {processed} cards")
 
             return all_products
 
         except Exception as e:
             self.logger.error(f"Failed to extract products from cards: {e}")
             return []
+
+
 
     # ----------------------------- Card helpers -----------------------------
     def extract_card_data_safe(self, card, index):
@@ -1172,7 +1261,8 @@ class WiloCatalogScraper:
                             card_index=int(card_data['card_index']),
                             variant_index=idx,
                             base_product_url=base_product_url,
-                            product_h1=product_h1
+                            product_h1=product_h1,
+                            applied_filter=card_data.get('applied_filter', '') or self._get_current_filter()  # ADD THIS!
                         )
 
                         # Ensure we are on the correct product page
@@ -1554,38 +1644,75 @@ class WiloCatalogScraper:
         """Click the tab that reveals the versions list (robust)."""
         self._open_any_tab_that_reveals_versions()
 
+
     def _wait_for_versions_table(self):
         """
-        Wait until a tbody for the versions list is present.
-        Works with tables like <table class='cl-table-collapse'> headed by 'Produktbezeichnung'.
+        Wait for versions table and LOAD ALL ROWS (handle pagination).
         """
         driver = self.browser_manager.get_driver()
         wait = WebDriverWait(driver, 15)
 
-        # tbody candidates (covers your screenshot + common variants)
+        # Wait for tbody to appear
         tbody_candidates = (
-            # table headed by "Produktbezeichnung"
             "//th[contains(translate(normalize-space(.),"
             " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'produktbezeichnung')]"
             "/ancestor::table[1]//tbody | "
-            # generic Wilo collapse table
             "//table[contains(@class,'cl-table-collapse')]//tbody | "
-            # any table inside the active tab-pane that has rows with a link in the first cell
-            "//div[contains(@class,'tab-pane') and contains(@class,'active')]"
-            "//table//tbody"
+            "//div[contains(@class,'tab-pane') and contains(@class,'active')]//table//tbody"
         )
 
         wait.until(EC.presence_of_element_located((By.XPATH, tbody_candidates)))
 
-        # ensure at least one row looks like a version row (first td contains a link)
+        # Ensure at least one row exists
         row_xpath = "(" + tbody_candidates + ")//tr[.//td[1]//a[@href]]"
         WebDriverWait(driver, 8).until(EC.presence_of_all_elements_located((By.XPATH, row_xpath)))
 
-        # a small scroll often forces lazy rendering on Nuxt pages
+        # CRITICAL: Load ALL rows by clicking "Load More" buttons
+        max_load_attempts = 10
+        for attempt in range(max_load_attempts):
+            try:
+                # Look for "Load More" / "Mehr laden" / "Weitere laden" buttons
+                load_more_buttons = driver.find_elements(
+                    By.XPATH,
+                    "//button[contains(translate(normalize-space(.),"
+                    " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'mehr laden') or "
+                    "contains(translate(normalize-space(.),"
+                    " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'weitere laden') or "
+                    "contains(translate(normalize-space(.),"
+                    " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'load more')]"
+                )
+                
+                if not load_more_buttons:
+                    self.logger.debug(f"No 'Load More' button found (attempt {attempt + 1})")
+                    break
+                
+                # Click the button
+                for btn in load_more_buttons:
+                    try:
+                        if btn.is_displayed() and btn.is_enabled():
+                            self.logger.info(f"🔽 Clicking 'Load More' button (attempt {attempt + 1})")
+                            driver.execute_script("arguments[0].scrollIntoView({block:'center'});", btn)
+                            time.sleep(0.5)
+                            driver.execute_script("arguments[0].click();", btn)
+                            time.sleep(2)  # Wait for new rows to load
+                            break
+                    except Exception as e:
+                        self.logger.debug(f"Could not click load more button: {e}")
+                        
+            except Exception as e:
+                self.logger.debug(f"Load more attempt {attempt + 1} failed: {e}")
+                break
+        
+        # Small scroll to force rendering
         try:
             driver.execute_script("window.scrollBy(0, 300);")
+            time.sleep(0.5)
         except Exception:
             pass
+
+
+
+
 
     def _open_any_tab_that_reveals_versions(self):
         """
@@ -2013,7 +2140,7 @@ class WiloCatalogScraper:
     def _ensure_on_product_page(self, product_url: str, expected_h1: str):
         """
         Make sure we're on the intended product page.
-        Fixed to get fresh driver after recovery.
+        Restores filter context if needed.
         """
         try:
             # Get fresh driver instance
@@ -2023,9 +2150,10 @@ class WiloCatalogScraper:
             try:
                 current_url = driver.current_url
                 if product_url.split("?")[0] in current_url:
-                    # We're on the right page, just verify H1
+                    # Verify H1
                     try:
                         self._wait_for_h1_text(expected_h1)
+                        self.logger.debug(f"Already on correct product page")
                         return
                     except:
                         pass
@@ -2040,12 +2168,15 @@ class WiloCatalogScraper:
             
         except Exception as e:
             self.logger.error(f"Failed to ensure on product page: {e}")
-            # Try one more time with fresh navigation
-            driver = self.browser_manager.get_driver()
-            driver.get(product_url)
-            time.sleep(3)
-            self._wait_for_h1_text(expected_h1)
-
+            # Try one more time
+            try:
+                driver = self.browser_manager.get_driver()
+                driver.get(product_url)
+                time.sleep(3)
+                self._wait_for_h1_text(expected_h1)
+            except Exception as e2:
+                self.logger.error(f"Second attempt also failed: {e2}")
+                raise
 
 
 
