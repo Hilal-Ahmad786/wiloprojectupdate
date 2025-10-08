@@ -1636,151 +1636,170 @@ class WiloCatalogScraper:
         row_xpath = "(" + body_candidates + ")//tr[.//td[1]//a[@href] or @role='button']"
         WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.XPATH, row_xpath)))
 
-        def _collect_version_rows(self):
-            """
-            Collect version <tr> rows with comprehensive detection and validation.
-            Returns: list of row elements
-            """
-            driver = self.browser_manager.get_driver()
+    def _collect_version_rows(self):
+        """
+        Collect version <tr> rows with comprehensive detection and validation.
+        Returns: list of row elements
+        """
+        driver = self.browser_manager.get_driver()
+        
+        try:
+            # Find all plausible tbody containers
+            tbodies = driver.find_elements(
+                By.XPATH,
+                "//th[contains(translate(normalize-space(.),"
+                " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'produktbezeichnung')]"
+                "/ancestor::table[1]//tbody | "
+                "//table[contains(@class,'cl-table-collapse')]//tbody | "
+                "//div[contains(@class,'tab-pane') and contains(@class,'active')]//table//tbody"
+            )
             
-            try:
-                # Find all plausible tbody containers
-                tbodies = driver.find_elements(
-                    By.XPATH,
-                    "//th[contains(translate(normalize-space(.),"
-                    " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'produktbezeichnung')]"
-                    "/ancestor::table[1]//tbody | "
-                    "//table[contains(@class,'cl-table-collapse')]//tbody | "
-                    "//div[contains(@class,'tab-pane') and contains(@class,'active')]//table//tbody"
-                )
+            if not tbodies:
+                self.logger.warning("No tbody elements found")
+                return []
+            
+            all_rows = []
+            stats = {
+                'total_trs': 0,
+                'rows_with_links': 0,
+                'rows_without_links': 0,
+                'skipped_rows': []
+            }
+            
+            for tb_idx, tb in enumerate(tbodies):
+                # Get ALL <tr> rows in this tbody
+                all_trs = tb.find_elements(By.XPATH, "./tr")
+                stats['total_trs'] += len(all_trs)
                 
-                if not tbodies:
-                    self.logger.warning("No tbody elements found")
-                    return []
+                self.logger.info(f"Tbody #{tb_idx+1}: Found {len(all_trs)} total <tr> rows")
                 
-                all_rows = []
-                stats = {
-                    'total_trs': 0,
-                    'rows_with_links': 0,
-                    'rows_without_links': 0,
-                    'skipped_rows': []
-                }
-                
-                for tb_idx, tb in enumerate(tbodies):
-                    # Get ALL <tr> rows in this tbody
-                    all_trs = tb.find_elements(By.XPATH, "./tr")
-                    stats['total_trs'] += len(all_trs)
-                    
-                    self.logger.info(f"Tbody #{tb_idx+1}: Found {len(all_trs)} total <tr> rows")
-                    
-                    for row_idx, row in enumerate(all_trs):
+                for row_idx, row in enumerate(all_trs):
+                    try:
+                        # Strategy 1: Check if first cell has a link
+                        first_cell_link = None
                         try:
-                            # Strategy 1: Check if first cell has a link
-                            first_cell_link = None
+                            first_cell_link = row.find_element(By.XPATH, ".//td[1]//a[@href]")
+                        except:
+                            pass
+                        
+                        # Strategy 2: Check if ANY cell has a link with variant-like characteristics
+                        if not first_cell_link:
                             try:
-                                first_cell_link = row.find_element(By.XPATH, ".//td[1]//a[@href]")
+                                # Look for links anywhere in the row
+                                all_links = row.find_elements(By.XPATH, ".//a[@href]")
+                                
+                                for link in all_links:
+                                    href = link.get_attribute('href') or ''
+                                    # Check if link looks like a product/variant link
+                                    if any(keyword in href.lower() for keyword in ['/produkt', '/product', 'wilo']):
+                                        first_cell_link = link
+                                        self.logger.info(f"  Row {row_idx+1}: Found link in alternate cell")
+                                        break
                             except:
                                 pass
-                            
-                            # Strategy 2: Check if ANY cell has a link with variant-like characteristics
-                            if not first_cell_link:
-                                try:
-                                    # Look for links anywhere in the row
-                                    all_links = row.find_elements(By.XPATH, ".//a[@href]")
-                                    
-                                    for link in all_links:
-                                        href = link.get_attribute('href') or ''
-                                        # Check if link looks like a product/variant link
-                                        if any(keyword in href.lower() for keyword in ['/produkt', '/product', 'wilo']):
-                                            first_cell_link = link
-                                            self.logger.info(f"  Row {row_idx+1}: Found link in alternate cell")
-                                            break
-                                except:
-                                    pass
-                            
-                            # Strategy 3: Check if row is clickable itself
-                            if not first_cell_link:
-                                try:
-                                    # Some rows might be clickable via data attributes or onclick
-                                    onclick = row.get_attribute('onclick')
-                                    data_href = row.get_attribute('data-href')
-                                    
-                                    if onclick or data_href:
-                                        all_rows.append(row)
-                                        stats['rows_with_links'] += 1
-                                        self.logger.info(f"  Row {row_idx+1}: Clickable row (via attribute)")
-                                        continue
-                                except:
-                                    pass
-                            
-                            # If we found a link, add the row
-                            if first_cell_link:
-                                all_rows.append(row)
-                                stats['rows_with_links'] += 1
+                        
+                        # Strategy 3: Check if row is clickable itself
+                        if not first_cell_link:
+                            try:
+                                # Some rows might be clickable via data attributes or onclick
+                                onclick = row.get_attribute('onclick')
+                                data_href = row.get_attribute('data-href')
                                 
-                                # Log the variant name for debugging
-                                try:
-                                    variant_name = first_cell_link.text.strip()
-                                    if variant_name:
-                                        self.logger.debug(f"  Row {row_idx+1}: {variant_name[:50]}")
-                                except:
-                                    pass
-                            else:
-                                # Row without link - might be header or separator
-                                row_text = row.text.strip()
-                                
-                                # Skip if it's clearly a header row (has <th> elements)
-                                th_count = len(row.find_elements(By.XPATH, ".//th"))
-                                if th_count > 0:
-                                    self.logger.debug(f"  Row {row_idx+1}: Skipped (header row)")
+                                if onclick or data_href:
+                                    all_rows.append(row)
+                                    stats['rows_with_links'] += 1
+                                    self.logger.info(f"  Row {row_idx+1}: Clickable row (via attribute)")
                                     continue
-                                
-                                # Skip if empty
-                                if not row_text:
-                                    self.logger.debug(f"  Row {row_idx+1}: Skipped (empty)")
-                                    continue
-                                
-                                # Log rows we're skipping
-                                stats['rows_without_links'] += 1
-                                stats['skipped_rows'].append({
-                                    'index': row_idx + 1,
-                                    'text': row_text[:100]
-                                })
-                                self.logger.warning(f"  Row {row_idx+1}: NO LINK - Text: {row_text[:100]}")
-                                
-                        except Exception as e:
-                            self.logger.error(f"  Row {row_idx+1}: Error processing: {e}")
-                            continue
+                            except:
+                                pass
+                        
+                        # If we found a link, add the row
+                        if first_cell_link:
+                            all_rows.append(row)
+                            stats['rows_with_links'] += 1
+                            
+                            # Log the variant name for debugging
+                            try:
+                                variant_name = first_cell_link.text.strip()
+                                if variant_name:
+                                    self.logger.debug(f"  Row {row_idx+1}: {variant_name[:50]}")
+                            except:
+                                pass
+                        else:
+                            # Row without link - might be header or separator
+                            row_text = row.text.strip()
+                            
+                            # Skip if it's clearly a header row (has <th> elements)
+                            th_count = len(row.find_elements(By.XPATH, ".//th"))
+                            if th_count > 0:
+                                self.logger.debug(f"  Row {row_idx+1}: Skipped (header row)")
+                                continue
+                            
+                            # Skip if empty
+                            if not row_text:
+                                self.logger.debug(f"  Row {row_idx+1}: Skipped (empty)")
+                                continue
+                            
+                            # Log rows we're skipping
+                            stats['rows_without_links'] += 1
+                            stats['skipped_rows'].append({
+                                'index': row_idx + 1,
+                                'text': row_text[:100]
+                            })
+                            self.logger.warning(f"  Row {row_idx+1}: NO LINK - Text: {row_text[:100]}")
+                            
+                    except Exception as e:
+                        self.logger.error(f"  Row {row_idx+1}: Error processing: {e}")
+                        continue
+            
+            # Log final statistics
+            self.logger.info("="*70)
+            self.logger.info("VARIANT ROW COLLECTION STATISTICS:")
+            self.logger.info(f"  Total <tr> rows found: {stats['total_trs']}")
+            self.logger.info(f"  Rows with links (collected): {stats['rows_with_links']}")
+            self.logger.info(f"  Rows without links (skipped): {stats['rows_without_links']}")
+            
+            if stats['skipped_rows']:
+                self.logger.warning(f"⚠️  MISSING VARIANTS? {len(stats['skipped_rows'])} rows had no links:")
+                for skipped in stats['skipped_rows'][:5]:  # Show first 5
+                    self.logger.warning(f"    Row {skipped['index']}: {skipped['text']}")
+            
+            # Validation check
+            if stats['rows_without_links'] > 0:
+                coverage = (stats['rows_with_links'] / stats['total_trs'] * 100) if stats['total_trs'] > 0 else 0
+                self.logger.warning(f"⚠️  Coverage: {coverage:.1f}% ({stats['rows_with_links']}/{stats['total_trs']} rows)")
                 
-                # Log final statistics
-                self.logger.info("="*70)
-                self.logger.info("VARIANT ROW COLLECTION STATISTICS:")
-                self.logger.info(f"  Total <tr> rows found: {stats['total_trs']}")
-                self.logger.info(f"  Rows with links (collected): {stats['rows_with_links']}")
-                self.logger.info(f"  Rows without links (skipped): {stats['rows_without_links']}")
-                
-                if stats['skipped_rows']:
-                    self.logger.warning(f"⚠️  MISSING VARIANTS? {len(stats['skipped_rows'])} rows had no links:")
-                    for skipped in stats['skipped_rows'][:5]:  # Show first 5
-                        self.logger.warning(f"    Row {skipped['index']}: {skipped['text']}")
-                
-                # Validation check
-                if stats['rows_without_links'] > 0:
-                    coverage = (stats['rows_with_links'] / stats['total_trs'] * 100) if stats['total_trs'] > 0 else 0
-                    self.logger.warning(f"⚠️  Coverage: {coverage:.1f}% ({stats['rows_with_links']}/{stats['total_trs']} rows)")
-                    
-                    if coverage < 80:
-                        self.logger.error("❌ LOW COVERAGE! May be missing variants!")
-                else:
-                    self.logger.info(f"✅ 100% Coverage: All {stats['total_trs']} rows collected")
-                
-                self.logger.info("="*70)
-                
-                return all_rows
-                
-            except Exception as e:
-                self.logger.error(f"Failed to collect version rows: {e}")
-                return []
+                if coverage < 80:
+                    self.logger.error("❌ LOW COVERAGE! May be missing variants!")
+            else:
+                self.logger.info(f"✅ 100% Coverage: All {stats['total_trs']} rows collected")
+            
+            self.logger.info("="*70)
+            
+            return all_rows
+            
+        except Exception as e:
+            self.logger.error(f"Failed to collect version rows: {e}")
+            return []
+
+    def _open_produktauswahl_and_collect_rows(self):
+        """
+        Open the Produktauswahl tab and return all version rows.
+        Returns: list of row elements
+        """
+        try:
+            # Open the versions tab
+            self._open_any_tab_that_reveals_versions()
+            
+            # Wait for the table to load
+            self._wait_for_versions_table()
+            
+            # Collect and return all rows
+            return self._collect_version_rows()
+            
+        except Exception as e:
+            self.logger.error(f"Failed to open Produktauswahl and collect rows: {e}")
+            return []
 
 
     def _extract_technical_tables_from_current_page(self):
