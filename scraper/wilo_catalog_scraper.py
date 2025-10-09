@@ -53,54 +53,45 @@ class WiloCatalogScraper:
 
     # ----------------------------- Init -----------------------------
     def __init__(self, settings):
-        super().__init__()  # Initialize mixin FIRST
+        super().__init__()
         self.settings = settings
         self.browser_manager = BrowserManager(settings)        
         self.logger = get_logger(__name__)
         self.is_running = False
-
-
-
-
         
         # Pause/Resume support
         self._paused = False
         self._pause_lock = threading.Lock()
         self._pause_event = threading.Event()
-        self._pause_event.set()  # Initially not paused
+        self._pause_event.set()
 
         self.progress_callback = None
         self.products_callback = None
         
-        # Support for multiple catalogs with multiple filters
-        self.catalog_list = []  # Will be set via set_catalog_list()
+        # Catalog configuration
+        self.catalog_list = []
         self.current_catalog_url = "https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung"
-        self.catalog_url = self.current_catalog_url  # Alias for compatibility
+        self.catalog_url = self.current_catalog_url
         self.filter_text = getattr(settings, "catalog_filter_text", "").strip() or ""
+        self._current_filter = ""
 
+        # Resume / checkpointing
+        self.resume_path = getattr(settings, "resume_path", "logs/.wilo_resume.json")
+        self._resume_state = self._load_resume_state()
+
+        # De-duplication
+        self._sku_seen = set()
+        self._variant_seen = set()
 
         # NEW: Stability counters
         self._variants_processed_since_restart = 0
         self._max_variants_before_restart = 25  # Restart Chrome every 25 variants
 
-        # Optional listing-page filter text (for single-catalog backward compatibility only)
-        self._current_filter = ""  # ADD THIS LINE
-
-        # ---- resume / checkpointing ----
-        self.resume_path = getattr(settings, "resume_path", "logs/.wilo_resume.json")
-        self._resume_state = self._load_resume_state()
-
-        # ---- SKU de-dup across a run ----
-        self._sku_seen = set()
-        # ---- Variant de-dup across a run (family_h1_lower, variant_url_wo_query) ----
-        self._variant_seen = set()
-
-        # -------------------- DB config --------------------
+        # Database
         self.db_path = getattr(settings, "scraper_db_path", "data/wilo_scraper.db")
         self._db_conn = None
         self._db_lock = threading.Lock()
         self._db_init()
-
     # ----------------------------- Public hooks -----------------------------
     def set_progress_callback(self, callback):
         """Set callback for progress updates"""
@@ -227,7 +218,6 @@ class WiloCatalogScraper:
             
         except Exception as e:
             self.logger.error(f"❌ DB init failed: {e}")
-
 
     def db_is_scraped(self, variant_url: str) -> bool:
         """Return True if this canonical variant URL is already recorded."""
@@ -467,6 +457,7 @@ class WiloCatalogScraper:
         except Exception as e:
             self.logger.error(f"❌ Driver restart failed: {e}")
             raise
+
 
     def _check_and_restart_if_needed(self):
         """Check if we should proactively restart Chrome"""
@@ -1243,443 +1234,231 @@ class WiloCatalogScraper:
             # If unsure, don't block
             return True
 
+
+
+    def _process_single_variant(self, idx, version_rows, total_rows, card_data,
+                                base_product_url, product_h1, real_product_name,
+                                media_items, short_description, advantages, long_description,
+                                variant_products, failed_extractions):
+        """Process a single variant with proper error handling"""
+        
+        max_retries = 3
+        
+        for attempt in range(max_retries):
+            try:
+                # Ensure driver is alive
+                self._ensure_driver_alive(f"variant {idx+1}")
+                driver = self.browser_manager.get_driver()
+                
+                # Save checkpoint
+                self._save_resume_state(
+                    phase="variant",
+                    card_index=int(card_data['card_index']),
+                    variant_index=idx,
+                    base_product_url=base_product_url,
+                    product_h1=product_h1,
+                    applied_filter=card_data.get('applied_filter', '') or self._current_filter
+                )
+                
+                # Ensure on correct page
+                self._ensure_on_product_page(base_product_url, product_h1)
+                self._open_any_tab_that_reveals_versions()
+                self._wait_for_versions_table()
+                
+                # Re-collect rows (in case page refreshed)
+                rows = self._collect_all_rows_by_scrolling()
+                
+                if idx >= len(rows):
+                    self.logger.warning(f"Row {idx+1} out of range after refresh ({len(rows)} rows)")
+                    return False
+                
+                row = rows[idx]
+                
+                # Extract variant data
+                variant_data = self._extract_variant_from_row(
+                    row, idx, product_h1, card_data
+                )
+                
+                if not variant_data:
+                    return False
+                
+                # Check if already scraped
+                if variant_data['skip_already_scraped']:
+                    return True
+                
+                # Click and extract details
+                success = self._click_and_extract_variant(
+                    row, idx, variant_data, base_product_url, product_h1,
+                    real_product_name, media_items, short_description,
+                    advantages, long_description, card_data,
+                    variant_products
+                )
+                
+                if success:
+                    return True
+                    
+            except WebDriverException as e:
+                if self._is_fatal_driver_error(e):
+                    self.logger.error(f"💥 Fatal driver error on variant {idx+1}, attempt {attempt+1}")
+                    if attempt < max_retries - 1:
+                        self._restart_driver_with_context()
+                        continue
+                raise
+                
+            except Exception as e:
+                self.logger.error(f"❌ Variant {idx+1} attempt {attempt+1} failed: {e}")
+                if attempt < max_retries - 1:
+                    time.sleep(2)
+                    continue
+                else:
+                    failed_extractions.append({'index': idx + 1, 'error': str(e)})
+                    return False
+        
+        return False
+
+
+
+
+
+    def _handle_single_product(self, driver, card_data, real_product_name, product_h1,
+                               media_items, short_description, advantages, long_description):
+        """Handle products with no variants"""
+        table_data = self._extract_technical_tables_from_current_page()
+        base_desc = self.build_full_description(
+            short_description, advantages, long_description, table_data, real_product_name
+        )
+        
+        product = {
+            'id': f"catalog_{card_data['card_index']+1}_{int(time.time())}",
+            'name': real_product_name,
+            'full_description': base_desc,
+            # ... other fields
+        }
+        
+        return product
+
+
+    def _extract_variant_from_row(self, row, idx, product_h1, card_data):
+        """Extract variant info from table row"""
+        # Extract version title, article number, href
+        # Check if already in DB
+        # Return dict with variant data
+        pass
+    
+    def _click_and_extract_variant(self, row, idx, variant_data, base_product_url, 
+                                   product_h1, real_product_name, media_items,
+                                   short_description, advantages, long_description,
+                                   card_data, variant_products):
+        """Click row and extract variant details"""
+        # Click row
+        # Extract tables and weight
+        # Build variant product dict
+        # Save to DB
+        # Return to versions tab
+        pass
+    
+    def _log_extraction_statistics(self, total, success, failed):
+        """Log final statistics"""
+        self.logger.info("="*70)
+        self.logger.info("VARIANT EXTRACTION COMPLETE:")
+        self.logger.info(f"  Total variants: {total}")
+        self.logger.info(f"  Successfully extracted: {success}")
+        self.logger.info(f"  Failed: {len(failed)}")
+        success_rate = (success / total * 100) if total > 0 else 0
+        self.logger.info(f"  Success rate: {success_rate:.1f}%")
+        self.logger.info("="*70)
+
     # ----------------------------- Product page details -----------------------------
     def extract_product_page_details(self, card_data):
-        """Per-variant extraction including 'Bestellinformation' weight and version-specific tables."""
+        """Extract variants with OPTIMIZED row collection"""
         try:
             self._ensure_driver_alive("product page extraction")
             driver = self.browser_manager.get_driver()
-            # Get real product name from H1 (but exclude it from the final description)
+            
+            # CRITICAL: Clear row cache for new product
+            self._clear_row_cache()
+
+            # Extract H1 and base content
             try:
                 h1_element = driver.find_element(By.XPATH, "//h1[@class='m-0']")
                 real_product_name = h1_element.text.strip()
                 self.logger.info(f"Extracted real name from H1: {real_product_name}")
             except Exception:
-                try:
-                    h1_element = driver.find_element(By.XPATH, "//h1")
-                    real_product_name = h1_element.text.strip()
-                    self.logger.info(f"Extracted name from fallback H1: {real_product_name}")
-                except Exception:
-                    real_product_name = f"Wilo Product {card_data.get('card_index', 0) + 1}"
-                    self.logger.warning(f"Using fallback name: {real_product_name}")
-
-            # IMPORTANT: always keep a stable product H1 token for verification
+                real_product_name = f"Wilo Product {card_data.get('card_index', 0) + 1}"
+            
             product_h1 = real_product_name
-
-            # Extract media and descriptions from main product page first
+            
+            # Extract media and descriptions
             media_items = self.extract_all_media()
             short_description = self.extract_short_description(real_product_name)
             advantages = self.extract_advantages()
             long_description = self.extract_long_description(real_product_name)
-
-            # Store current product URL for back/forth navigation between versions
+            
             base_product_url = driver.current_url
-
-            # Open Produktauswahl and collect version rows
+            
+            # Collect ALL rows ONCE (will be cached)
+            self.logger.info("🔍 Opening Produktauswahl and collecting ALL variant rows...")
             version_rows = self._open_produktauswahl_and_collect_rows()
             
-            # Track extraction success
+            if not version_rows:
+                self.logger.warning("No version rows found, treating as single product")
+                return self._handle_single_product(
+                    driver, card_data, real_product_name, product_h1,
+                    media_items, short_description, advantages, long_description
+                )
+            
+            # Process variants
+            variant_products = []
             total_rows = len(version_rows)
             successfully_extracted = 0
             failed_extractions = []
             
-            self.logger.info(f"📊 Starting extraction: {total_rows} variants to process")
+            self.logger.info(f"📊 Starting variant extraction: {total_rows} total variants")
             
-            if not version_rows:
-                # No versions visible -> extract tables from current page and return single product
-                table_data = self._extract_technical_tables_from_current_page()
-                base_desc = self.build_full_description(short_description, advantages, long_description, table_data, real_product_name)
-
-                # For single-page products, record product page as a "variant" URL so we avoid re-scraping.
-                canonical_current = self._canonical_url(driver.current_url)
-                if not self.db_is_scraped(canonical_current):
-                    # Single page has no sku yet; mark after building payload
-                    pass
-
-                product = {
-                    'id': f"catalog_{card_data['card_index']+1}_{int(time.time())}",
-                    'name': real_product_name,
-                    'category': 'Industrie Heizung',
-                    'subcategory': 'Heizungspumpen',
-                    'source': 'catalog',
-                    'card_image_url': card_data['card_image_url'],
-                    'product_images': media_items['images'],
-                    'product_videos': media_items['videos'],
-                    'all_media': media_items['all_media'],
-                    'short_description': short_description,
-                    'advantages': advantages,
-                    'long_description': long_description,
-                    'full_description': base_desc,
-                    'technical_specifications': table_data,
-                    'product_url': driver.current_url,
-                    'extracted_at': time.strftime('%Y-%m-%d %H:%M:%S'),
-                    'specifications': {
-                        'brand': 'Wilo',
-                        'series': real_product_name,
-                        'application': 'Industrie Heizung',
-                        'type': 'Heizungspumpe',
-                    },
-                    'price': 'Price on request',
-                    'currency': 'EUR',
-                    'country': 'Germany',
-                    'status': 'Catalog Product - Real Extraction',
-                    'weight_kg': None,
-                }
-
-                # Mark in DB to avoid re-scraping this same product page
-                self.db_mark_scraped(
-                    variant_url=canonical_current,
-                    product_h1=product_h1,
-                    version_title=real_product_name,
-                    article_number=None,
-                    sku=None,
-                )
-                return product
-
-            # Iterate all version rows (robust: re-open tab and refetch rows each time)
-            variant_products = []
-            total_rows = len(version_rows)
-            self.logger.info(f"📄 Found {total_rows} versions (rows) in Produktauswahl")
-
-            # resume row if we crashed mid-product (kept; card-level resume disabled at startup)
+            # Resume support
             start_row = 0
-            if self._resume_state.get("phase") == "variant" and \
-            self._resume_state.get("product_h1") == product_h1 and \
-            int(self._resume_state.get("card_index", -1)) == int(card_data['card_index']):
+            if (self._resume_state.get("phase") == "variant" and 
+                self._resume_state.get("product_h1") == product_h1 and
+                int(self._resume_state.get("card_index", -1)) == int(card_data['card_index'])):
                 start_row = int(self._resume_state.get("variant_index", 0))
-                self.logger.info(f"Resuming variants from row {start_row+1}")
-
+                self.logger.info(f"▶️  Resuming from variant row {start_row + 1}")
+            
             for idx in range(start_row, total_rows):
-                max_retries = 3
-                retry_count = 0
-                variant_success = False
+                # Pause check
+                self.check_pause()
+                if not self.is_running:
+                    break
                 
-                while retry_count < max_retries and not variant_success:
-                    try:
-                        # Checkpoint at variant level
-                        self.check_pause()
-                        
-                        # CRITICAL: Get fresh driver instance and check if alive
-                        try:
-                            driver = self.browser_manager.get_driver()  # Get fresh instance!
-                            _ = driver.current_url  # Test if alive
-                        except Exception as e:
-                            self.logger.error(f"Driver is dead before variant {idx+1}, attempting recovery: {e}")
-                            self._hard_driver_recover()
-                            
-                            # After recovery, get fresh driver and setup
-                            try:
-                                driver = self.browser_manager.get_driver()  # Get NEW driver
-                                self._ensure_on_product_page(base_product_url, product_h1)
-                                self._open_any_tab_that_reveals_versions()
-                                self._wait_for_versions_table()
-                            except Exception as setup_error:
-                                self.logger.error(f"Failed to setup after recovery: {setup_error}")
-                                retry_count += 1
-                                continue
-                            
-                            retry_count += 1
-                            continue
-                        
-                        # Save checkpoint
-                        self._save_resume_state(
-                            phase="variant",
-                            card_index=int(card_data['card_index']),
-                            variant_index=idx,
-                            base_product_url=base_product_url,
-                            product_h1=product_h1,
-                            applied_filter=card_data.get('applied_filter', '') or self._get_current_filter()  # ADD THIS!
-                        )
-
-                        # Ensure we are on the correct product page
-                        self._ensure_on_product_page(base_product_url, product_h1)
-
-                        # Open the versions tab and wait for the table every iteration
-                        self._open_any_tab_that_reveals_versions()
-                        self._wait_for_versions_table()
-
-                        # Get fresh driver again (in case _ensure_on_product_page created new one)
-                        driver = self.browser_manager.get_driver()
-                        rows = self._collect_version_rows()
-                        
-                        if idx >= len(rows):
-                            self.logger.warning(f"Row index {idx} out of range after refresh (have {len(rows)})")
-                            break
-
-                        row = rows[idx]
-
-                        # --- Robust version title from row ---
-                        version_title = ""
-                        a_el = None
-                        try:
-                            a_el = row.find_element(By.XPATH, ".//td[1]//a[@href]")
-                            version_title = (a_el.text or "").strip()
-                            if not version_title:
-                                version_title = (a_el.get_attribute("aria-label") or a_el.get_attribute("title") or "").strip()
-                        except Exception:
-                            pass
-                        if not version_title:
-                            try:
-                                version_title = row.find_element(By.XPATH, ".//td[1]//div").text.strip()
-                            except Exception:
-                                try:
-                                    version_title = row.find_element(By.XPATH, ".//td[1]").text.strip()
-                                except Exception:
-                                    version_title = ""
-
-                        # --- Artikelnummer (ONLY if present in header) ---
-                        article_number = None
-                        try:
-                            article_number = self._artikelnummer_from_row(row)
-                            if article_number:
-                                self.logger.info(f"[row {idx+1}] Artikelnummer: {article_number}")
-                            else:
-                                self.logger.info(f"[row {idx+1}] Artikelnummer: (not present)")
-                        except Exception:
-                            self.logger.debug(f"[row {idx+1}] Artikelnummer extraction skipped/failed silently")
-
-                        # PRE-CLICK DB SKIP: use the row's link href canonicalized
-                        variant_href = None
-                        try:
-                            link_for_check = a_el or row.find_element(By.XPATH, ".//td[1]//a[@href]")
-                            href = (link_for_check.get_attribute("href") or "").strip()
-                            if href.startswith("/"):
-                                href = f"https://wilo.com{href}"
-                            variant_href = self._canonical_url(href) if href else None
-                        except Exception:
-                            variant_href = None
-
-                        if variant_href and self.db_is_scraped(variant_href):
-                            self.logger.info(f"🟡 Already scraped (DB): {variant_href} — skipping row {idx+1}")
-                            # Mark as success to move to next variant
-                            variant_success = True
-                            break  # Break retry loop, move to next variant
-
-                        # Open the variant detail page
-                        try:
-                            link = a_el or row.find_element(By.XPATH, ".//td[1]//a[@href]")
-                            driver.execute_script("arguments[0].scrollIntoView({block:'center'});", link)
-                            time.sleep(0.2)
-                            
-                            # Add timeout protection for click
-                            try:
-                                WebDriverWait(driver, 5).until(EC.element_to_be_clickable(link))
-                                driver.execute_script("arguments[0].click();", link)
-                            except TimeoutException:
-                                self.logger.warning(f"Click timeout for row {idx+1}, trying direct JavaScript click")
-                                driver.execute_script("arguments[0].click();", link)
-                                
-                        except Exception as e:
-                            self.logger.warning(f"Failed to click version row {idx+1}: {e}")
-                            
-                            # Check if driver died during click
-                            try:
-                                _ = driver.current_url
-                            except Exception as driver_error:
-                                self.logger.error(f"Driver died during click: {driver_error}")
-                                raise WebDriverException(f"Driver connection lost: {driver_error}")
-                            
-                            # Click failed but driver alive - skip this variant
-                            failed_extractions.append({'index': idx + 1, 'error': f"Click failed: {e}"})
-                            break  # Break retry loop, move to next variant
-
-                        time.sleep(3)
-                        self.browser_manager.take_screenshot(f"version_{idx+1}_detail.png")
-
-                        # Get fresh driver after navigation
-                        driver = self.browser_manager.get_driver()
-
-                        # Sanity check: ensure we didn't hop to another product family (relaxed)
-                        try:
-                            h1_now = driver.find_element(By.TAG_NAME, "h1").text.strip()
-                            if not self._is_same_family_h1(product_h1, h1_now):
-                                self.logger.warning(
-                                    f"Variant page H1 '{h1_now}' seems unrelated to '{product_h1}'. Recovering..."
-                                )
-                                self._return_to_versions_tab(base_product_url, product_h1)
-                                break  # Break retry loop, move to next variant
-                        except Exception:
-                            h1_now = ""
-
-                        # Final fallback for empty version title: use variant page H1
-                        if not version_title:
-                            version_title = h1_now or "Variant"
-
-                        # ---- Variant canonical URL (current page, no query) ----
-                        try:
-                            variant_url = self._canonical_url(driver.current_url)
-                        except Exception:
-                            variant_url = driver.current_url
-
-                        # ---- In-run de-dup by (family + url) ----
-                        dedupe_key = (self._normalize(product_h1), variant_url)
-                        if dedupe_key in self._variant_seen:
-                            self.logger.info(f"🔁 Duplicate variant (in-run) detected, skipping: {variant_url}")
-                            self._return_to_versions_tab(base_product_url, product_h1)
-                            variant_success = True  # Mark as success
-                            break  # Break retry loop, move to next variant
-                        self._variant_seen.add(dedupe_key)
-
-                        # a) Datenblatt (tables)
-                        version_tables = self._extract_technical_tables_from_current_page()
-                        # b) Bestellinformation (weight)
-                        weight_kg = self._extract_weight_from_bestellinformation()
-
-                        base_desc = self.build_full_description(short_description, advantages, long_description, version_tables, real_product_name)
-
-                        # Get the applied filter from card_data or use empty string
-                        applied_filter = card_data.get('applied_filter', '') or ''
-
-                        prepend_line = (
-                            f"<p><strong>Wilo - ({applied_filter}) - {version_title}</strong></p>"
-                            if applied_filter else f"<p><strong>Wilo - {version_title}</strong></p>"
-                        )
-                        full_desc = f"{prepend_line}\n{base_desc}"
-                        product_name = f"Wilo - ({applied_filter}) - {version_title}" if applied_filter else f"Wilo - {version_title}"
-
-                        variant_index = idx + 1
-                        variant_product = {
-                            'id': f"catalog_{card_data['card_index']+1}_{variant_index}_{int(time.time())}",
-                            'name': product_name,
-                            'category': 'Industrie Heizung',
-                            'subcategory': 'Heizungspumpen',
-                            'source': 'catalog',
-                            'card_image_url': card_data['card_image_url'],
-                            'product_images': media_items['images'],
-                            'product_videos': media_items['videos'],
-                            'all_media': media_items['all_media'],
-                            'short_description': short_description,
-                            'advantages': advantages,
-                            'long_description': long_description,
-                            'full_description': full_desc,
-                            'technical_specifications': version_tables,
-                            'product_url': driver.current_url,
-                            'extracted_at': time.strftime('%Y-%m-%d %H:%M:%S'),
-                            'specifications': {
-                                'brand': 'Wilo',
-                                'series': real_product_name,
-                                'application': 'Industrie Heizung',
-                                'type': 'Heizungspumpe',
-                            },
-                            'price': 'Price on request',
-                            'currency': 'EUR',
-                            'country': 'Germany',
-                            'status': 'Catalog Product - Real Extraction',
-                            'weight_kg': weight_kg if weight_kg is not None else None,
-                            'article_number': article_number,
-                            'card_index': int(card_data['card_index']),
-                            'variant_index': variant_index,
-                        }
-
-                        # ---- Shopify SKU wiring ----
-                        sku_fallback = f"{real_product_name}-{variant_index}"
-                        sku = self._make_sku(article_number, sku_fallback)
-                        variant_product['sku'] = sku
-                        variant_product['shopify'] = {'sku': sku}
-
-                        # Persist in DB so we never re-scrape this variant
-                        self.db_mark_scraped(
-                            variant_url=variant_url,
-                            product_h1=product_h1,
-                            version_title=version_title,
-                            article_number=article_number,
-                            sku=sku,
-                        )
-
-                        variant_products.append(variant_product)
-                        successfully_extracted += 1
-                        self.logger.info(
-                            f"✅ Version extracted: {product_name} | weight_kg={weight_kg} | artikelnummer={article_number}"
-                        )
-
-                        # Always return to the correct product page and re-open the versions tab
-                        self._return_to_versions_tab(base_product_url, product_h1)
-                        
-                        # Mark as successful and break retry loop
-                        variant_success = True
-                        break
-
-                    except WebDriverException as e:
-                        if self._is_fatal_driver_error(e):
-                            self.logger.error(f"💥 Fatal driver error on variant {idx+1}, attempt {retry_count+1}/{max_retries}")
-                            retry_count += 1
-                            
-                            if retry_count < max_retries:
-                                self.logger.info(f"Attempting recovery (attempt {retry_count+1})...")
-                                try:
-                                    self._hard_driver_recover()
-                                    
-                                    # CRITICAL: Get fresh driver after recovery
-                                    driver = self.browser_manager.get_driver()
-                                    
-                                    self._ensure_on_product_page(base_product_url, product_h1)
-                                    self._open_any_tab_that_reveals_versions()
-                                    self._wait_for_versions_table()
-                                    continue  # Retry this variant
-                                except Exception as recover_error:
-                                    self.logger.error(f"Recovery failed: {recover_error}")
-                            else:
-                                self.logger.error(f"Max retries reached for variant {idx+1}, skipping...")
-                                failed_extractions.append({'index': idx + 1, 'error': str(e)})
-                                break
-                        else:
-                            # Non-fatal WebDriver error - just raise it
-                            raise
-                            
-                    except Exception as e:
-                        self.logger.error(f"❌ Variant {idx+1}/{total_rows} extraction failed: {e}")
-                        failed_extractions.append({'index': idx + 1, 'error': str(e)})
-                        retry_count += 1
-                        
-                        if retry_count >= max_retries:
-                            self.logger.warning(f"Max retries reached for variant {idx+1} after general exception")
-                            # Try to recover page state before moving to next variant
-                            try:
-                                driver = self.browser_manager.get_driver()
-                                self._ensure_on_product_page(base_product_url, product_h1)
-                                self._open_any_tab_that_reveals_versions()
-                                self._wait_for_versions_table()
-                            except Exception:
-                                pass
-                            break
-                        else:
-                            # Still have retries left - wait a bit and try again
-                            time.sleep(2)
-                            continue
-
-
-            # finished this product; clear variant checkpoint to card-level (kept for dev)
-            self._save_resume_state(phase="card", card_index=int(card_data['card_index']))
-
-            # Final validation
-            self.logger.info("="*70)
-            self.logger.info("VARIANT EXTRACTION COMPLETE:")
-            self.logger.info(f"  Total variants in table: {total_rows}")
-            self.logger.info(f"  Successfully extracted: {successfully_extracted}")
-            self.logger.info(f"  Failed extractions: {len(failed_extractions)}")
+                # Proactive stability check
+                self._check_and_restart_if_needed()
+                
+                # Ensure driver alive
+                self._ensure_driver_alive(f"variant {idx+1}")
+                
+                # Process variant with cached rows
+                success = self._process_single_variant_optimized(
+                    idx, total_rows, card_data,
+                    base_product_url, product_h1, real_product_name,
+                    media_items, short_description, advantages, long_description,
+                    variant_products, failed_extractions
+                )
+                
+                if success:
+                    successfully_extracted += 1
+                    self._variants_processed_since_restart += 1
             
-            if failed_extractions:
-                self.logger.warning("⚠️  Some variants failed:")
-                for fail in failed_extractions[:5]:
-                    self.logger.warning(f"    Variant {fail['index']}: {fail['error']}")
+            # Log statistics
+            self._log_extraction_statistics(total_rows, successfully_extracted, failed_extractions)
             
-            success_rate = (successfully_extracted / total_rows * 100) if total_rows > 0 else 0
-            
-            if success_rate >= 95:
-                self.logger.info(f"✅ Excellent: {success_rate:.1f}% success rate")
-            elif success_rate >= 80:
-                self.logger.warning(f"⚠️  Good: {success_rate:.1f}% success rate")
-            else:
-                self.logger.error(f"❌ Low: {success_rate:.1f}% success rate - investigate!")
-            
-            self.logger.info("="*70)
+            # Clear cache after product complete
+            self._clear_row_cache()
             
             return variant_products
-
+            
         except Exception as e:
             self.logger.error(f"Failed to extract product details: {e}")
+            self._clear_row_cache()
             return None
-
 
     # ----------------------------- URL helpers -----------------------------
     def _canonical_url(self, url: str) -> str:
@@ -1954,13 +1733,32 @@ class WiloCatalogScraper:
 
     def _collect_all_rows_by_scrolling(self):
         """
-        Collect ALL variant rows by scrolling until no new rows appear.
+        Collect ALL variant rows by scrolling - OPTIMIZED with caching.
         Returns: list of row elements
         """
         driver = self.browser_manager.get_driver()
-        self.logger.info("📜 Starting complete row collection with scrolling...")
+        current_url = driver.current_url
         
-        # Find the scrollable container (tbody or its parent)
+        # CHECK CACHE FIRST - avoid re-scrolling!
+        if (self._cached_rows and 
+            self._cached_rows_product_url and 
+            self._cached_rows_product_url in current_url):
+            
+            # Verify cached rows are still valid
+            try:
+                # Quick check: are the cached row elements still attached to DOM?
+                if len(self._cached_rows) > 0:
+                    _ = self._cached_rows[0].is_displayed()  # Will throw if stale
+                    
+                    self.logger.info(f"✅ Using CACHED rows: {len(self._cached_rows)} rows (no scrolling needed)")
+                    return self._cached_rows
+            except:
+                # Cache is stale, need to re-collect
+                self.logger.debug("Cache stale, re-collecting rows...")
+        
+        # Cache miss or stale - do the full scroll collection
+        self.logger.info("📜 Collecting variant rows with scrolling (cache miss)...")
+        
         tbody_xpath = (
             "//th[contains(translate(normalize-space(.),"
             " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'produktbezeichnung')]"
@@ -1975,7 +1773,7 @@ class WiloCatalogScraper:
             self.logger.error(f"Could not find tbody: {e}")
             return []
         
-        # Find scrollable parent (might be tbody itself or a wrapper div)
+        # Find scrollable parent
         scrollable = tbody
         try:
             parent = driver.execute_script("""
@@ -2020,27 +1818,27 @@ class WiloCatalogScraper:
                 no_change_count = 0
                 previous_row_count = current_count
             
-            # Scroll down inside the container
+            # Scroll strategies
             try:
-                # Method 1: Scroll the tbody/container
+                # Scroll the container
                 driver.execute_script(
                     "arguments[0].scrollTop = arguments[0].scrollHeight;",
                     scrollable
                 )
-                time.sleep(1)
+                time.sleep(0.8)  # Reduced from 1s
                 
-                # Method 2: Also scroll the last row into view
+                # Scroll last row into view
                 if current_rows:
                     last_row = current_rows[-1]
                     driver.execute_script(
                         "arguments[0].scrollIntoView({behavior: 'smooth', block: 'end'});",
                         last_row
                     )
-                    time.sleep(1)
+                    time.sleep(0.8)
                 
-                # Method 3: Page scroll as fallback
+                # Page scroll
                 driver.execute_script("window.scrollBy(0, 500);")
-                time.sleep(0.5)
+                time.sleep(0.4)
                 
             except Exception as e:
                 self.logger.warning(f"Scroll error: {e}")
@@ -2053,13 +1851,25 @@ class WiloCatalogScraper:
             f"({tbody_xpath})//tr[.//td[1]//a[@href]]"
         )
         
+        # CACHE THE RESULTS
+        self._cached_rows = all_rows
+        self._cached_rows_product_url = current_url
+        
         self.logger.info("="*70)
-        self.logger.info(f"✅ COMPLETE ROW COLLECTION FINISHED")
+        self.logger.info(f"✅ ROW COLLECTION COMPLETE (cached for reuse)")
         self.logger.info(f"   Total rows collected: {len(all_rows)}")
         self.logger.info(f"   Scroll attempts used: {scroll_attempts}")
         self.logger.info("="*70)
         
         return all_rows
+
+    def _clear_row_cache(self):
+        """Clear the row cache when moving to a new product"""
+        self._cached_rows = []
+        self._cached_rows_product_url = None
+        self.logger.debug("🗑️  Row cache cleared")
+
+
 
     def _collect_version_rows(self):
         """Wrapper for backward compatibility"""
@@ -2069,23 +1879,66 @@ class WiloCatalogScraper:
 
     def _open_produktauswahl_and_collect_rows(self):
         """
-        Open the Produktauswahl tab and return all version rows.
+        Open Produktauswahl and collect rows ONCE - returns cached rows on subsequent calls.
         Returns: list of row elements
         """
         try:
+            driver = self.browser_manager.get_driver()
+            current_url = driver.current_url
+            
+            # If we have valid cache for this product, just ensure tab is open
+            if (self._cached_rows and 
+                self._cached_rows_product_url and 
+                self._cached_rows_product_url in current_url):
+                
+                try:
+                    # Just ensure the tab is visible (no scrolling!)
+                    self._open_any_tab_that_reveals_versions()
+                    self.logger.info(f"✅ Using cached rows ({len(self._cached_rows)} variants) - no collection needed")
+                    return self._cached_rows
+                except:
+                    pass  # Fall through to re-collect
+            
+            # No cache or cache invalid - do full collection
+            self.logger.info("🔍 Opening Produktauswahl and collecting rows...")
+            
             # Open the versions tab
             self._open_any_tab_that_reveals_versions()
             
-            # Wait for the table to load
-            self._wait_for_versions_table()
+            # Wait for table (without collecting yet)
+            self._wait_for_versions_table_minimal()
             
-            # Collect and return all rows WITH SCROLLING
-            return self._collect_all_rows_by_scrolling()  # CHANGED THIS LINE
+            # Collect ALL rows WITH SCROLLING (will be cached)
+            rows = self._collect_all_rows_by_scrolling()
+            
+            return rows
             
         except Exception as e:
-            self.logger.error(f"Failed to open Produktauswahl and collect rows: {e}")
+            self.logger.error(f"Failed to open Produktauswahl: {e}")
             return []
 
+
+    def _wait_for_versions_table_minimal(self):
+        """Wait for versions table to appear - WITHOUT scrolling/loading all rows"""
+        driver = self.browser_manager.get_driver()
+        wait = WebDriverWait(driver, 15)
+        
+        tbody_candidates = (
+            "//th[contains(translate(normalize-space(.),"
+            " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'produktbezeichnung')]"
+            "/ancestor::table[1]//tbody | "
+            "//table[contains(@class,'cl-table-collapse')]//tbody | "
+            "//div[contains(@class,'tab-pane') and contains(@class,'active')]//table//tbody"
+        )
+        
+        # Just wait for tbody to exist
+        wait.until(EC.presence_of_element_located((By.XPATH, tbody_candidates)))
+        
+        # Wait for at least 1 row
+        row_xpath = "(" + tbody_candidates + ")//tr[.//td[1]//a[@href]]"
+        WebDriverWait(driver, 8).until(EC.presence_of_element_located((By.XPATH, row_xpath)))
+        
+        # NO SCROLLING HERE - just basic presence check     
 
     def _extract_technical_tables_from_current_page(self):
         """Extracts technical tables from the current page."""
@@ -2262,24 +2115,385 @@ class WiloCatalogScraper:
                 raise
 
 
+    def _process_single_variant_optimized(self, idx, total_rows, card_data,
+                                        base_product_url, product_h1, real_product_name,
+                                        media_items, short_description, advantages, long_description,
+                                        variant_products, failed_extractions):
+        """Process variant using CACHED rows - no re-scrolling"""
+        
+        max_retries = 3
+        
+        for attempt in range(max_retries):
+            try:
+                driver = self.browser_manager.get_driver()
+                
+                # Save checkpoint
+                self._save_resume_state(
+                    phase="variant",
+                    card_index=int(card_data['card_index']),
+                    variant_index=idx,
+                    base_product_url=base_product_url,
+                    product_h1=product_h1,
+                    applied_filter=card_data.get('applied_filter', '') or self._current_filter
+                )
+                
+                # Ensure on correct page
+                self._ensure_on_product_page(base_product_url, product_h1)
+                
+                # Open tab (will use cache, no scrolling)
+                self._open_any_tab_that_reveals_versions()
+                
+                # Get rows from cache (NO scrolling!)
+                rows = self._cached_rows
+                
+                if not rows or idx >= len(rows):
+                    self.logger.warning(f"Row {idx+1} not in cache, re-collecting...")
+                    self._clear_row_cache()
+                    rows = self._open_produktauswahl_and_collect_rows()
+                
+                if idx >= len(rows):
+                    self.logger.error(f"Row {idx+1} out of range ({len(rows)} rows)")
+                    return False
+                
+                row = rows[idx]
+                
+                # Extract variant details (existing logic)
+                version_title = self._extract_version_title_from_row(row, idx)
+                article_number = self._artikelnummer_from_row(row)
+                
+                if article_number:
+                    self.logger.info(f"[row {idx+1}] Artikelnummer: {article_number}")
+                
+                # Check if already scraped
+                variant_href = self._get_variant_href(row)
+                if variant_href and self.db_is_scraped(variant_href):
+                    self.logger.info(f"🟡 Already scraped (DB): {variant_href} — skipping")
+                    return True
+                
+                # Click and extract
+                success = self._click_and_extract_variant_details(
+                    row, idx, version_title, article_number, variant_href,
+                    base_product_url, product_h1, real_product_name,
+                    media_items, short_description, advantages, long_description,
+                    card_data, variant_products
+                )
+                
+                if success:
+                    return True
+                    
+            except WebDriverException as e:
+                if self._is_fatal_driver_error(e):
+                    self.logger.error(f"💥 Fatal driver error, attempt {attempt+1}")
+                    if attempt < max_retries - 1:
+                        self._restart_driver_with_context()
+                        continue
+                raise
+                
+            except Exception as e:
+                self.logger.error(f"❌ Variant {idx+1} attempt {attempt+1} failed: {e}")
+                if attempt < max_retries - 1:
+                    time.sleep(2)
+                    continue
+                else:
+                    failed_extractions.append({'index': idx + 1, 'error': str(e)})
+                    return False
+        
+        return False
+
+    def _extract_version_title_from_row(self, row, idx):
+        """Extract version title from table row"""
+        version_title = ""
+        a_el = None
+        
+        try:
+            # Try to find link in first cell
+            a_el = row.find_element(By.XPATH, ".//td[1]//a[@href]")
+            version_title = (a_el.text or "").strip()
+            
+            # If empty, try aria-label or title
+            if not version_title:
+                version_title = (
+                    a_el.get_attribute("aria-label") or 
+                    a_el.get_attribute("title") or 
+                    ""
+                ).strip()
+        except Exception:
+            pass
+        
+        # Fallback: try div/span text in first cell
+        if not version_title:
+            try:
+                version_title = row.find_element(By.XPATH, ".//td[1]//div").text.strip()
+            except Exception:
+                try:
+                    version_title = row.find_element(By.XPATH, ".//td[1]").text.strip()
+                except Exception:
+                    version_title = f"Variant {idx + 1}"
+        
+        return version_title
 
 
+    def _get_variant_href(self, row):
+        """Extract href from variant row"""
+        try:
+            link = row.find_element(By.XPATH, ".//td[1]//a[@href]")
+            href = (link.get_attribute("href") or "").strip()
+            
+            if href:
+                if href.startswith("/"):
+                    href = f"https://wilo.com{href}"
+                return self._canonical_url(href)
+        except Exception:
+            pass
+        
+        return None
+
+
+    def _click_and_extract_variant_details(self, row, idx, version_title, article_number, 
+                                        variant_href, base_product_url, product_h1, 
+                                        real_product_name, media_items, short_description, 
+                                        advantages, long_description, card_data, 
+                                        variant_products):
+        """Click row and extract full variant details"""
+        
+        try:
+            driver = self.browser_manager.get_driver()
+            
+            # Click the row
+            try:
+                link = row.find_element(By.XPATH, ".//td[1]//a[@href]")
+                driver.execute_script("arguments[0].scrollIntoView({block:'center'});", link)
+                time.sleep(0.2)
+                
+                try:
+                    WebDriverWait(driver, 5).until(EC.element_to_be_clickable(link))
+                    driver.execute_script("arguments[0].click();", link)
+                except TimeoutException:
+                    driver.execute_script("arguments[0].click();", link)
+                    
+            except Exception as e:
+                self.logger.warning(f"Failed to click row {idx+1}: {e}")
+                return False
+            
+            time.sleep(3)
+            self.browser_manager.take_screenshot(f"version_{idx+1}_detail.png")
+            
+            # Sanity check H1
+            try:
+                h1_now = driver.find_element(By.TAG_NAME, "h1").text.strip()
+                if not self._is_same_family_h1(product_h1, h1_now):
+                    self.logger.warning(f"H1 mismatch: expected '{product_h1}', got '{h1_now}'")
+                    self._return_to_versions_tab(base_product_url, product_h1)
+                    return False
+            except Exception:
+                pass
+            
+            # Get variant URL
+            try:
+                variant_url = self._canonical_url(driver.current_url)
+            except Exception:
+                variant_url = driver.current_url
+            
+            # Check in-memory dedup
+            dedupe_key = (self._normalize(product_h1), variant_url)
+            if dedupe_key in self._variant_seen:
+                self.logger.info(f"🔁 Duplicate variant (in-run), skipping: {variant_url}")
+                self._return_to_versions_tab(base_product_url, product_h1)
+                return True
+            self._variant_seen.add(dedupe_key)
+            
+            # Extract tables and weight
+            version_tables = self._extract_technical_tables_from_current_page()
+            weight_kg = self._extract_weight_from_bestellinformation()
+            
+            # Build description
+            base_desc = self.build_full_description(
+                short_description, advantages, long_description, 
+                version_tables, real_product_name
+            )
+            
+            applied_filter = card_data.get('applied_filter', '') or ''
+            
+            prepend_line = (
+                f"<p><strong>Wilo - ({applied_filter}) - {version_title}</strong></p>"
+                if applied_filter else f"<p><strong>Wilo - {version_title}</strong></p>"
+            )
+            full_desc = f"{prepend_line}\n{base_desc}"
+            product_name = (
+                f"Wilo - ({applied_filter}) - {version_title}" 
+                if applied_filter else f"Wilo - {version_title}"
+            )
+            
+            variant_index = idx + 1
+            
+            # Build variant product dict
+            variant_product = {
+                'id': f"catalog_{card_data['card_index']+1}_{variant_index}_{int(time.time())}",
+                'name': product_name,
+                'category': 'Industrie Heizung',
+                'subcategory': 'Heizungspumpen',
+                'source': 'catalog',
+                'card_image_url': card_data['card_image_url'],
+                'product_images': media_items['images'],
+                'product_videos': media_items['videos'],
+                'all_media': media_items['all_media'],
+                'short_description': short_description,
+                'advantages': advantages,
+                'long_description': long_description,
+                'full_description': full_desc,
+                'technical_specifications': version_tables,
+                'product_url': driver.current_url,
+                'extracted_at': time.strftime('%Y-%m-%d %H:%M:%S'),
+                'specifications': {
+                    'brand': 'Wilo',
+                    'series': real_product_name,
+                    'application': 'Industrie Heizung',
+                    'type': 'Heizungspumpe',
+                },
+                'price': 'Price on request',
+                'currency': 'EUR',
+                'country': 'Germany',
+                'status': 'Catalog Product - Real Extraction',
+                'weight_kg': weight_kg,
+                'article_number': article_number,
+                'card_index': int(card_data['card_index']),
+                'variant_index': variant_index,
+            }
+            
+            # Generate SKU
+            sku_fallback = f"{real_product_name}-{variant_index}"
+            sku = self._make_sku(article_number, sku_fallback)
+            variant_product['sku'] = sku
+            variant_product['shopify'] = {'sku': sku}
+            
+            # Save to DB
+            self.db_mark_scraped(
+                variant_url=variant_url,
+                product_h1=product_h1,
+                version_title=version_title,
+                article_number=article_number,
+                sku=sku,
+            )
+            
+            # Add to results
+            variant_products.append(variant_product)
+            
+            self.logger.info(
+                f"✅ Version extracted: {product_name} | "
+                f"weight_kg={weight_kg} | artikelnummer={article_number}"
+            )
+            
+            # Return to versions tab (uses cache, no scrolling)
+            self._return_to_versions_tab(base_product_url, product_h1)
+            
+            return True
+            
+        except Exception as e:
+            self.logger.error(f"Error extracting variant {idx+1}: {e}")
+            
+            # Try to return to versions tab
+            try:
+                self._return_to_versions_tab(base_product_url, product_h1)
+            except:
+                pass
+            
+            return False
+
+
+    def _handle_single_product(self, driver, card_data, real_product_name, product_h1,
+                            media_items, short_description, advantages, long_description):
+        """Handle products with no variants"""
+        
+        table_data = self._extract_technical_tables_from_current_page()
+        base_desc = self.build_full_description(
+            short_description, advantages, long_description, table_data, real_product_name
+        )
+        
+        product = {
+            'id': f"catalog_{card_data['card_index']+1}_{int(time.time())}",
+            'name': real_product_name,
+            'category': 'Industrie Heizung',
+            'subcategory': 'Heizungspumpen',
+            'source': 'catalog',
+            'card_image_url': card_data['card_image_url'],
+            'product_images': media_items['images'],
+            'product_videos': media_items['videos'],
+            'all_media': media_items['all_media'],
+            'short_description': short_description,
+            'advantages': advantages,
+            'long_description': long_description,
+            'full_description': base_desc,
+            'technical_specifications': table_data,
+            'product_url': driver.current_url,
+            'extracted_at': time.strftime('%Y-%m-%d %H:%M:%S'),
+            'specifications': {
+                'brand': 'Wilo',
+                'series': real_product_name,
+                'application': 'Industrie Heizung',
+                'type': 'Heizungspumpe',
+            },
+            'price': 'Price on request',
+            'currency': 'EUR',
+            'country': 'Germany',
+            'status': 'Catalog Product - Real Extraction',
+            'weight_kg': None,
+        }
+        
+        # Mark in DB
+        canonical_current = self._canonical_url(driver.current_url)
+        self.db_mark_scraped(
+            variant_url=canonical_current,
+            product_h1=product_h1,
+            version_title=real_product_name,
+            article_number=None,
+            sku=None,
+        )
+        
+        return product
+
+
+    def _log_extraction_statistics(self, total, success, failed):
+        """Log final extraction statistics"""
+        
+        self.logger.info("="*70)
+        self.logger.info("VARIANT EXTRACTION COMPLETE:")
+        self.logger.info(f"  Total variants: {total}")
+        self.logger.info(f"  Successfully extracted: {success}")
+        self.logger.info(f"  Failed: {len(failed)}")
+        
+        if failed:
+            self.logger.warning("⚠️  Failed variants:")
+            for f in failed[:10]:  # Show first 10
+                self.logger.warning(f"    Variant {f['index']}: {f['error']}")
+        
+        success_rate = (success / total * 100) if total > 0 else 0
+        
+        if success_rate >= 95:
+            self.logger.info(f"✅ Excellent: {success_rate:.1f}% success rate")
+        elif success_rate >= 80:
+            self.logger.warning(f"⚠️  Good: {success_rate:.1f}% success rate")
+        else:
+            self.logger.error(f"❌ Low: {success_rate:.1f}% success rate")
+        
+        self.logger.info("="*70)
 
 
     def _return_to_versions_tab(self, product_url: str, expected_h1: str):
-        """Return from a variant detail page to the product's versions list reliably."""
+        """Return to versions tab - WITHOUT re-scrolling (uses cache)"""
         driver = self.browser_manager.get_driver()
-        # Try a single back; if it doesn't land on the right product, navigate directly.
+        
+        # Try back button first
         try:
             driver.back()
             self._wait_for_h1_text(expected_h1)
         except Exception:
             driver.get(product_url)
             self._wait_for_h1_text(expected_h1)
-
-        # Always reopen the versions tab & wait for the table we want
+        
+        # Open versions tab (will use cached rows, no scrolling!)
         self._open_any_tab_that_reveals_versions()
-        self._wait_for_versions_table()
+        
+        # NO _wait_for_versions_table() call here! Cache is already valid.
 
     # ----------------------------- Media & Text Extractors -----------------------------
     def extract_all_media(self):
