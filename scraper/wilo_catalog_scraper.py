@@ -58,6 +58,10 @@ class WiloCatalogScraper:
         self.browser_manager = BrowserManager(settings)        
         self.logger = get_logger(__name__)
         self.is_running = False
+
+
+
+
         
         # Pause/Resume support
         self._paused = False
@@ -73,6 +77,11 @@ class WiloCatalogScraper:
         self.current_catalog_url = "https://wilo.com/de/de/Katalog/de/anwendung/industrie/heizung/heizung"
         self.catalog_url = self.current_catalog_url  # Alias for compatibility
         self.filter_text = getattr(settings, "catalog_filter_text", "").strip() or ""
+
+
+        # NEW: Stability counters
+        self._variants_processed_since_restart = 0
+        self._max_variants_before_restart = 25  # Restart Chrome every 25 variants
 
         # Optional listing-page filter text (for single-catalog backward compatibility only)
         self._current_filter = ""  # ADD THIS LINE
@@ -171,30 +180,54 @@ class WiloCatalogScraper:
         return self._db_conn
 
     def _db_init(self):
+        """Initialize database with CORRECT schema"""
         try:
             conn = self._db_connect()
             cur = conn.cursor()
-            cur.execute(
-                """
-                CREATE TABLE IF NOT EXISTS scraped_variants (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    variant_url TEXT UNIQUE,
-                    product_h1 TEXT,
-                    version_title TEXT,
-                    article_number TEXT,
-                    sku TEXT,
-                    scraped_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                    uploaded INTEGER DEFAULT 0,
-                    shopify_product_id TEXT
-                );
-                """
-            )
+            
+            # Check if table exists
+            cur.execute("""
+                SELECT name FROM sqlite_master 
+                WHERE type='table' AND name='scraped_variants'
+            """)
+            table_exists = cur.fetchone()
+            
+            if not table_exists:
+                # Create new table with correct schema
+                cur.execute("""
+                    CREATE TABLE scraped_variants (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        variant_url TEXT UNIQUE,
+                        product_h1 TEXT,
+                        version_title TEXT,
+                        article_number TEXT,
+                        sku TEXT,
+                        scraped_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                        uploaded INTEGER DEFAULT 0,
+                        shopify_product_id TEXT
+                    );
+                """)
+                self.logger.info("✅ Created scraped_variants table with correct schema")
+            else:
+                # Verify schema and add missing columns if needed
+                cur.execute("PRAGMA table_info(scraped_variants)")
+                columns = {row[1] for row in cur.fetchall()}
+                
+                if 'version_title' not in columns:
+                    self.logger.warning("⚠️  Adding missing version_title column")
+                    cur.execute("ALTER TABLE scraped_variants ADD COLUMN version_title TEXT")
+            
+            # Create indexes
             cur.execute("CREATE INDEX IF NOT EXISTS idx_scraped_variants_sku ON scraped_variants(sku);")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_scraped_variants_article ON scraped_variants(article_number);")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_scraped_variants_uploaded ON scraped_variants(uploaded);")
+            
             conn.commit()
+            self.logger.info("✅ Database initialized successfully")
+            
         except Exception as e:
-            self.logger.error(f"DB init failed: {e}")
+            self.logger.error(f"❌ DB init failed: {e}")
+
 
     def db_is_scraped(self, variant_url: str) -> bool:
         """Return True if this canonical variant URL is already recorded."""
@@ -350,6 +383,99 @@ class WiloCatalogScraper:
                 self.browser_manager.take_screenshot("recovery_filter_failed.png")
         
         self.logger.info("✅ Hard driver recovery complete")
+
+
+    def _is_driver_alive(self) -> bool:
+        """Check if driver is responsive"""
+        try:
+            driver = self.browser_manager.get_driver()
+            _ = driver.current_url
+            _ = driver.title
+            return True
+        except Exception as e:
+            self.logger.warning(f"Driver health check failed: {e}")
+            return False
+
+    def _ensure_driver_alive(self, context="operation"):
+        """Ensure driver is alive before critical operations"""
+        if not self._is_driver_alive():
+            self.logger.error(f"💀 Driver is dead before {context}, forcing restart...")
+            self._restart_driver_with_context()
+
+    def _restart_driver_with_context(self):
+        """Restart driver and restore full context (catalog + filter + product page)"""
+        self.logger.info("🔄 Starting driver restart with context restoration...")
+        
+        # Save current state
+        resume_state = self._resume_state.copy() if self._resume_state else {}
+        
+        try:
+            # Step 1: Quit existing browser
+            try:
+                self.browser_manager.quit()
+            except:
+                pass
+            time.sleep(3)
+            
+            # Step 2: Setup fresh driver
+            if not self.browser_manager.setup_driver():
+                raise RuntimeError("Failed to restart Chrome")
+            
+            # Step 3: Get fresh driver
+            driver = self.browser_manager.get_driver()
+            
+            # Step 4: Restore catalog page
+            catalog_url = resume_state.get('catalog_url', self.current_catalog_url)
+            self.logger.info(f"📍 Navigating to catalog: {catalog_url}")
+            driver.get(catalog_url)
+            time.sleep(5)
+            
+            # Step 5: Re-apply filter
+            filter_to_apply = resume_state.get('applied_filter', '') or self._current_filter
+            if filter_to_apply:
+                self.logger.info(f"🔧 Restoring filter: {filter_to_apply}")
+                try:
+                    self._apply_filter_on_listing(filter_to_apply)
+                    time.sleep(2)
+                except Exception as e:
+                    self.logger.error(f"Filter restoration failed: {e}")
+            
+            # Step 6: If we were in middle of variants, restore product page
+            if resume_state.get('phase') == 'variant':
+                base_url = resume_state.get('base_product_url')
+                product_h1 = resume_state.get('product_h1')
+                
+                if base_url and product_h1:
+                    self.logger.info(f"📄 Restoring product page: {base_url}")
+                    driver.get(base_url)
+                    time.sleep(3)
+                    
+                    # Open versions tab
+                    try:
+                        self._open_any_tab_that_reveals_versions()
+                        self._wait_for_versions_table()
+                        self.logger.info("✅ Product page and versions table restored")
+                    except Exception as e:
+                        self.logger.warning(f"Could not restore versions tab: {e}")
+            
+            # Reset counter
+            self._variants_processed_since_restart = 0
+            
+            self.logger.info("✅ Driver restart with context complete")
+            self.browser_manager.take_screenshot("driver_restart_success.png")
+            
+        except Exception as e:
+            self.logger.error(f"❌ Driver restart failed: {e}")
+            raise
+
+    def _check_and_restart_if_needed(self):
+        """Check if we should proactively restart Chrome"""
+        if self._variants_processed_since_restart >= self._max_variants_before_restart:
+            self.logger.info(
+                f"🔄 Proactive restart: Processed {self._variants_processed_since_restart} variants, "
+                f"restarting Chrome to maintain stability..."
+            )
+            self._restart_driver_with_context()
 
 
     # ----------------------------- Versions table helpers -----------------------------
@@ -1121,8 +1247,8 @@ class WiloCatalogScraper:
     def extract_product_page_details(self, card_data):
         """Per-variant extraction including 'Bestellinformation' weight and version-specific tables."""
         try:
+            self._ensure_driver_alive("product page extraction")
             driver = self.browser_manager.get_driver()
-
             # Get real product name from H1 (but exclude it from the final description)
             try:
                 h1_element = driver.find_element(By.XPATH, "//h1[@class='m-0']")
@@ -1826,163 +1952,120 @@ class WiloCatalogScraper:
         row_xpath = "(" + body_candidates + ")//tr[.//td[1]//a[@href] or @role='button']"
         WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.XPATH, row_xpath)))
 
-    def _collect_version_rows(self):
+    def _collect_all_rows_by_scrolling(self):
         """
-        Collect version <tr> rows with comprehensive detection and validation.
+        Collect ALL variant rows by scrolling until no new rows appear.
         Returns: list of row elements
         """
         driver = self.browser_manager.get_driver()
+        self.logger.info("📜 Starting complete row collection with scrolling...")
+        
+        # Find the scrollable container (tbody or its parent)
+        tbody_xpath = (
+            "//th[contains(translate(normalize-space(.),"
+            " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'produktbezeichnung')]"
+            "/ancestor::table[1]//tbody | "
+            "//table[contains(@class,'cl-table-collapse')]//tbody | "
+            "//div[contains(@class,'tab-pane') and contains(@class,'active')]//table//tbody"
+        )
         
         try:
-
-
-            try:
-                driver.current_url
-            except Exception as e:
-                self.logger.error(f"Driver not responsive in _collect_version_rows: {e}")
-                return []
-            # Find all plausible tbody containers
-            tbodies = driver.find_elements(
-                By.XPATH,
-                "//th[contains(translate(normalize-space(.),"
-                " 'ÄÖÜABCDEFGHIJKLMNOPQRSTUVWXYZ', 'äöüabcdefghijklmnopqrstuvwxyz'), 'produktbezeichnung')]"
-                "/ancestor::table[1]//tbody | "
-                "//table[contains(@class,'cl-table-collapse')]//tbody | "
-                "//div[contains(@class,'tab-pane') and contains(@class,'active')]//table//tbody"
-            )
-            
-            if not tbodies:
-                self.logger.warning("No tbody elements found")
-                return []
-            
-            all_rows = []
-            stats = {
-                'total_trs': 0,
-                'rows_with_links': 0,
-                'rows_without_links': 0,
-                'skipped_rows': []
-            }
-            
-            for tb_idx, tb in enumerate(tbodies):
-                # Get ALL <tr> rows in this tbody
-                all_trs = tb.find_elements(By.XPATH, "./tr")
-                stats['total_trs'] += len(all_trs)
-                
-                self.logger.info(f"Tbody #{tb_idx+1}: Found {len(all_trs)} total <tr> rows")
-                
-                for row_idx, row in enumerate(all_trs):
-                    try:
-                        # Strategy 1: Check if first cell has a link
-                        first_cell_link = None
-                        try:
-                            first_cell_link = row.find_element(By.XPATH, ".//td[1]//a[@href]")
-                        except:
-                            pass
-                        
-                        # Strategy 2: Check if ANY cell has a link with variant-like characteristics
-                        if not first_cell_link:
-                            try:
-                                # Look for links anywhere in the row
-                                all_links = row.find_elements(By.XPATH, ".//a[@href]")
-                                
-                                for link in all_links:
-                                    href = link.get_attribute('href') or ''
-                                    # Check if link looks like a product/variant link
-                                    if any(keyword in href.lower() for keyword in ['/produkt', '/product', 'wilo']):
-                                        first_cell_link = link
-                                        self.logger.info(f"  Row {row_idx+1}: Found link in alternate cell")
-                                        break
-                            except:
-                                pass
-                        
-                        # Strategy 3: Check if row is clickable itself
-                        if not first_cell_link:
-                            try:
-                                # Some rows might be clickable via data attributes or onclick
-                                onclick = row.get_attribute('onclick')
-                                data_href = row.get_attribute('data-href')
-                                
-                                if onclick or data_href:
-                                    all_rows.append(row)
-                                    stats['rows_with_links'] += 1
-                                    self.logger.info(f"  Row {row_idx+1}: Clickable row (via attribute)")
-                                    continue
-                            except:
-                                pass
-                        
-                        # If we found a link, add the row
-                        if first_cell_link:
-                            all_rows.append(row)
-                            stats['rows_with_links'] += 1
-                            
-                            # Log the variant name for debugging
-                            try:
-                                variant_name = first_cell_link.text.strip()
-                                if variant_name:
-                                    self.logger.debug(f"  Row {row_idx+1}: {variant_name[:50]}")
-                            except:
-                                pass
-                        else:
-                            # Row without link - might be header or separator
-                            row_text = row.text.strip()
-                            
-                            # Skip if it's clearly a header row (has <th> elements)
-                            th_count = len(row.find_elements(By.XPATH, ".//th"))
-                            if th_count > 0:
-                                self.logger.debug(f"  Row {row_idx+1}: Skipped (header row)")
-                                continue
-                            
-                            # Skip if empty
-                            if not row_text:
-                                self.logger.debug(f"  Row {row_idx+1}: Skipped (empty)")
-                                continue
-                            
-                            # Log rows we're skipping
-                            stats['rows_without_links'] += 1
-                            stats['skipped_rows'].append({
-                                'index': row_idx + 1,
-                                'text': row_text[:100]
-                            })
-                            self.logger.warning(f"  Row {row_idx+1}: NO LINK - Text: {row_text[:100]}")
-                            
-                    except Exception as e:
-                        self.logger.error(f"  Row {row_idx+1}: Error processing: {e}")
-                        continue
-            
-            # Log final statistics
-            self.logger.info("="*70)
-            self.logger.info("VARIANT ROW COLLECTION STATISTICS:")
-            self.logger.info(f"  Total <tr> rows found: {stats['total_trs']}")
-            self.logger.info(f"  Rows with links (collected): {stats['rows_with_links']}")
-            self.logger.info(f"  Rows without links (skipped): {stats['rows_without_links']}")
-            
-            if stats['skipped_rows']:
-                self.logger.warning(f"⚠️  MISSING VARIANTS? {len(stats['skipped_rows'])} rows had no links:")
-                for skipped in stats['skipped_rows'][:5]:  # Show first 5
-                    self.logger.warning(f"    Row {skipped['index']}: {skipped['text']}")
-            
-            # Validation check
-            if stats['rows_without_links'] > 0:
-                coverage = (stats['rows_with_links'] / stats['total_trs'] * 100) if stats['total_trs'] > 0 else 0
-                self.logger.warning(f"⚠️  Coverage: {coverage:.1f}% ({stats['rows_with_links']}/{stats['total_trs']} rows)")
-                
-                if coverage < 80:
-                    self.logger.error("❌ LOW COVERAGE! May be missing variants!")
-            else:
-                self.logger.info(f"✅ 100% Coverage: All {stats['total_trs']} rows collected")
-            
-            self.logger.info("="*70)
-            
-            return all_rows
-            
+            tbody = driver.find_element(By.XPATH, tbody_xpath)
         except Exception as e:
-            self.logger.error(f"Failed to collect version rows: {e}")
-
-            try:
-                driver.current_url
-            except:
-                self.logger.error("Driver is dead - cannot collect rows")
+            self.logger.error(f"Could not find tbody: {e}")
             return []
+        
+        # Find scrollable parent (might be tbody itself or a wrapper div)
+        scrollable = tbody
+        try:
+            parent = driver.execute_script("""
+                let el = arguments[0];
+                while (el) {
+                    let style = window.getComputedStyle(el);
+                    if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
+                        return el;
+                    }
+                    el = el.parentElement;
+                }
+                return arguments[0];
+            """, tbody)
+            if parent:
+                scrollable = parent
+        except:
+            pass
+        
+        previous_row_count = 0
+        no_change_count = 0
+        max_no_change = 3
+        scroll_attempts = 0
+        max_scroll_attempts = 50
+        
+        while scroll_attempts < max_scroll_attempts:
+            # Count current rows
+            current_rows = driver.find_elements(
+                By.XPATH,
+                f"({tbody_xpath})//tr[.//td[1]//a[@href]]"
+            )
+            current_count = len(current_rows)
+            
+            self.logger.info(f"📊 Scroll attempt {scroll_attempts + 1}: Found {current_count} rows")
+            
+            # Check if new rows appeared
+            if current_count == previous_row_count:
+                no_change_count += 1
+                if no_change_count >= max_no_change:
+                    self.logger.info(f"✅ No new rows after {max_no_change} attempts, collection complete")
+                    break
+            else:
+                no_change_count = 0
+                previous_row_count = current_count
+            
+            # Scroll down inside the container
+            try:
+                # Method 1: Scroll the tbody/container
+                driver.execute_script(
+                    "arguments[0].scrollTop = arguments[0].scrollHeight;",
+                    scrollable
+                )
+                time.sleep(1)
+                
+                # Method 2: Also scroll the last row into view
+                if current_rows:
+                    last_row = current_rows[-1]
+                    driver.execute_script(
+                        "arguments[0].scrollIntoView({behavior: 'smooth', block: 'end'});",
+                        last_row
+                    )
+                    time.sleep(1)
+                
+                # Method 3: Page scroll as fallback
+                driver.execute_script("window.scrollBy(0, 500);")
+                time.sleep(0.5)
+                
+            except Exception as e:
+                self.logger.warning(f"Scroll error: {e}")
+            
+            scroll_attempts += 1
+        
+        # Final collection
+        all_rows = driver.find_elements(
+            By.XPATH,
+            f"({tbody_xpath})//tr[.//td[1]//a[@href]]"
+        )
+        
+        self.logger.info("="*70)
+        self.logger.info(f"✅ COMPLETE ROW COLLECTION FINISHED")
+        self.logger.info(f"   Total rows collected: {len(all_rows)}")
+        self.logger.info(f"   Scroll attempts used: {scroll_attempts}")
+        self.logger.info("="*70)
+        
+        return all_rows
+
+    def _collect_version_rows(self):
+        """Wrapper for backward compatibility"""
+        return self._collect_all_rows_by_scrolling()
+
+
 
     def _open_produktauswahl_and_collect_rows(self):
         """
@@ -1996,8 +2079,8 @@ class WiloCatalogScraper:
             # Wait for the table to load
             self._wait_for_versions_table()
             
-            # Collect and return all rows
-            return self._collect_version_rows()
+            # Collect and return all rows WITH SCROLLING
+            return self._collect_all_rows_by_scrolling()  # CHANGED THIS LINE
             
         except Exception as e:
             self.logger.error(f"Failed to open Produktauswahl and collect rows: {e}")
