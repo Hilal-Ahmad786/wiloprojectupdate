@@ -1,132 +1,95 @@
 """
-Product data extraction logic
+Product Extractor - Extract card data from catalog listings
 """
-
 from selenium.webdriver.common.by import By
 from utils.logger import get_logger
-from datetime import datetime
-from typing import Dict, Optional
+
 
 class ProductExtractor:
-    """Extracts product data from product pages"""
+    """Extract product data from catalog cards"""
     
-    def __init__(self, settings):
-        self.settings = settings
+    def __init__(self, driver):
+        self.driver = driver
         self.logger = get_logger(__name__)
     
-    def extract_product_data(self, driver, category: str, country: str) -> Optional[Dict]:
-        """Extract product data from current page"""
+    def extract_card_data(self, card, index: int) -> dict:
+        """
+        Extract basic data from product card
+        
+        Args:
+            card: WebElement for card
+            index: Card index
+            
+        Returns:
+            dict with card data
+        """
         try:
-            data = {
-                'category': category,
-                'country': country,
-                'scraped_at': datetime.now().isoformat()
+            product_name = f"Product {index + 1}"
+            image_url = self._extract_card_image(card)
+            product_link = self._extract_card_link(card)
+            
+            return {
+                'name': product_name,
+                'card_image_url': image_url,
+                'product_link': product_link,
+                'card_index': index,
             }
-            
-            # Extract product name
-            try:
-                name_selectors = [
-                    "//h1", "//h2", "//*[@class='product-title']",
-                    "//*[contains(@class, 'title')]", "//*[contains(@class, 'name')]"
-                ]
-                
-                for selector in name_selectors:
-                    try:
-                        name_element = driver.find_element(By.XPATH, selector)
-                        if name_element.text.strip():
-                            data['name'] = name_element.text.strip()
-                            break
-                    except:
-                        continue
-                
-                if 'name' not in data:
-                    data['name'] = "Unknown Product"
-                    
-            except Exception as e:
-                data['name'] = "Unknown Product"
-                self.logger.warning(f"Failed to extract product name: {e}")
-            
-            # Extract specifications
-            specs = {}
-            try:
-                spec_elements = driver.find_elements(By.XPATH, "//table//tr")
-                for row in spec_elements:
-                    try:
-                        cells = row.find_elements(By.XPATH, ".//td")
-                        if len(cells) >= 2:
-                            key = cells[0].text.strip()
-                            value = cells[1].text.strip()
-                            if key and value:
-                                specs[key] = value
-                    except:
-                        continue
-            except:
-                pass
-            
-            data['specifications'] = specs
-            
-            # Extract price
-            try:
-                price_selectors = [
-                    "//*[contains(@class, 'price')]",
-                    "//*[contains(text(), '€')]",
-                    "//*[contains(text(), '$')]"
-                ]
-                
-                for selector in price_selectors:
-                    try:
-                        price_element = driver.find_element(By.XPATH, selector)
-                        if price_element.text.strip():
-                            data['price'] = price_element.text.strip()
-                            break
-                    except:
-                        continue
-                
-                if 'price' not in data:
-                    data['price'] = "Price not available"
-                    
-            except:
-                data['price'] = "Price not available"
-            
-            # Extract description
-            try:
-                desc_selectors = [
-                    "//div[@class='description']",
-                    "//*[contains(@class, 'desc')]",
-                    "//p[contains(@class, 'description')]"
-                ]
-                
-                for selector in desc_selectors:
-                    try:
-                        desc_element = driver.find_element(By.XPATH, selector)
-                        if desc_element.text.strip():
-                            data['description'] = desc_element.text.strip()
-                            break
-                    except:
-                        continue
-                
-                if 'description' not in data:
-                    data['description'] = ""
-                    
-            except:
-                data['description'] = ""
-            
-            # Extract images
-            if self.settings.scraping.download_images:
-                try:
-                    img_elements = driver.find_elements(By.XPATH, "//img[contains(@src, 'product')]")
-                    data['images'] = [
-                        img.get_attribute('src') 
-                        for img in img_elements 
-                        if img.get_attribute('src')
-                    ]
-                except:
-                    data['images'] = []
-            else:
-                data['images'] = []
-            
-            return data
-            
         except Exception as e:
-            self.logger.error(f"Failed to extract product data: {e}")
-            return None
+            self.logger.error(f"Failed to extract card data: {e}")
+            return {
+                'name': f"Product {index + 1}",
+                'card_image_url': '',
+                'product_link': '',
+                'card_index': index,
+            }
+    
+    def _extract_card_image(self, card) -> str:
+        """Extract image URL from card"""
+        try:
+            img_element = card.find_element(By.XPATH, ".//img")
+            img_src = img_element.get_attribute('src')
+            
+            if img_src:
+                if img_src.startswith('//'):
+                    return f"https:{img_src}"
+                elif img_src.startswith('/'):
+                    return f"https://wilo.com{img_src}"
+                else:
+                    return img_src
+        except:
+            self.logger.debug("Could not find image in card")
+        
+        return ""
+    
+    def _extract_card_link(self, card) -> str:
+        """Extract product link from card"""
+        link_selectors = [
+            ".//a[@class='stretched-link']",
+            ".//a[contains(@class, 'stretched')]",
+            ".//a[@href]",
+        ]
+        
+        for selector in link_selectors:
+            try:
+                link_element = card.find_element(By.XPATH, selector)
+                href = link_element.get_attribute('href')
+                
+                if href:
+                    if href.startswith('/'):
+                        return f"https://wilo.com{href}"
+                    else:return href
+            except:
+                continue
+        
+        return ""
+    
+    def extract_h1_product_name(self) -> str:
+        """Extract product name from H1 on detail page"""
+        try:
+            h1_element = self.driver.find_element(By.XPATH, "//h1[@class='m-0']")
+            name = h1_element.text.strip()
+            self.logger.info(f"Extracted H1: {name}")
+            return name
+        except Exception as e:
+            self.logger.warning(f"Could not extract H1: {e}")
+            return "Wilo Product"

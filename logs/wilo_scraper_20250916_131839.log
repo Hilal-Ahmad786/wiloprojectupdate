@@ -1,9 +1,0 @@
-2025-09-16 13:18:39,308 - wilo_scraper - INFO - Logging initialized - logs/wilo_scraper_20250916_131839.log
-2025-09-16 13:18:39,308 - wilo_scraper.__main__ - INFO - Starting Wilo Scraper Application
-2025-09-16 13:18:42,760 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Starting scraping with max_products = 2
-2025-09-16 13:18:42,762 - wilo_scraper.gui.widgets.enhanced_scraper_controller - INFO - Worker thread starting with max_products = 2
-2025-09-16 13:18:42,762 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Starting catalog scraping for max 2 products
-2025-09-16 13:18:42,766 - wilo_scraper.scraper.browser_manager - INFO - Setting up Chrome browser (simple mode)...
-2025-09-16 13:18:42,766 - wilo_scraper.scraper.browser_manager - INFO - Trying simple Chrome setup...
-2025-09-16 13:18:45,232 - wilo_scraper.scraper.browser_manager - INFO - ✅ Chrome opened successfully!
-2025-09-16 13:18:45,246 - wilo_scraper.scraper.wilo_catalog_scraper - INFO - Navigating to Wilo catalog page...

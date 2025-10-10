@@ -1,0 +1,108 @@
+"""
+Variant Extractor - Extract variant data from product tables
+"""
+import re
+from selenium.webdriver.common.by import By
+from utils.logger import get_logger
+
+
+class VariantExtractor:
+    """Extract variant information from product tables"""
+    
+    def __init__(self, driver):
+        self.driver = driver
+        self.logger = get_logger(__name__)
+    
+    def extract_version_title(self, row, index: int) -> str:
+        """Extract version title from table row"""
+        version_title = ""
+        
+        try:
+            # Try link in first cell
+            a_el = row.find_element(By.XPATH, ".//td[1]//a[@href]")
+            version_title = (a_el.text or "").strip()
+            
+            # Fallback to attributes
+            if not version_title:
+                version_title = (
+                    a_el.get_attribute("aria-label") or
+                    a_el.get_attribute("title") or
+                    ""
+                ).strip()
+        except:
+            pass
+        
+        # Fallback to cell text
+        if not version_title:
+            try:
+                version_title = row.find_element(
+                    By.XPATH, ".//td[1]//div"
+                ).text.strip()
+            except:
+                try:
+                    version_title = row.find_element(
+                        By.XPATH, ".//td[1]"
+                    ).text.strip()
+                except:
+                    version_title = f"Variant {index + 1}"
+        
+        return version_title
+    
+    def extract_article_number(self, row) -> str | None:
+        """
+        Extract Artikelnummer from row if column exists
+        
+        Returns:
+            Article number or None
+        """
+        header_map = self._get_table_header_map(row)
+        
+        # Find Artikelnummer column index
+        idx = None
+        for key in header_map.keys():
+            if "artikelnummer" in key:
+                idx = header_map[key]
+                break
+        
+        if idx is None:
+            return None
+        
+        # Get cell value
+        cells = row.find_elements(By.XPATH, ".//td")
+        if idx >= len(cells):
+            return None
+        
+        text = (cells[idx].text or "").strip()
+        if not text:
+            try:
+                text = cells[idx].find_element(By.XPATH, ".//*").text.strip()
+            except:
+                pass
+        
+        return text or None
+    
+    def extract_variant_href(self, row) -> str | None:
+        """Extract variant detail page URL"""
+        try:
+            link = row.find_element(By.XPATH, ".//td[1]//a[@href]")
+            href = (link.get_attribute("href") or "").strip()
+            return href if href else None
+        except:
+            return None
+    
+    def _get_table_header_map(self, row) -> dict:
+        """Build header index map for table containing this row"""
+        try:
+            table = row.find_element(By.XPATH, "ancestor::table[1]")
+        except:
+            return {}
+        
+        ths = table.find_elements(By.XPATH, ".//thead//th")
+        header_map = {}
+        
+        for i, th in enumerate(ths):
+            text = re.sub(r"\s+", " ", (th.text or "")).strip().lower()
+            if text:
+                header_map[text] = i
+        
+        return header_map
