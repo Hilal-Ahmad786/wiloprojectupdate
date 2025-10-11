@@ -206,6 +206,12 @@ class EnhancedScraperController(ttk.LabelFrame):
         ttk.Checkbutton(
             flags, text="Force re-scrape (ignore DB cache)", variable=self.force_var
         ).grid(row=0, column=1, sticky="w", padx=(10, 0))
+        
+        # Manual upload control (add after catalog manager)
+        from gui.widgets.manual_upload_button import ManualUploadButton
+        self.upload_control = ManualUploadButton(body, self.settings, self)
+        self.upload_control.grid(row=1, column=0, sticky="ew", pady=pady_section)
+
 
         # --- Control Buttons (single row) ---
         buttons = ttk.Frame(body)

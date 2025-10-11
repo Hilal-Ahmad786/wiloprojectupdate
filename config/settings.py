@@ -58,6 +58,12 @@ class AppSettings:
         
         # Load from environment variables
         self._load_from_env()
+        # Chunked scraping settings
+        self.chunk_size = 20
+        self.auto_upload_chunks = True
+        self.upload_tracker_path = str(self.data_dir / "upload_tracker.json")
+        self.scraper_db_path = str(self.data_dir / "wilo_scraper.db")
+        self.resume_path = str(self.logs_dir / ".wilo_resume.json")
     
     def _setup_legacy_properties(self):
         """Setup legacy properties for backward compatibility"""

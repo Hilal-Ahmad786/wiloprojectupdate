@@ -1,6 +1,5 @@
-"""
-Backward compatibility wrapper - redirects to new modular architecture
-"""
-from scraper.coordinator import WiloScraperCoordinator as WiloCatalogScraper
+from scraper.chunked_coordinator import ChunkedCoordinator
+
+WiloCatalogScraper = ChunkedCoordinator
 
 __all__ = ['WiloCatalogScraper']
