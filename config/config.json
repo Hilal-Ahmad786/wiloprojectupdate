@@ -1,7 +1,7 @@
 {
   "shopify": {
-    "shop_url": "your-shop.myshopify.com",
-    "access_token": "your_access_token_here",
+    "shop_url": "m13kjy-se.myshopify.com",
+    "access_token": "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",
     "api_version": "2024-01",
     "webhook_url": "",
     "rate_limit_strategy": "adaptive"

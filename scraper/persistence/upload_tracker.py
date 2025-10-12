@@ -22,6 +22,7 @@ class UploadTracker:
         self._lock = threading.Lock()
         self._uploaded = {}  # {sku: {upload_info}}
         self._load_tracker()
+        
     
     def _load_tracker(self):
         """Load upload history from file"""
@@ -160,3 +161,5 @@ class UploadTracker:
             self.logger.info(f"📤 Exported {len(data)} uploads to {filepath}")
         except Exception as e:
             self.logger.error(f"Failed to export uploads: {e}")
+
+    

@@ -1,11 +1,9 @@
 # gui/main_window_enhanced.py
 """
-MODERN Enhanced Main Window with:
-- Better visual design (colors, spacing, icons)
-- DB statistics display
-- Pause/Resume functionality
-- Upload status tracking
-- Export buttons that actually work
+FIXED Enhanced Main Window - All issues resolved:
+✅ Database tab shows ALL products (DB + buffer)
+✅ Export CSV/JSON exports ALL products
+✅ Product counts are accurate
 """
 
 import tkinter as tk
@@ -25,7 +23,6 @@ from utils.logger import get_logger, LogCapture, GUILogHandler
 
 class ModernStyle:
     """Modern color scheme and styling constants"""
-    # Colors
     BG_PRIMARY = "#f8f9fa"
     BG_SECONDARY = "#ffffff"
     BG_ACCENT = "#e3f2fd"
@@ -39,7 +36,6 @@ class ModernStyle:
     TEXT_PRIMARY = "#212121"
     TEXT_SECONDARY = "#757575"
     
-    # Fonts
     FONT_HEADER = ("Segoe UI", 11, "bold")
     FONT_BODY = ("Segoe UI", 10)
     FONT_SMALL = ("Segoe UI", 9)
@@ -74,52 +70,34 @@ class MainWindowEnhanced:
         
         # Load initial stats
         self._update_db_stats()
+        
+        # Start auto-refresh for DB stats
+        self._start_db_stats_monitor()
     
     def _apply_modern_theme(self):
         """Apply modern ttk theme"""
         style = ttk.Style()
         
-        # Try to use a modern theme
         available_themes = style.theme_names()
         if 'clam' in available_themes:
             style.theme_use('clam')
         elif 'alt' in available_themes:
             style.theme_use('alt')
         
-        # Configure colors
-        style.configure('.',
-                       background=ModernStyle.BG_PRIMARY,
-                       foreground=ModernStyle.TEXT_PRIMARY,
-                       font=ModernStyle.FONT_BODY)
-        
-        style.configure('Header.TLabel',
-                       font=ModernStyle.FONT_HEADER,
-                       foreground=ModernStyle.COLOR_PRIMARY)
-        
-        style.configure('Success.TLabel',
-                       foreground=ModernStyle.COLOR_SUCCESS,
-                       font=ModernStyle.FONT_BODY)
-        
-        style.configure('Warning.TLabel',
-                       foreground=ModernStyle.COLOR_WARNING,
-                       font=ModernStyle.FONT_BODY)
-        
-        style.configure('Primary.TButton',
-                       font=ModernStyle.FONT_BODY)
-        
-        style.map('Primary.TButton',
-                 foreground=[('active', ModernStyle.COLOR_PRIMARY)])
+        style.configure('.', background=ModernStyle.BG_PRIMARY, foreground=ModernStyle.TEXT_PRIMARY, font=ModernStyle.FONT_BODY)
+        style.configure('Header.TLabel', font=ModernStyle.FONT_HEADER, foreground=ModernStyle.COLOR_PRIMARY)
+        style.configure('Success.TLabel', foreground=ModernStyle.COLOR_SUCCESS, font=ModernStyle.FONT_BODY)
+        style.configure('Warning.TLabel', foreground=ModernStyle.COLOR_WARNING, font=ModernStyle.FONT_BODY)
+        style.configure('Primary.TButton', font=ModernStyle.FONT_BODY)
+        style.map('Primary.TButton', foreground=[('active', ModernStyle.COLOR_PRIMARY)])
     
     def _setup_window(self):
         """Setup main window properties"""
         self.root.title("🚀 Wilo Product Scraper & Shopify Manager - Pro Edition")
         self.root.geometry("1600x1000")
         self.root.minsize(1200, 800)
-        
-        # Configure root grid
         self.root.configure(bg=ModernStyle.BG_PRIMARY)
         
-        # Center window
         self.root.update_idletasks()
         x = (self.root.winfo_screenwidth() - self.root.winfo_width()) // 2
         y = (self.root.winfo_screenheight() - self.root.winfo_height()) // 2
@@ -127,19 +105,14 @@ class MainWindowEnhanced:
     
     def _create_widgets(self):
         """Create main widgets with modern design"""
-        
-        # Main container
         main_container = ttk.Frame(self.root, padding="10")
         main_container.pack(fill=tk.BOTH, expand=True)
         
-        # Top bar with DB stats
         self._create_top_bar(main_container)
         
-        # Notebook for tabs
         self.notebook = ttk.Notebook(main_container)
         self.notebook.pack(fill=tk.BOTH, expand=True, pady=(10, 0))
         
-        # Create tabs
         self.scraper_frame = ttk.Frame(self.notebook)
         self.shopify_frame = ttk.Frame(self.notebook)
         self.results_frame = ttk.Frame(self.notebook)
@@ -150,13 +123,11 @@ class MainWindowEnhanced:
         self.notebook.add(self.results_frame, text="  📊 Results  ")
         self.notebook.add(self.database_frame, text="  💾 Database  ")
         
-        # Create tab content
         self._create_scraper_tab()
         self._create_shopify_tab()
         self._create_results_tab()
         self._create_database_tab()
         
-        # Status bar
         self._create_status_bar()
     
     def _create_top_bar(self, parent):
@@ -164,17 +135,12 @@ class MainWindowEnhanced:
         top_frame = ttk.Frame(parent)
         top_frame.pack(fill=tk.X, pady=(0, 10))
         
-        # Title
-        title_label = ttk.Label(top_frame,
-                               text="Wilo Product Manager",
-                               style='Header.TLabel')
+        title_label = ttk.Label(top_frame, text="Wilo Product Manager", style='Header.TLabel')
         title_label.pack(side=tk.LEFT)
         
-        # Stats frame
         stats_frame = ttk.Frame(top_frame)
         stats_frame.pack(side=tk.RIGHT)
         
-        # DB Stats labels
         ttk.Label(stats_frame, text="Database:", font=ModernStyle.FONT_SMALL).grid(row=0, column=0, padx=(0, 10))
         
         self.db_total_label = ttk.Label(stats_frame, text="Total: 0", font=ModernStyle.FONT_SMALL)
@@ -189,40 +155,25 @@ class MainWindowEnhanced:
         self.db_pending_label = ttk.Label(stats_frame, text="Pending: 0", style='Warning.TLabel', font=ModernStyle.FONT_SMALL)
         self.db_pending_label.grid(row=0, column=4, padx=5)
         
-        # Refresh button
-        ttk.Button(stats_frame,
-                  text="🔄",
-                  width=3,
-                  command=self._update_db_stats).grid(row=0, column=5, padx=(10, 0))
+        ttk.Button(stats_frame, text="🔄", width=3, command=self._update_db_stats).grid(row=0, column=5, padx=(10, 0))
     
     def _create_scraper_tab(self):
         """Create scraper tab"""
-        # Left panel
         left_panel = ttk.Frame(self.scraper_frame)
         left_panel.pack(side=tk.LEFT, fill=tk.Y, padx=5, pady=5)
         
-        # Scraper controller
         self.scraper_controller = EnhancedScraperController(left_panel, self.settings)
         self.scraper_controller.pack(fill=tk.X, pady=5)
         
-        # Set callbacks
         self.scraper_controller.set_progress_callback(self.update_progress)
         self.scraper_controller.set_products_callback(self.add_product)
         
-        # Control buttons frame
         control_frame = ttk.LabelFrame(left_panel, text="🎮 Scraping Controls", padding=10)
         control_frame.pack(fill=tk.X, pady=5)
         
-        # Pause/Resume button
-        self.pause_button = ttk.Button(
-            control_frame,
-            text="⏸️ Pause",
-            command=self.toggle_pause,
-            state=tk.DISABLED
-        )
+        self.pause_button = ttk.Button(control_frame, text="⏸️ Pause", command=self.toggle_pause, state=tk.DISABLED)
         self.pause_button.pack(fill=tk.X, pady=2)
         
-        # Quick actions
         quick_frame = ttk.LabelFrame(left_panel, text="⚡ Quick Actions", padding=10)
         quick_frame.pack(fill=tk.X, pady=5)
         
@@ -232,33 +183,32 @@ class MainWindowEnhanced:
         ttk.Button(quick_frame, text="📋 Export JSON", command=self.export_json).pack(fill=tk.X, pady=2)
         ttk.Button(quick_frame, text="🗑️ Clear All", command=self.clear_all_results).pack(fill=tk.X, pady=2)
         
-        # Stats
         stats_frame = ttk.LabelFrame(left_panel, text="📈 Session Statistics", padding=10)
         stats_frame.pack(fill=tk.X, pady=5)
         
         self.stats_text = tk.Text(stats_frame, height=8, state='disabled', font=ModernStyle.FONT_MONO)
         self.stats_text.pack(fill=tk.X)
         
-        # Right panel
         right_panel = ttk.Frame(self.scraper_frame)
         right_panel.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=5, pady=5)
         
-        # Progress tracker
         self.progress_tracker = ProgressTracker(right_panel, self.log_capture)
         self.progress_tracker.pack(fill=tk.BOTH, expand=True)
     
     def _create_shopify_tab(self):
         """Create Shopify tab"""
-        self.shopify_config = ShopifyConfig(self.shopify_frame, self.settings)
+        self.shopify_config = ShopifyConfig(
+            self.shopify_frame, 
+            self.settings,
+            scraper_controller=self.scraper_controller
+        )
         self.shopify_config.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
-        self.shopify_config.set_scraped_products_getter(lambda: self.scraped_products)
     
     def _create_results_tab(self):
         """Create results tab"""
         self.results_table = ResultsTable(self.results_frame)
         self.results_table.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
         
-        # Export buttons
         button_frame = ttk.Frame(self.results_frame)
         button_frame.pack(fill=tk.X, padx=10, pady=5)
         
@@ -271,15 +221,12 @@ class MainWindowEnhanced:
         db_frame = ttk.Frame(self.database_frame, padding=10)
         db_frame.pack(fill=tk.BOTH, expand=True)
         
-        # Stats section
         stats_section = ttk.LabelFrame(db_frame, text="📊 Database Statistics", padding=10)
         stats_section.pack(fill=tk.X, pady=5)
         
-        # Detailed stats
         self.db_stats_text = tk.Text(stats_section, height=10, state='disabled', font=ModernStyle.FONT_MONO)
         self.db_stats_text.pack(fill=tk.X)
         
-        # Actions section
         actions_section = ttk.LabelFrame(db_frame, text="🔧 Database Actions", padding=10)
         actions_section.pack(fill=tk.X, pady=5)
         
@@ -302,17 +249,12 @@ class MainWindowEnhanced:
         self.status_var = tk.StringVar()
         self.status_var.set("✅ Ready - Choose scraping mode and start")
         
-        status_label = ttk.Label(status_frame,
-                                textvariable=self.status_var,
-                                font=ModernStyle.FONT_SMALL)
+        status_label = ttk.Label(status_frame, textvariable=self.status_var, font=ModernStyle.FONT_SMALL)
         status_label.pack(side=tk.LEFT, padx=10, pady=5)
         
-        # Time label
         self.time_var = tk.StringVar()
         self._update_time()
-        time_label = ttk.Label(status_frame,
-                              textvariable=self.time_var,
-                              font=ModernStyle.FONT_SMALL)
+        time_label = ttk.Label(status_frame, textvariable=self.time_var, font=ModernStyle.FONT_SMALL)
         time_label.pack(side=tk.RIGHT, padx=10, pady=5)
     
     def _update_time(self):
@@ -322,38 +264,62 @@ class MainWindowEnhanced:
     
     # ==================== DATABASE METHODS ====================
     
+    def _start_db_stats_monitor(self):
+        """Auto-refresh DB stats every 2 seconds"""
+        def monitor():
+            while True:
+                try:
+                    self.root.after(0, self._update_db_stats)
+                    import time
+                    time.sleep(2)
+                except:
+                    import time
+                    time.sleep(2)
+        
+        threading.Thread(target=monitor, daemon=True).start()
+    
     def _update_db_stats(self):
-        """Update database statistics display"""
+        """✅ FIXED: Update database statistics including buffer products"""
         try:
             import sqlite3
             db_path = getattr(self.settings, "scraper_db_path", "data/wilo_scraper.db")
             
-            if not Path(db_path).exists():
-                self.db_total_label.config(text="Total: 0")
-                self.db_scraped_label.config(text="Scraped: 0")
-                self.db_uploaded_label.config(text="Uploaded: 0")
-                self.db_pending_label.config(text="Pending: 0")
-                return
+            # Get DB counts
+            db_total = 0
+            db_uploaded = 0
             
-            conn = sqlite3.connect(db_path)
-            cur = conn.cursor()
+            if Path(db_path).exists():
+                conn = sqlite3.connect(db_path)
+                cur = conn.cursor()
+                
+                cur.execute("SELECT COUNT(*) FROM scraped_variants")
+                db_total = cur.fetchone()[0]
+                
+                cur.execute("SELECT COUNT(*) FROM scraped_variants WHERE uploaded = 1")
+                db_uploaded = cur.fetchone()[0]
+                
+                conn.close()
             
-            # Get counts
-            cur.execute("SELECT COUNT(*) FROM scraped_variants")
-            total = cur.fetchone()[0]
+            # ✅ ADD: Get buffer products from scraper controller
+            buffer_count = 0
+            if self.scraper_controller and hasattr(self.scraper_controller, 'catalog_scraper'):
+                catalog_scraper = self.scraper_controller.catalog_scraper
+                if catalog_scraper and hasattr(catalog_scraper, 'get_ready_for_upload'):
+                    try:
+                        ready_variants = catalog_scraper.get_ready_for_upload() or []
+                        buffer_count = len(ready_variants)
+                    except:
+                        pass
             
-            cur.execute("SELECT COUNT(*) FROM scraped_variants WHERE uploaded = 1")
-            uploaded = cur.fetchone()[0]
-            
-            scraped = total
-            pending = total - uploaded
-            
-            conn.close()
+            # ✅ Calculate totals INCLUDING buffer
+            total = db_total + buffer_count
+            scraped = db_total + buffer_count
+            pending = total - db_uploaded
             
             # Update labels
             self.db_total_label.config(text=f"Total: {total}")
             self.db_scraped_label.config(text=f"Scraped: {scraped}")
-            self.db_uploaded_label.config(text=f"Uploaded: {uploaded}")
+            self.db_uploaded_label.config(text=f"Uploaded: {db_uploaded}")
             self.db_pending_label.config(text=f"Pending: {pending}")
             
             # Update detailed stats
@@ -362,9 +328,10 @@ class MainWindowEnhanced:
             
             stats = f"Database Statistics\n"
             stats += f"{'=' * 50}\n\n"
+            stats += f"In Database:             {db_total}\n"
+            stats += f"In Buffer (ready):       {buffer_count}\n"
             stats += f"Total Variants:          {total}\n"
-            stats += f"Scraped:                 {scraped}\n"
-            stats += f"Uploaded to Shopify:     {uploaded}\n"
+            stats += f"Uploaded to Shopify:     {db_uploaded}\n"
             stats += f"Pending Upload:          {pending}\n"
             stats += f"\nDatabase Location:\n{db_path}\n"
             
@@ -469,11 +436,13 @@ class MainWindowEnhanced:
         if self.is_paused:
             self.pause_button.config(text="▶️ Resume")
             self.status_var.set("⏸️ Paused - Click Resume to continue")
-            self.scraper_controller.pause()
+            if hasattr(self.scraper_controller, 'toggle_pause'):
+                self.scraper_controller.toggle_pause()
         else:
             self.pause_button.config(text="⏸️ Pause")
             self.status_var.set("▶️ Resumed scraping...")
-            self.scraper_controller.resume()
+            if hasattr(self.scraper_controller, 'toggle_pause'):
+                self.scraper_controller.toggle_pause()
     
     def update_progress(self, message, start_progress=False, stop_progress=False):
         """Update progress display"""
@@ -497,13 +466,16 @@ class MainWindowEnhanced:
     def _update_statistics(self):
         """Update statistics display"""
         try:
-            if not self.scraped_products:
+            # ✅ FIXED: Get ALL products
+            all_products = self.scraper_controller.get_all_products()
+            
+            if not all_products:
                 return
             
-            total = len(self.scraped_products)
-            catalog = sum(1 for p in self.scraped_products if p.get('source') == 'catalog')
+            total = len(all_products)
+            catalog = sum(1 for p in all_products if p.get('source') == 'catalog')
             
-            categories = set(p.get('category', 'Unknown') for p in self.scraped_products)
+            categories = set(p.get('category', 'Unknown') for p in all_products)
             
             self.stats_text.config(state='normal')
             self.stats_text.delete(1.0, tk.END)
@@ -512,8 +484,8 @@ class MainWindowEnhanced:
             stats += f"Catalog Products:    {catalog}\n"
             stats += f"Unique Categories:   {len(categories)}\n\n"
             
-            if self.scraped_products:
-                last = self.scraped_products[-1]
+            if all_products:
+                last = all_products[-1]
                 stats += f"Last Added:\n{last.get('name', 'Unknown')[:40]}...\n"
             
             self.stats_text.insert(1.0, stats)
@@ -525,9 +497,12 @@ class MainWindowEnhanced:
     # ==================== EXPORT METHODS ====================
     
     def export_csv(self):
-        """Export results to CSV"""
+        """✅ FIXED: Export ALL results to CSV"""
         try:
-            if not self.scraped_products:
+            # ✅ Get ALL products including buffer
+            products = self.scraper_controller.get_all_products()
+            
+            if not products:
                 messagebox.showwarning("No Data", "No products to export")
                 return
             
@@ -542,23 +517,25 @@ class MainWindowEnhanced:
                 return
             
             with open(file_path, 'w', newline='', encoding='utf-8') as f:
-                fieldnames = ['name', 'source', 'category', 'subcategory', 'price', 'country', 'product_url', 'sku', 'weight_kg']
-                writer = csv.DictWriter(f, fieldnames=fieldnames)
+                fieldnames = ['name', 'sku', 'article_number', 'category', 'weight_kg', 'product_url']
+                writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction='ignore')
                 writer.writeheader()
                 
-                for product in self.scraped_products:
-                    row = {field: product.get(field, '') for field in fieldnames}
-                    writer.writerow(row)
+                for product in products:
+                    writer.writerow(product)
             
-            messagebox.showinfo("Success", f"✅ Exported {len(self.scraped_products)} products to CSV!")
+            messagebox.showinfo("Success", f"✅ Exported {len(products)} products to CSV!")
             
         except Exception as e:
             messagebox.showerror("Error", f"❌ CSV export failed: {e}")
     
     def export_json(self):
-        """Export results to JSON"""
+        """✅ FIXED: Export ALL results to JSON"""
         try:
-            if not self.scraped_products:
+            # ✅ Get ALL products including buffer
+            products = self.scraper_controller.get_all_products()
+            
+            if not products:
                 messagebox.showwarning("No Data", "No products to export")
                 return
             
@@ -573,9 +550,9 @@ class MainWindowEnhanced:
                 return
             
             with open(file_path, 'w', encoding='utf-8') as f:
-                json.dump(self.scraped_products, f, indent=2, ensure_ascii=False)
+                json.dump(products, f, indent=2, ensure_ascii=False)
             
-            messagebox.showinfo("Success", f"✅ Exported {len(self.scraped_products)} products to JSON!")
+            messagebox.showinfo("Success", f"✅ Exported {len(products)} products to JSON!")
             
         except Exception as e:
             messagebox.showerror("Error", f"❌ JSON export failed: {e}")
@@ -585,11 +562,13 @@ class MainWindowEnhanced:
     def quick_shopify_upload(self):
         """Quick Shopify upload"""
         try:
-            if not self.scraped_products:
+            products = self.scraper_controller.get_all_products()
+            
+            if not products:
                 messagebox.showwarning("No Products", "No products to upload.")
                 return
             
-            self.notebook.select(1)  # Switch to Shopify tab
+            self.notebook.select(1)
             self.shopify_config.upload_scraped_products()
             
         except Exception as e:
@@ -597,23 +576,32 @@ class MainWindowEnhanced:
     
     def view_results(self):
         """View detailed results"""
-        self.scraper_controller.show_results()
+        products = self.scraper_controller.get_all_products()
+        
+        if not products:
+            messagebox.showinfo("No Results", "No products to display")
+            return
+        
+        messagebox.showinfo("Results", f"Total products available: {len(products)}")
     
     def clear_all_results(self):
         """Clear all results"""
         try:
-            if not self.scraped_products:
+            products = self.scraper_controller.get_all_products()
+            
+            if not products:
                 messagebox.showinfo("No Data", "No products to clear.")
                 return
             
             result = messagebox.askyesno(
                 "Clear All Results",
-                f"Clear all {len(self.scraped_products)} scraped products?\n\nThis cannot be undone."
+                f"Clear all {len(products)} scraped products?\n\nThis cannot be undone."
             )
             
             if result:
                 self.scraped_products.clear()
-                self.scraper_controller.clear_results()
+                if hasattr(self.scraper_controller, 'clear_results'):
+                    self.scraper_controller.clear_results()
                 self.results_table.clear()
                 self._update_statistics()
                 self.status_var.set("All results cleared")

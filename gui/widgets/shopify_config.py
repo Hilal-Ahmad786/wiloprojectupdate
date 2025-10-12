@@ -1,13 +1,6 @@
 # shopify_config.py
 """
 Complete Shopify configuration widget - ENGLISH VERSION
-(Title normalization, price 0.01, weight -> Shopify weight,
-inventory 1000, SKU fallback to title when no artikelnummer,
-series tag, image alt = title, how many to upload control,
-Strip '(Wilo - (Category) - ...)' from body headings,
-Set product metafields (custom.pumpentyp, custom.gewicht),
-Auto-pick first suggested Shopify Category (GraphQL),
-Create/maintain Collection named by filter and set thumbnail.)
 """
 
 import os
@@ -32,7 +25,6 @@ class ShopifyClient:
             if not self.shop_url.endswith('.myshopify.com'):
                 self.shop_url = f"{self.shop_url}.myshopify.com"
             self.shop_url = f"https://{self.shop_url}"
-        # Use same version for REST and GraphQL
         self.api_version = "2024-10"
         self.base_url = f"{self.shop_url}/admin/api/{self.api_version}"
         self.headers = {
@@ -40,6 +32,7 @@ class ShopifyClient:
             "Content-Type": "application/json",
         }
 
+    
     # ----------------------- helpers (local) -----------------------
     def _escape_html(self, s: str) -> str:
         if s is None:
@@ -104,10 +97,6 @@ class ShopifyClient:
             return None
 
     def _parse_title_parts(self, raw_name: str):
-        """
-        From 'Wilo - (Wasserversorgungspumpe) - Atmos TERA-SCH150/230-45/2'
-        -> ('Wasserversorgungspumpe', 'Atmos TERA-SCH150/230-45/2')
-        """
         if not raw_name:
             return "", ""
         raw = raw_name.strip()
@@ -123,11 +112,6 @@ class ShopifyClient:
         return "", raw
 
     def _extract_series_tag(self, clean_name: str) -> str:
-        """
-        Get a short series tag like 'Atmos TERA' from
-        'Atmos TERA-SCH150/230-45/2' (stop before numeric/spec), but still
-        capture alpha prefix from the first numeric token (e.g., 'TERA').
-        """
         if not clean_name:
             return ""
         tokens = clean_name.split()
@@ -153,42 +137,23 @@ class ShopifyClient:
         return " ".join(series).strip()
 
     def _strip_wilo_heading_block(self, html: str) -> str:
-        """
-        Normalize any 'Wilo - (Category) - ...' title inside the body:
-          - Remove any <h1> entirely.
-          - Remove H2/H3 blocks that contain that 'Wilo - (...) - ...' shape.
-          - Normalize any plain-text occurrences to 'Wilo {Category} {Rest}'.
-        """
         if not html:
             return html
-
-        # remove H1 blocks entirely
         html = re.sub(r"(?is)<h1[^>]*>.*?</h1>\s*", "", html)
-
-        # remove H2/H3 heading that matches the bad pattern
         html = re.sub(
             r"(?is)<h[23][^>]*>\s*Wilo\s*(?:&nbsp;|\s)*[–—-](?:&nbsp;|\s)*\([^)]*\)(?:&nbsp;|\s)*[–—-].*?</h[23]>\s*",
             "",
             html,
         )
-
-        # normalize any lingering plain-text pattern
         html = re.sub(
             r"(?i)Wilo(?:&nbsp;|\s)*[–—-](?:&nbsp;|\s)*\(([^)]+)\)(?:&nbsp;|\s)*[–—-](?:&nbsp;|\s)*",
             r"Wilo \1 ",
             html,
         )
-
-        # collapse multiple spaces
         html = re.sub(r"[ \t]{2,}", " ", html)
         return html
 
-    # ----------------------- Weight parsing -----------------------
     def _parse_weight_kg(self, raw):
-        """
-        Accepts '12.5', '12,5', '12 kg', '12500 g', etc. -> float kg
-        Returns None if nothing usable.
-        """
         if raw is None:
             return None
         if isinstance(raw, (int, float)):
@@ -203,7 +168,6 @@ class ShopifyClient:
             val = val / 1000.0
         return round(val, 6)
 
-    # ----------------------- GraphQL helpers -----------------------
     def _graphql(self, query: str, variables: dict = None):
         try:
             resp = requests.post(
@@ -218,10 +182,6 @@ class ShopifyClient:
             return None
 
     def _pick_first_category_and_apply(self, product_id: int, query_text: str):
-        """
-        Look up Shopify product taxonomy by a query (we use the filter/category
-        or the clean series) and set the first suggestion on the product.
-        """
         gid_product = f"gid://shopify/Product/{product_id}"
         q = """
         query($q:String!) {
@@ -233,60 +193,46 @@ class ShopifyClient:
         mv = {"q": (query_text or "").strip() or "pump"}
         r = self._graphql(q, mv)
         if not r or r.status_code != 200:
-            print(f"Category suggestion query failed: {getattr(r, 'status_code', None)} {getattr(r, 'text', '')}")
+            print(f"Category suggestion query failed: {getattr(r, 'status_code', None)}")
             return False
 
         data = r.json()
         edges = (((data or {}).get("data") or {}).get("productTaxonomyNodes") or {}).get("edges") or []
         if not edges:
-            # generic fallback so we always try to set something
             r = self._graphql(q, {"q": "pump"})
             if not r or r.status_code != 200:
-                print("No category suggestions (and fallback failed).")
                 return False
             data = r.json()
             edges = (((data or {}).get("data") or {}).get("productTaxonomyNodes") or {}).get("edges") or []
             if not edges:
-                print("No category suggestions even for fallback.")
                 return False
 
         tax_id = edges[0]["node"]["id"]
         fullname = edges[0]["node"]["fullName"]
-        print(f"Applying first suggested category: {fullname} ({tax_id})")
+        print(f"Applying category: {fullname}")
 
         m = """
         mutation setCat($id: ID!, $tax: ID!) {
           productUpdate(input: {id: $id, productCategory: { productTaxonomyNodeId: $tax }}) {
-            product { id productCategory { productTaxonomyNode { id fullName } } }
+            product { id }
             userErrors { field message }
           }
         }
         """
         rr = self._graphql(m, {"id": gid_product, "tax": tax_id})
         if not rr or rr.status_code != 200:
-            print(f"Category update failed: {getattr(rr, 'status_code', None)} {getattr(rr, 'text', '')}")
             return False
 
         payload = rr.json()
         errs = (((payload or {}).get("data") or {}).get("productUpdate") or {}).get("userErrors") or []
         if errs:
-            print("Category update userErrors:", errs)
+            print("Category update errors:", errs)
             return False
 
         return True
 
-
-
-    # ----------------------- Collections helpers -----------------------
     def _ensure_collection(self, title: str, first_image_src: str = None):
-        """
-        Ensure a Custom Collection named `title` exists.
-        If missing, create it. If it exists but has no image and we got one,
-        set the collection thumbnail to the provided image src.
-        Returns (collection_id, did_create)
-        """
         try:
-            # Look up by title
             r = requests.get(
                 f"{self.base_url}/custom_collections.json",
                 headers=self.headers,
@@ -294,14 +240,12 @@ class ShopifyClient:
                 timeout=15,
             )
             if r.status_code != 200:
-                print("Failed to fetch collections:", r.status_code, r.text)
                 return None, False
 
             items = (r.json() or {}).get("custom_collections") or []
             if items:
                 coll = items[0]
                 coll_id = coll["id"]
-                # set thumbnail if missing and we have an image
                 if not coll.get("image") and first_image_src:
                     up = requests.put(
                         f"{self.base_url}/custom_collections/{coll_id}.json",
@@ -309,11 +253,8 @@ class ShopifyClient:
                         json={"custom_collection": {"id": coll_id, "image": {"src": first_image_src}}},
                         timeout=15,
                     )
-                    if up.status_code not in (200, 201):
-                        print("Failed to set collection image:", up.status_code, up.text)
                 return coll_id, False
 
-            # Create new
             payload = {"custom_collection": {"title": title}}
             if first_image_src:
                 payload["custom_collection"]["image"] = {"src": first_image_src}
@@ -327,9 +268,7 @@ class ShopifyClient:
             if cr.status_code in (200, 201):
                 coll = cr.json()["custom_collection"]
                 return coll["id"], True
-            else:
-                print("Failed to create collection:", cr.status_code, cr.text)
-                return None, False
+            return None, False
         except Exception as e:
             print("ensure_collection error:", e)
             return None, False
@@ -338,25 +277,15 @@ class ShopifyClient:
         try:
             payload = {"collect": {"product_id": product_id, "collection_id": collection_id}}
             r = requests.post(f"{self.base_url}/collects.json", headers=self.headers, json=payload, timeout=15)
-            if r.status_code in (200, 201):
+            if r.status_code in (200, 201, 422):
                 return True
-            # Ignore if duplicate (Shopify returns 422 for duplicate)
-            if r.status_code == 422:
-                return True
-            print("add_product_to_collection failed:", r.status_code, r.text)
             return False
         except Exception as e:
             print("add_product_to_collection error:", e)
             return False
 
-    # ----------------------- Metafields helpers -----------------------
     def _upsert_product_metafield(self, product_id: int, namespace: str, key: str, value: str, mtype: str):
-        """
-        Upsert a product metafield (tries to find and PUT, else POST).
-        mtype examples: 'single_line_text_field', 'number_decimal'
-        """
         try:
-            # try to find existing metafield
             getr = requests.get(
                 f"{self.base_url}/products/{product_id}/metafields.json",
                 headers=self.headers,
@@ -375,10 +304,8 @@ class ShopifyClient:
                     )
                     if putr.status_code in (200, 201):
                         return True
-                    print("PUT metafield failed:", putr.status_code, putr.text)
                     return False
 
-            # create new
             post_payload = {
                 "metafield": {
                     "namespace": namespace,
@@ -397,47 +324,23 @@ class ShopifyClient:
             )
             if postr.status_code in (200, 201):
                 return True
-            print("POST metafield failed:", postr.status_code, postr.text)
             return False
         except Exception as e:
             print("upsert metafield error:", e)
             return False
 
     def _set_product_metafields(self, product_id: int, pumpentyp: str, weight_kg):
-        # Pumpentyp as text
         if pumpentyp:
-            ok = self._upsert_product_metafield(product_id, "custom", "pumpentyp", pumpentyp, "single_line_text_field")
-            if not ok:
-                print("Warning: failed to set custom.pumpentyp")
+            self._upsert_product_metafield(product_id, "custom", "pumpentyp", pumpentyp, "single_line_text_field")
 
-        # Gewicht – number_decimal preferred; fallback to text if needed
         if weight_kg is not None:
             weight_str = f"{float(weight_kg):.3f}".rstrip("0").rstrip(".")
             ok = self._upsert_product_metafield(product_id, "custom", "gewicht", weight_str, "number_decimal")
             if not ok:
-                ok2 = self._upsert_product_metafield(product_id, "custom", "gewicht", f"{weight_str} kg", "single_line_text_field")
-                if not ok2:
-                    print("Warning: failed to set custom.gewicht")
+                self._upsert_product_metafield(product_id, "custom", "gewicht", f"{weight_str} kg", "single_line_text_field")
 
-    # ----------------------- main create -----------------------
     def create_product(self, product_data, status='draft', default_inventory=1000):
-        """
-        Create product with:
-        - Title formatted as "Wilo {category-from-name} {clean_name}" (no dashes/brackets before name)
-        - Body cleaned and normalized
-        - Images validated; alt set to final title
-        - Variant weight from product_data['weight_kg'] (kg)
-        - Price fixed at 0.01
-        - SKU = article_number if present, else fall back to final title
-        - Tags include short series (e.g., 'Atmos TERA')
-        - Product metafields: custom.pumpentyp, custom.gewicht
-        - Product category: first suggested Shopify taxonomy node
-        - Ensure collection named by filter (pumpentyp), add product, set thumbnail if missing
-        """
         try:
-            print("=" * 80)
-            print("SHOPIFY PRODUCT CREATION - CLEANED DESCRIPTION")
-
             raw_name = (product_data.get('name') or 'Wilo Product').strip()
             short_description = product_data.get('short_description', '') or ''
             advantages = product_data.get('advantages', []) or []
@@ -445,22 +348,13 @@ class ShopifyClient:
             long_description = product_data.get('long_description', '') or ''
             prebuilt_full = (product_data.get('full_description') or '').strip()
 
-            # robust weight parsing
             weight_kg_raw = product_data.get('weight_kg', None)
             weight_kg = self._parse_weight_kg(weight_kg_raw)
-
             article_number = (product_data.get('article_number') or "").strip()
 
-            # Build Title exactly as requested (remove " - (Category) - ")
             cat_from_name, clean_name = self._parse_title_parts(raw_name)
             title = " ".join(x for x in ["Wilo", cat_from_name, clean_name] if x).strip()
 
-            print(f"Title: {title}")
-            print(f"Raw name: {raw_name}")
-            print(f"Weight raw: {weight_kg_raw} -> parsed kg: {weight_kg}")
-            print(f"Article number (-> SKU): '{article_number}'")
-
-            # ---------------- build body_html ----------------
             def sanitize_block(t: str) -> str:
                 t = self._strip_meta_lines(t or '')
                 t = self._remove_about_wilo(t)
@@ -473,7 +367,6 @@ class ShopifyClient:
                 html_parts = []
                 intro = short_description.strip()
 
-                # avoid echoing product name at the start
                 if intro and clean_name and intro.lower().startswith(clean_name.lower()):
                     intro = intro[len(clean_name):].strip()
                 first_word = clean_name.split()[0] if clean_name else ""
@@ -510,12 +403,9 @@ class ShopifyClient:
                 body_html = "\n".join(html_parts)
                 body_html = self._strip_wilo_heading_block(body_html)
 
-            # ---------------- images ----------------
             valid_images = []
             card_image = product_data.get('card_image_url', '')
             product_images = product_data.get('product_images', []) or []
-
-            print(f"Processing images: card={bool(card_image)}, product={len(product_images)}")
 
             if card_image:
                 validated = self._validate_image_url(card_image)
@@ -531,7 +421,6 @@ class ShopifyClient:
 
             first_image_src = valid_images[0]['src'] if valid_images else None
 
-            # ---------------- variant ----------------
             variant = {
                 'title': 'Standard',
                 'price': '0.01',
@@ -542,10 +431,8 @@ class ShopifyClient:
                 'taxable': True,
             }
 
-            # SKU rule: article number or fall back to TITLE
             variant['sku'] = article_number if article_number else title
 
-            # Weight in kg (also set grams so UI reflects correctly)
             if isinstance(weight_kg, (int, float)) and weight_kg is not None and weight_kg > 0:
                 variant['weight'] = float(weight_kg)
                 variant['weight_unit'] = 'kg'
@@ -554,18 +441,14 @@ class ShopifyClient:
                 except Exception:
                     pass
 
-            # ---------------- tags ----------------
-            series_tag = self._extract_series_tag(clean_name)  # e.g., 'Atmos TERA'
+            series_tag = self._extract_series_tag(clean_name)
             tag_items = [t for t in ["Wilo", cat_from_name, "German Quality", series_tag] if t]
-            # dedupe while preserving order
             tags_str = ", ".join(dict.fromkeys(tag_items))
 
-            # ---------------- payload ----------------
             shopify_product = {
                 'title': title,
                 'body_html': body_html,
                 'vendor': 'Wilo',
-                # Product type string: use the FILTER/CATEGORY part
                 'product_type': cat_from_name or "Pumpen",
                 'tags': tags_str,
                 'status': status,
@@ -574,7 +457,6 @@ class ShopifyClient:
             if valid_images:
                 shopify_product['images'] = valid_images
 
-            print(f"Creating product (status={status})...")
             response = requests.post(
                 f"{self.base_url}/products.json",
                 headers=self.headers,
@@ -584,29 +466,22 @@ class ShopifyClient:
 
             if response.status_code != 201:
                 print(f"ERROR: {response.status_code} - {response.text}")
-                print("=" * 80)
                 return None
 
             product = response.json()['product']
             pid = product['id']
-            print(f"SUCCESS: Created product {pid}")
 
-            # ---------------- set metafields ----------------
             self._set_product_metafields(pid, pumpentyp=cat_from_name, weight_kg=weight_kg)
 
-            # ---------------- set (first) suggested category via GraphQL ----------------
-            # Try with the filter first; if nothing returns, try with the short series or clean name, then generic.
             if not self._pick_first_category_and_apply(pid, cat_from_name):
                 if not self._pick_first_category_and_apply(pid, series_tag or clean_name):
                     self._pick_first_category_and_apply(pid, "pump")
 
-            # ---------------- ensure & update collection ----------------
             if cat_from_name:
                 coll_id, _created = self._ensure_collection(cat_from_name, first_image_src=first_image_src)
                 if coll_id:
                     self._add_product_to_collection(pid, coll_id)
 
-            print("=" * 80)
             return product
 
         except Exception as e:
@@ -619,11 +494,27 @@ class ShopifyClient:
 # ----------------------------- GUI -----------------------------
 
 class ShopifyConfig(ttk.LabelFrame):
-    def __init__(self, parent, settings):
+    def __init__(self, parent, settings, scraper_controller=None):
         super().__init__(parent, text="Shopify Integration", padding="10")
         self.settings = settings
+        self.scraper_controller = scraper_controller
         self.is_connected = False
+        self.shopify_client = None
+        
         self._create_widgets()
+        
+        if getattr(settings, 'shopify_shop_url', None) and getattr(settings, 'shopify_access_token', None):
+            try:
+                self.shopify_client = ShopifyClient(
+                    settings.shopify_shop_url,
+                    settings.shopify_access_token
+                )
+                self.is_connected = True
+                self.status_var.set(f"Connected to {settings.shopify_shop_url}")
+            except Exception as e:
+                print(f"⚠️ Shopify client init failed: {e}")
+        
+        self.after(1000, self._start_product_monitor)
 
     def _create_widgets(self):
         # Connection Section
@@ -667,6 +558,22 @@ class ShopifyConfig(ttk.LabelFrame):
         upload_frame = ttk.LabelFrame(self, text="Product Upload", padding="5")
         upload_frame.pack(fill='x', pady=5)
 
+        count_frame = ttk.Frame(upload_frame)
+        count_frame.pack(fill='x', pady=5)
+        self.product_count_label = ttk.Label(
+            count_frame,
+            text="Available products: 0",
+            font=('Arial', 10, 'bold')
+        )
+        self.product_count_label.pack(pady=5)
+        
+        ttk.Button(
+            count_frame,
+            text="🔄 Refresh",
+            command=self._manual_refresh,
+            width=10
+        ).pack(side='left', padx=5)
+
         upload_controls = ttk.Frame(upload_frame)
         upload_controls.pack(fill='x', pady=5)
 
@@ -700,7 +607,7 @@ class ShopifyConfig(ttk.LabelFrame):
 
         ttk.Label(options_frame, text="How many products to upload:").grid(row=1, column=0, sticky='w')
 
-        self.upload_mode_var = tk.StringVar(value="all")  # 'all' or 'limit'
+        self.upload_mode_var = tk.StringVar(value="all")
         self.upload_limit_var = tk.IntVar(value=10)
 
         all_rb = ttk.Radiobutton(options_frame, text="All", value="all", variable=self.upload_mode_var, command=self._toggle_limit_state)
@@ -721,13 +628,58 @@ class ShopifyConfig(ttk.LabelFrame):
         self.results_text.pack(side='left', fill='both', expand=True)
         scrollbar.pack(side='right', fill='y')
 
+    def _manual_refresh(self):
+        try:
+            count = self._get_available_product_count()
+            self._update_ui(count)
+            messagebox.showinfo("Refreshed", f"Found {count} products ready for upload")
+        except Exception as e:
+            messagebox.showerror("Error", f"Refresh failed: {e}")
+
+    def _start_product_monitor(self):
+        def monitor():
+            last_count = 0
+            while True:
+                try:
+                    count = self._get_available_product_count()
+                    
+                    if count != last_count:
+                        self.after(0, lambda c=count: self._update_ui(c))
+                        last_count = count
+                    
+                    sleep_time = 0.5 if count > 0 else 2
+                    time.sleep(sleep_time)
+                except Exception as e:
+                    time.sleep(2)
+        
+        threading.Thread(target=monitor, daemon=True).start()
+
+    def _get_available_product_count(self):
+        if not self.scraper_controller:
+            return 0
+        try:
+            products = self.scraper_controller.get_all_products()
+            return len(products)
+        except Exception:
+            return 0
+
+    def _update_ui(self, product_count):
+        try:
+            if hasattr(self, 'product_count_label'):
+                self.product_count_label.config(text=f"Available products: {product_count}")
+            
+            if product_count > 0 and self.is_connected and self.shopify_client:
+                self.upload_button.config(state='normal')
+            else:
+                self.upload_button.config(state='disabled')
+        except Exception as e:
+            print(f"⚠️ UI update error: {e}")
+
     def _toggle_limit_state(self):
         if self.upload_mode_var.get() == "limit":
             self.limit_spin.config(state='normal')
         else:
             self.limit_spin.config(state='disabled')
-
-    # ----------------------------- Connection -----------------------------
 
     def test_connection(self):
         shop_url = self.shop_url_var.get().strip()
@@ -755,7 +707,6 @@ class ShopifyConfig(ttk.LabelFrame):
                 shop_url = f"https://{shop_url}"
 
             headers = {'X-Shopify-Access-Token': access_token, 'Content-Type': 'application/json'}
-            # Just hit /shop.json to verify token
             response = requests.get(f"{shop_url}/admin/api/2024-10/shop.json", headers=headers, timeout=12)
 
             if response.status_code == 200:
@@ -793,140 +744,105 @@ class ShopifyConfig(ttk.LabelFrame):
         except Exception as e:
             messagebox.showerror("Error", f"Save failed: {e}")
 
-    # ----------------------------- Upload -----------------------------
-
     def upload_scraped_products(self):
-        if not self.is_connected:
-            messagebox.showwarning("Not Connected", "Please test connection first")
-            return
-
-        products = self.get_scraped_products()
-        if not products:
-            messagebox.showwarning("No Products", "No products to upload found")
-            return
-
-        if self.upload_mode_var.get() == "limit":
-            n = max(1, int(self.upload_limit_var.get() or 1))
-            products_to_upload = products[:n]
-        else:
-            products_to_upload = products
-
-        count = len(products_to_upload)
-        result = messagebox.askyesno("Confirm Upload", f"Upload {count} products to Shopify?")
-        if not result:
-            return
-
-        self.upload_button.config(state='disabled')
-        thread = threading.Thread(target=self._upload_worker, args=(products_to_upload,))
-        thread.daemon = True
-        thread.start()
-
-    def _upload_worker(self, products):
         try:
-            client = ShopifyClient(self.shop_url_var.get(), self.access_token_var.get())
-            successful = []
-            failed = []
+            if not self.scraper_controller:
+                messagebox.showerror("Error", "Scraper controller not available")
+                return
+            
+            if not self.shopify_client:
+                messagebox.showerror("Error", "Shopify client not configured")
+                return
+            
+            products = self.scraper_controller.get_all_products()
+            
+            if not products:
+                messagebox.showinfo("No Products", "No products to upload")
+                return
+            
+            result = messagebox.askyesno(
+                "Confirm Upload",
+                f"Upload {len(products)} products to Shopify?\n\n"
+                f"This may take several minutes."
+            )
+            
+            if not result:
+                return
+            
+            self.upload_button.config(state='disabled', text="⏳ Uploading...")
+            
 
-            self.after(0, lambda: self.progress_bar.config(maximum=len(products), value=0))
 
-            for i, product in enumerate(products):
-                self.after(0, lambda i=i, p=product: self.progress_var.set(f"Uploading {i+1}/{len(products)}: {p.get('name', 'Unknown')}"))
-
-                status = 'draft' if self.draft_mode_var.get() else 'active'
-                result = client.create_product(product, status=status, default_inventory=1000)
-
-                if result:
-                    shopify_id = result['id']
-                    successful.append({'product': product, 'shopify_id': shopify_id})
-                    print(f"SUCCESS: {product.get('name')} (ID: {shopify_id})")
+            def upload_worker():
+                try:
+                    uploaded_skus = []
+                    success_count = 0
+                    fail_count = 0
                     
-                    # 🆕 Mark as uploaded in database
-                    self._mark_uploaded_in_db(product, shopify_id)
-
-                    
-                    sku = product.get('sku')
-                    if sku:
+                    for idx, product in enumerate(products, 1):
                         try:
-                            import sqlite3
-                            db_path = self.settings.scraper_db_path
-                            conn = sqlite3.connect(db_path)
-                            cur = conn.cursor()
-                            cur.execute(
-                                "UPDATE scraped_variants SET uploaded=1, shopify_product_id=? WHERE sku=?",
-                                (str(result['id']), sku)
-                            )
-                            conn.commit()
-                            conn.close()
+                            self.after(0, lambda i=idx: self.progress_var.set(
+                                f"Uploading {i}/{len(products)}..."
+                            ))
+                            
+                            result = self.shopify_client.create_product(product)
+                            
+                            if result:
+                                # ✅ Track by BOTH SKU and article_number
+                                sku = product.get('sku') or product.get('article_number')
+                                if sku:
+                                    uploaded_skus.append(sku)
+                                success_count += 1
+                            else:
+                                fail_count += 1
+                            
+                            time.sleep(0.5)
+                            
                         except Exception as e:
-                            self.logger.warning(f"Could not mark SKU as uploaded: {e}")
+                            print(f"❌ Upload error: {e}")
+                            fail_count += 1
                     
-                    print(f"SUCCESS: {product.get('name')} (ID: {result['id']})")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                    print(f"SUCCESS: {product.get('name')} (ID: {result['id']})")
-                else:
-                    failed.append({'product': product, 'error': 'Creation failed'})
-                    print(f"FAILED: {product.get('name')}")
-
-                self.after(0, lambda i=i: self.progress_bar.config(value=i+1))
-                time.sleep(0.4)
-
-            self.after(0, lambda: self._display_results(successful, failed))
+                    # ✅ CRITICAL: Mark as uploaded AFTER all uploads complete
+                    if uploaded_skus:
+                        self.scraper_controller.mark_as_uploaded(uploaded_skus)
+                        print(f"✅ Marked {len(uploaded_skus)} products as uploaded in tracker")
+                    
+                    self.after(0, lambda: self._show_upload_results(
+                        success_count, fail_count, len(products)
+                    ))
+                    
+                finally:
+                    self.after(0, lambda: self.upload_button.config(
+                        state='normal', text="Upload Scraped Products"
+                    ))
+            threading.Thread(target=upload_worker, daemon=True).start()
+            
         except Exception as e:
-            self.after(0, lambda: messagebox.showerror("Error", f"Upload failed: {e}"))
+            messagebox.showerror("Error", f"Upload failed: {e}")
+            self.upload_button.config(state='normal', text="Upload Scraped Products")
+
+    def _show_upload_results(self, success: int, failed: int, total: int):
+        try:
+            messagebox.showinfo(
+                "Upload Complete",
+                f"✅ Uploaded: {success}/{total}\n"
+                f"❌ Failed: {failed}\n\n"
+                f"{'Click Resume in Scraper tab to continue' if success > 0 else ''}"
+            )
         finally:
-            self.after(0, lambda: self.upload_button.config(state='normal'))
-            self.after(0, lambda: self.progress_var.set("Upload completed"))
-
-    def _display_results(self, successful, failed):
-        self.results_text.config(state='normal')
-        self.results_text.delete(1.0, tk.END)
-
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        self.results_text.insert(tk.END, f"=== UPLOAD RESULTS - {timestamp} ===\n\n")
-
-        self.results_text.insert(tk.END, f"Total: {len(successful) + len(failed)}\n")
-        self.results_text.insert(tk.END, f"Successful: {len(successful)}\n")
-        self.results_text.insert(tk.END, f"Failed: {len(failed)}\n\n")
-
-        if successful:
-            self.results_text.insert(tk.END, "=== SUCCESSFUL ===\n")
-            for item in successful:
-                product = item['product']
-                shopify_id = item['shopify_id']
-                self.results_text.insert(tk.END, f"✅ {product.get('name', 'Unknown')} (ID: {shopify_id})\n")
-            self.results_text.insert(tk.END, "\n")
-
-        if failed:
-            self.results_text.insert(tk.END, "=== FAILED ===\n")
-            for item in failed:
-                product = item['product']
-                error = item.get('error', 'Unknown error')
-                self.results_text.insert(tk.END, f"❌ {product.get('name', 'Unknown')} - {error}\n")
-
-        self.results_text.config(state='disabled')
-
-        if len(failed) == 0:
-            messagebox.showinfo("Completed", f"All {len(successful)} products uploaded successfully!")
-        else:
-            messagebox.showwarning("Completed with Errors", f"Successful: {len(successful)}, Failed: {len(failed)}")
-
-    # ----------------------------- Misc -----------------------------
+            if hasattr(self, "progress_var") and self.progress_var:
+                try:
+                    self.progress_var.set(f"Uploaded: {success}, Failed: {failed}")
+                except Exception:
+                    pass
 
     def export_products(self):
-        products = self.get_scraped_products()
+        if not self.scraper_controller:
+            messagebox.showwarning("No Products", "Scraper controller not available")
+            return
+            
+        products = self.scraper_controller.get_all_products()
+
         if not products:
             messagebox.showwarning("No Products", "No products to export")
             return
@@ -958,63 +874,3 @@ class ShopifyConfig(ttk.LabelFrame):
             'shop_url': self.shop_url_var.get(),
             'access_token': self.access_token_var.get()
         }
-
-
-
-    def _mark_uploaded_in_db(self, product, shopify_product_id):
-        """Mark product as uploaded in the scraper database"""
-        try:
-            sku = product.get('sku')
-            article_number = product.get('article_number')
-            product_url = product.get('product_url', '')
-            
-            if not (sku or article_number or product_url):
-                return
-            
-            # Get database path from settings
-            db_path = getattr(self.settings, 'scraper_db_path', 'data/wilo_scraper.db')
-            
-            if not Path(db_path).exists():
-                print(f"⚠️ Database not found at {db_path}")
-                return
-            
-            conn = sqlite3.connect(db_path)
-            cur = conn.cursor()
-            
-            # Try to update by SKU first
-            if sku:
-                cur.execute(
-                    "UPDATE scraped_variants SET uploaded=1, shopify_product_id=? WHERE sku=?",
-                    (str(shopify_product_id), sku)
-                )
-                rows_updated = cur.rowcount
-                
-                if rows_updated > 0:
-                    print(f"✅ Marked SKU '{sku}' as uploaded (Shopify ID: {shopify_product_id})")
-            
-            # Fallback: try by article number
-            if article_number and (not sku or cur.rowcount == 0):
-                cur.execute(
-                    "UPDATE scraped_variants SET uploaded=1, shopify_product_id=? WHERE article_number=?",
-                    (str(shopify_product_id), article_number)
-                )
-                if cur.rowcount > 0:
-                    print(f"✅ Marked article '{article_number}' as uploaded")
-            
-            # Last resort: try by product URL
-            if product_url and cur.rowcount == 0:
-                # Canonicalize URL (remove query params)
-                clean_url = product_url.split('?')[0]
-                cur.execute(
-                    "UPDATE scraped_variants SET uploaded=1, shopify_product_id=? WHERE variant_url=?",
-                    (str(shopify_product_id), clean_url)
-                )
-                if cur.rowcount > 0:
-                    print(f"✅ Marked URL as uploaded")
-            
-            conn.commit()
-            conn.close()
-            
-        except Exception as e:
-            print(f"⚠️ Could not mark product as uploaded in DB: {e}")
-            # Don't fail the upload if DB update fails

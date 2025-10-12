@@ -144,11 +144,14 @@ class MainWindow:
         """Create Shopify integration tab"""
         
         # Enhanced Shopify configuration
-        self.shopify_config = ShopifyConfig(self.shopify_frame, self.settings)
+        self.shopify_config = ShopifyConfig(
+            self.shopify_frame, 
+            self.settings,
+            scraper_controller=self.scraper_controller
+        )
+
         self.shopify_config.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
         
-        # Connect scraped products getter
-        self.shopify_config.set_scraped_products_getter(lambda: self.scraped_products)
     
     def _create_results_tab(self):
         """Create results tab"""
@@ -261,7 +264,16 @@ class MainWindow:
     
     def view_results(self):
         """View detailed results"""
-        self.scraper_controller.show_results()
+        # ❌ OLD: if not self.scraped_products:
+        # ✅ NEW: Get ALL products
+        products = self.scraper_controller.get_all_products()
+        
+        if not products:
+            messagebox.showinfo("No Results", "No products to display")
+            return
+        
+        # Show results window with ALL products
+        messagebox.showinfo("Results", f"Total products available: {len(products)}")
     
     def clear_all_results(self):
         """Clear all results"""
@@ -284,10 +296,15 @@ class MainWindow:
         except Exception as e:
             messagebox.showerror("Error", f"❌ Failed to clear results: {e}")
     
+    
     def export_csv(self):
         """Export results to CSV"""
         try:
-            if not self.scraped_products:
+            # ❌ OLD: products = self.scraped_products
+            # ✅ NEW: Get ALL products including ready-for-upload buffer
+            products = self.scraper_controller.get_all_products()
+            
+            if not products:
                 messagebox.showwarning("No Data", "No products to export")
                 return
             
@@ -295,7 +312,6 @@ class MainWindow:
             import csv
             from datetime import datetime
             
-            # Generate filename with timestamp
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             default_filename = f"wilo_products_{timestamp}.csv"
             
@@ -311,23 +327,27 @@ class MainWindow:
             
             # Export to CSV
             with open(file_path, 'w', newline='', encoding='utf-8') as f:
-                fieldnames = ['name', 'source', 'category', 'subcategory', 'short_description', 'price', 'country', 'status']
-                writer = csv.DictWriter(f, fieldnames=fieldnames)
+                fieldnames = ['name', 'sku', 'category', 'price', 'weight_kg']
+                writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction='ignore')
                 writer.writeheader()
                 
-                for product in self.scraped_products:
-                    row = {field: product.get(field, '') for field in fieldnames}
-                    writer.writerow(row)
+                for product in products:
+                    writer.writerow(product)
             
-            messagebox.showinfo("Export Complete", f"✅ Exported {len(self.scraped_products)} products to CSV!")
+            messagebox.showinfo("Export Complete", f"✅ Exported {len(products)} products to CSV!")
             
         except Exception as e:
             messagebox.showerror("Error", f"❌ CSV export failed: {e}")
-    
+
+
     def export_json(self):
         """Export results to JSON"""
         try:
-            if not self.scraped_products:
+            # ❌ OLD: products = self.scraped_products
+            # ✅ NEW: Get ALL products
+            products = self.scraper_controller.get_all_products()
+            
+            if not products:
                 messagebox.showwarning("No Data", "No products to export")
                 return
             
@@ -335,7 +355,6 @@ class MainWindow:
             import json
             from datetime import datetime
             
-            # Generate filename with timestamp
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             default_filename = f"wilo_products_{timestamp}.json"
             
@@ -349,15 +368,16 @@ class MainWindow:
             if not file_path:
                 return
             
-            # Export to JSON
             with open(file_path, 'w', encoding='utf-8') as f:
-                json.dump(self.scraped_products, f, indent=2, ensure_ascii=False)
+                json.dump(products, f, indent=2, ensure_ascii=False)
             
-            messagebox.showinfo("Export Complete", f"✅ Exported {len(self.scraped_products)} products to JSON!")
+            messagebox.showinfo("Export Complete", f"✅ Exported {len(products)} products to JSON!")
             
         except Exception as e:
             messagebox.showerror("Error", f"❌ JSON export failed: {e}")
-    
+
+
+
     def clear_results(self):
         """Clear results table"""
         try:
