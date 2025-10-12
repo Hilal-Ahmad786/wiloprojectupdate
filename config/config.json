@@ -1,7 +1,7 @@
 {
   "shopify": {
-    "shop_url": "my shopify will be her",
-    "access_token": "will be key here",
+    "shop_url": "m13kjy-se.myshopify.com",
+    "access_token": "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",
     "api_version": "2024-01",
     "webhook_url": "",
     "rate_limit_strategy": "adaptive"
