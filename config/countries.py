@@ -48,7 +48,7 @@ COUNTRIES = {
     'poland': {
         'name': 'Polska',
         'code': 'PL',
-        'language': 'Polish',
+        'language': 'Polishh',
         'hydraulic_pump_text': 'Wybór pomp hydraulicznych',
         'url_params': {'country': 'pl', 'lang': 'pl'}
     },
